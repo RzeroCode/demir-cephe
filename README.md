@@ -23,6 +23,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç. GitHub Pages'te ek bir 
 ```
 index.html        sayfa iskeleti
 css/style.css     tüm stiller
+sw.js             yeni sürümün önbelleğe takılmadan açılması
 js/main.js        giriş noktası, oyun döngüsü
 js/state.js       modüller arası paylaşılan durum (S) ve toast()
 js/units.js       birlik değerleri (T), hasar tablosu (M), savunma bonusu (DEF)

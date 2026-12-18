@@ -35,5 +35,7 @@ function start(d) {
 // yazı tipi geç yüklenirse harita etiketlerini yeniden çiz
 document.fonts?.ready.then(() => { if (S.G && (S.G.st === 'menu' || S.G.t < 1)) { bake(); resetDecals(); } });
 
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // yeni sürüm önbelleğe takılmasın
+
 window.claude?.hot?.snapshot(() => S.G);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
