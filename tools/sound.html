@@ -2,20 +2,17 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demir Cephe sesler</title>
 <style>body{font:16px system-ui;background:#1d2218;color:#ece6d2}button{min-height:44px;margin:4px;padding:0 14px}</style></head>
 <body>
-<!-- Her efekti tek tek dinlemek için. Altta her sesin tepe seviyesi yazar: 0 sessiz, 1 ve üstü bozulma demektir. -->
+<!-- Her efekti tek tek dinlemek için. Altta her sesin tepe seviyesi yazar; SFX içindeki vol değerine eşit olmalı. -->
 <div id="b"></div><pre id="out">çalışıyor…</pre>
 <script type="module">
-import { SFX, setup, snd, unlock, muted, toggleMute } from '../js/sound.js';
+import { SFX, BUF, build, snd, unlock } from '../js/sound.js';
 const out = [];
 try {
-  const was = muted(); if (was) toggleMute();
-  for (const n in SFX) {
-    const c = new OfflineAudioContext(2, 44100 * 3, 44100); setup(c); snd(n);
-    const d = (await c.startRendering()).getChannelData(0), p = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-    out.push(`${p > .02 && p < 1 ? 'TAMAM' : 'HATA '} ${n} ${p.toFixed(2)}`);
+  await build();
+  for (const n in SFX) for (const b of BUF[n]) {
+    const p = b.getChannelData(0).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    out.push(`${Math.abs(p - SFX[n].vol) < .05 ? 'TAMAM' : 'HATA '} ${n} ${p.toFixed(2)}`);
   }
-  if (was) toggleMute();
-  setup(new AudioContext());
 } catch (e) { out.push('HATA ' + e.stack); }
 document.getElementById('out').textContent = out.join('\n');
 for (const n in SFX) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { unlock(); snd(n); }; document.getElementById('b').append(b); }
