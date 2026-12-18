@@ -1,0 +1,48 @@
+:root{color-scheme:dark;--bg:#1d2218;--panel:#2a3122;--ink:#ece6d2;--mut:#b4ad94;--kh:#c8bb8f;--acc:#e2583a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Saira,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #4a5539;background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--kh);outline-offset:2px}
+button.on{background:var(--kh);color:#1d2218;border-color:var(--kh)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* üst bilgi ve kontroller */
+header{max-width:720px;margin:0 auto;padding:14px 16px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:400 34px/1.05 "Saira Stencil One",Saira,sans-serif;margin:0;color:var(--kh)}
+#stats{font-size:14px;color:var(--mut)}
+#stats b{color:var(--ink)}
+.bar{max-width:720px;margin:0 auto;padding:6px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.bar button{flex:1 1 auto}
+#bAb{flex:1 1 100%}
+#bAb[hidden]{display:none}
+#cap{max-width:720px;margin:0 auto;padding:0 16px 8px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+#capt{flex:1;height:8px;background:#3a4230;border-radius:4px;overflow:hidden}
+#capf{height:100%;width:0;background:var(--kh)}
+
+/* oyun alanı */
+#wrap{position:relative;margin:0 auto;width:min(100% - 16px,calc((100svh - 260px)*0.6667));aspect-ratio:2/3;min-width:280px}
+canvas{display:block;width:100%;height:100%;border-radius:10px;touch-action:none;box-shadow:0 0 0 3px #3a4230,0 10px 30px #0008}
+#info{max-width:720px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:var(--mut);text-align:center;min-height:28px}
+
+/* menü katmanı */
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#141810cc;border-radius:10px}
+#ov[hidden]{display:none}
+#box{background:var(--panel);border:1px solid #4a5539;border-radius:10px;padding:14px 16px;max-width:380px;width:100%;max-height:100%;overflow:auto}
+#box h2{font:400 26px/1.1 "Saira Stencil One",sans-serif;margin:0 0 6px;color:var(--kh)}
+#box p{margin:0 0 10px;font-size:15px}
+#box .mc{border-top:1px solid #4a5539;padding:10px 0 6px 10px;border-left:4px solid var(--c,transparent);margin-left:-10px}
+#box h3{margin:0;font:400 21px/1.15 "Saira Stencil One",sans-serif;color:var(--ink)}
+#box small{font:400 13px Saira,sans-serif;color:var(--mut);margin-left:6px}
+#box .mc p,#box ul{font-size:14px;color:var(--mut);margin:4px 0 8px}
+#box ul{padding-left:18px}
+#box .mc p b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 120px}
+
+/* rehber kartları */
+#how{max-width:720px;margin:0 auto;padding:16px 16px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:14px;color:var(--mut)}
+#how div{background:var(--panel);border-radius:8px;padding:10px 12px;border-top:3px solid var(--c,#4a5539)}
+#how b{display:block;color:var(--ink);font-size:15px}
+#how i{color:var(--kh);font-style:normal}

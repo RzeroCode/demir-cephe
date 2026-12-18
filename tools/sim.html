@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Demir Cephe simülasyon</title></head>
+<body>
+<!-- Oyunu arayüzsüz, bir bot ile her haritada ve her taraf için baştan sona oynatır.
+     Çalıştırma: depo kökünde `python3 -m http.server 8000`, sonra tarayıcıda /tools/sim.html aç
+     (headless: google-chrome --headless=new --virtual-time-budget=60000 --dump-dom http://localhost:8000/tools/sim.html).
+     Çıktı: "harita taraf bitiş sonuç süre". Denge değiştirince önce/sonra karşılaştır. -->
+<canvas id="c" style="width:400px;height:600px"></canvas>
+<div id="ov"><div id="box"></div></div><div id="stats"></div><div id="info"></div><span id="capl"></span><div id="capf"></div><span id="capn"></span>
+<button id="bPause"></button><button id="bAb"></button><button id="bAll"></button><button id="bClr"></button><button id="bMenu"></button>
+<pre id="out">çalışıyor…</pre>
+<script type="module">
+import { S } from '../js/state.js';
+import { MAPS } from '../js/maps.js';
+import { setMap } from '../js/terrain.js';
+import { newGame, update, useAb } from '../js/game.js';
+import { draw } from '../js/render.js';
+import { hud } from '../js/ui.js';
+
+const out = [];
+try {
+  for (const m of Object.keys(MAPS)) for (const f of MAPS[m].s) {
+    S.G = newGame(m, f); setMap(m); S.fx = []; S.paused = false;
+    const G = S.G;
+    for (let i = 0; i < 8000 && G.st === 'play'; i++) {
+      if (i % 100 === 0) {
+        const P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e'), adv = Math.min(1, i / 2400);
+        P.forEach(u => {
+          u.tg = 0;
+          if (u.t === 'art') { u.tx = u.x; u.ty = Math.max(u.y - 40, 560); }
+          else { u.tx = (m === 'ala' && u.y > 500) ? (u.id % 2 ? 270 : 382) : 300 + (u.id % 5 - 2) * 22; u.ty = Math.max(150, 800 - 600 * adv); }
+        });
+        if (G.ab.p <= 0 && E.length) { const t = E.find(u => u.t === 'at') || E[0]; useAb('p', t.x, t.y); }
+      }
+      update(.05);
+      if (i % 500 === 0) { draw(); hud(); }
+    }
+    out.push(`${m} ${f} ${G.st} ${G.win ? 'WIN' : 'lose'} t=${Math.round(G.t)}`);
+  }
+} catch (e) { out.push('HATA ' + e.stack); }
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body></html>

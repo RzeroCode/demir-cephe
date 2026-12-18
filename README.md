@@ -1,0 +1,60 @@
+# Demir Cephe
+
+Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır ve kuzeydeki hedefi ele geçir.
+
+- **4 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var.
+- **7 tarihi harita:** Prohorovka, Stalingrad, El Alamein, Normandiya, Arnhem, Bastogne, Berlin.
+- **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
+
+## Çalıştırma
+
+ES modülleri `file://` üzerinden yüklenmez, bu yüzden dosyayı çift tıklayarak açma. Yerel bir sunucu kullan:
+
+```bash
+python3 -m http.server 8000
+# veya
+npx serve .
+```
+
+Sonra tarayıcıda `http://localhost:8000` adresini aç. GitHub Pages'te ek bir ayar gerekmeden çalışır.
+
+## Dosya yapısı
+
+```
+index.html        sayfa iskeleti
+css/style.css     tüm stiller
+js/main.js        giriş noktası, oyun döngüsü
+js/state.js       modüller arası paylaşılan durum (S) ve toast()
+js/units.js       birlik değerleri (T), hasar tablosu (M), savunma bonusu (DEF)
+js/factions.js    ordular: renkler, birlik adları, çarpanlar, özel yetenekler
+js/maps.js        haritalar: arazi, birlik dizilişleri, takviyeler
+js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
+js/game.js        oyun mantığı: yapay zekâ, atış, yetenekler, ele geçirme
+js/render.js      birlik sprite'ları, efektler, uçaklar
+js/ui.js          menüler, üst bilgi, butonlar, dokunma girişi
+```
+
+Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` DOM'a dokunmaz; oyun bittiğinde `S.G.st = 'end'` olur ve sonuç ekranını `ui.js` gösterir.
+
+## Sık yapılan değişiklikler
+
+**Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu).
+
+**Ordu özelliği:** `js/factions.js` içinde ilgili ordunun `m` çarpanları. Örneğin `tank: { spd: 1.15 }` tankları %15 hızlandırır.
+
+**Yeni harita:** `js/maps.js` içindeki `MAPS` nesnesine yeni bir anahtar ekle. En kısa yol, var olan bir haritayı kopyalayıp değiştirmek. Zorunlu alanlar:
+
+| Alan | Anlamı |
+|---|---|
+| `n`, `y`, `b`, `obj` | ad, tarih, kısa açıklama, hedefin adı |
+| `s` | iki ordu, ör. `['uk', 'de']` |
+| `g`, `fc`, `rot` | zemin rengi, tarla renkleri, tarla eğimi |
+| `roads`, `forests`, `houses`, `hedges` | arazi (boş dizi olabilir) |
+| `river`, `hill` | `null` olabilir |
+| `flag` | hedef bayrağı konumu |
+| `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]` |
+| `wave`, `wt` | takviye birlikleri ve geliş saniyesi |
+
+Koordinat sistemi 600 × 900; oyuncu güneyden (aşağıdan) kuzeye saldırır.
+
+**Yeni birlik türü:** `units.js` içinde `T` ve `M`'ye ekle, `factions.js` içinde orduların `u` listesine adını yaz, `render.js` içindeki `unit()` fonksiyonuna çizimini ekle.
