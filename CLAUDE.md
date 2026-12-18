@@ -14,6 +14,7 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 - Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
+- Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler.
 - Veri koddan ayrı: birlik değerleri `units.js`, ordular `factions.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu üç dosyaya veri eklemektir.
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
 - Koordinat sistemi 600 × 900. Oyuncu güneyden (aşağıdan) kuzeye saldırır, düşman savunur.

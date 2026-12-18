@@ -8,6 +8,7 @@ import { newGame, useAb } from './game.js';
 import { PEDIA, roster } from './pedia.js';
 import { cv, portrait, resize, toMap, panCam, zoomCam } from './render.js';
 import { snd, unlock, power, muted, toggleMute } from './sound.js';
+import { music } from './music.js';
 
 const $ = i => document.getElementById(i);
 const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), tst = $('toast');
@@ -58,7 +59,9 @@ function blank(m) {
   document.body.classList.add('inmenu'); S.cam.x = W / 2; S.cam.y = 0; resize();
 }
 
+let army = null; // son seçilen ordu: menü müziği onun marşı
 export function menu() {
+  music(army);
   blank(S.G?.m || 'pro');
   box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><div class="top"><h2>Tarafını seç</h2><button data-a="pedia" data-f="su">Ansiklopedi</button><button data-a="snd">' + sndL() + '</button></div><div class="armies">' +
     Object.entries(F).map(([k, f]) => `<button class="army" data-f="${k}" style="--c:${f.c[0]}"><b>${esc(f.n)}</b>` +
@@ -78,6 +81,7 @@ function help() {
 
 // Ansiklopedi: ordu, birlik ve seçilen birliğin tarihi bilgisi.
 function pedia(f, name) {
+  music(army = f);
   const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t);
   const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(l)}</button>`;
   box.innerHTML = '<div class="top"><h2>Ansiklopedi</h2><button data-a="menu">Geri</button></div>' +
@@ -92,6 +96,7 @@ function pedia(f, name) {
 
 // Cephe seçimi: seçilen harita arkada önizlenir, ayrıntısı alttaki panelde durur.
 function maps(f, sel) {
+  music(army = f);
   const list = Object.entries(MAPS).filter(([, m]) => m.s.includes(f)), k = sel || list[0][0], m = MAPS[k], ab = F[f].ab;
   blank(k);
   box.innerHTML = `<h2>${esc(F[f].n)}: cephe seç</h2><div class="chips">` +
@@ -104,6 +109,7 @@ function maps(f, sel) {
 }
 
 function play(m, f) {
+  music(null);
   S.G = newGame(m, f); setMap(m); S.sel.clear(); S.fx = []; S.aim = false; S.paused = false;
   ov.hidden = true;
   document.body.classList.remove('inmenu'); S.cam.x = W / 2; S.cam.y = H; resize();

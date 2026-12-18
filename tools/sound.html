@@ -6,6 +6,7 @@
 <div id="b"></div><pre id="out">çalışıyor…</pre>
 <script type="module">
 import { SFX, BUF, build, snd, unlock } from '../js/sound.js';
+import { SONGS, music } from '../js/music.js';
 const out = [];
 try {
   await build();
@@ -15,6 +16,7 @@ try {
   }
 } catch (e) { out.push('HATA ' + e.stack); }
 document.getElementById('out').textContent = out.join('\n');
+for (const n of [...Object.keys(SONGS), null]) { const b = document.createElement('button'); b.textContent = n ? '♪ ' + n : '♪ dur'; b.onclick = () => { unlock(); music(n); }; document.getElementById('b').append(b); }
 for (const n in SFX) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { unlock(); snd(n); }; document.getElementById('b').append(b); }
 </script>
 </body></html>

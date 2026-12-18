@@ -35,12 +35,26 @@ export function toggleMute() {
 }
 
 /* yapı taşları: hepsi o an hazırlanan kaydın (o) içine, to düğümüne çizer. a: yükselme süresi */
-let o, to, white, hall;
+let o, to, white;
+const halls = {};
 
-function mono(sec, f) {
-  const b = new AudioBuffer({ length: Math.ceil(sec * SR), sampleRate: SR }), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = f(i / SR);
+export function mono(sec, sr, f) {
+  const b = new AudioBuffer({ length: Math.ceil(sec * sr), sampleRate: sr }), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = f(i / sr);
   return b;
+}
+function hall(sr) { // açık arazi yankısı: giderek boğuklaşan kuyruk + iki uzak yansıma
+  let lp = 0;
+  return halls[sr] ||= mono(1.8, sr, t => {
+    lp += (Math.random() * 2 - 1 - lp) * (.5 * Math.exp(-t * 2.2) + .04);
+    return lp * (Math.exp(-t * 4) + (t > .21 ? .5 * Math.exp(-(t - .21) * 9) : 0) + (t > .47 ? .3 * Math.exp(-(t - .47) * 8) : 0));
+  });
+}
+export function hold(node, t, dur, vol, a) { // üflemeli çalgı: sesi tutar, sonunda keser
+  const g = o.createGain(); a = Math.min(a, dur / 3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a);
+  g.gain.linearRampToValueAtTime(vol * .72, t + dur * .8); g.gain.linearRampToValueAtTime(0, t + dur + .05);
+  node.connect(g).connect(to);
 }
 function env(node, t, dur, vol, a) {
   const g = o.createGain();
@@ -49,17 +63,17 @@ function env(node, t, dur, vol, a) {
   g.gain.exponentialRampToValueAtTime(vol * .01, t + dur);
   node.connect(g).connect(to);
 }
-function filt(type, f0, f1, t, dur, q = .7) {
+export function filt(type, f0, f1, t, dur, q = .7) {
   const f = o.createBiquadFilter(); f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   return f;
 }
-function noise(t, dur, type, f0, f1, vol, a = 0, q) {
+export function noise(t, dur, type, f0, f1, vol, a = 0, q) {
   const s = o.createBufferSource(); s.buffer = white; s.loop = true;
   env(s.connect(filt(type, f0, f1, t, dur, q)), t, dur, vol, a);
   s.start(t, Math.random() * 1.5); s.stop(t + dur);
 }
-function osc(type, t, dur, pts, det = 0) { // pts: [süre, frekans] noktaları
+export function osc(type, t, dur, pts, det = 0) { // pts: [süre, frekans] noktaları
   const s = o.createOscillator(); s.type = type; s.detune.value = det;
   pts.forEach(([at, f], i) => i ? s.frequency.exponentialRampToValueAtTime(f, t + at) : s.frequency.setValueAtTime(f, t));
   s.start(t); s.stop(t + dur);
@@ -88,8 +102,8 @@ function clack(t, f, vol) { // metal mekanizma
   noise(t, .018, 'bandpass', f, f * .7, vol, 0, 3); noise(t, .05, 'bandpass', f * .42, f * .3, vol * .6, 0, 5);
 }
 function boot(t, vol) { noise(t, .09, 'lowpass', 520, 130, vol); noise(t + .02, .07, 'bandpass', 2600, 1500, vol * .16, .01); }
-function snare(t, vol) { noise(t, .13, 'bandpass', 2400, 1500, vol, 0, .5); thump(t, .09, 230, 150, vol * .5); }
-function drum(t, vol) { thump(t, .7, 105, 52, vol * .6); thump(t, .35, 215, 120, vol * .5); noise(t, .16, 'bandpass', 520, 300, vol * .9); }
+export function snare(t, vol) { noise(t, .13, 'bandpass', 2400, 1500, vol, 0, .5); thump(t, .09, 230, 150, vol * .5); }
+export function drum(t, vol) { thump(t, .7, 105, 52, vol * .6); thump(t, .35, 215, 120, vol * .5); noise(t, .16, 'bandpass', 520, 300, vol * .9); }
 
 function engine(t, dur, f0, f1, vol, a) { // pistonlu uçak motoru: kesik kesik egzoz + pervane uğultusu
   const am = o.createGain(); am.gain.value = .6;
@@ -150,25 +164,25 @@ export const SFX = {
   lose:   { gap: 1, vol: .6, len: 4.4, wet: .8, f: () => { for (const t of [0, .95, 1.9]) { drum(t, 1); drum(t + .22, .5); } noise(0, 3.8, 'lowpass', 700, 300, .3, 1.2); } }
 };
 
-async function render(x) {
-  o = new OfflineAudioContext(1, Math.ceil(x.len * SR), SR);
+// x.f'nin çizdiğini kayda çevirir (seviye ayarı yok)
+export async function raw(x) {
+  const sr = x.sr || SR;
+  white ||= mono(2, SR, () => Math.random() * 2 - 1);
+  o = new OfflineAudioContext(1, Math.ceil(x.len * sr), sr);
   const bus = to = o.createGain(), sh = o.createWaveShaper(), dry = o.createBiquadFilter();
   dry.type = 'lowshelf'; dry.frequency.value = 260; dry.gain.value = -11; // telefon hoparlörü pesi veremez, gövde orta seslerde kalsın
   sh.curve = tanh(x.drv || 1.2); bus.connect(sh).connect(dry).connect(o.destination);
-  if (x.wet) { const c = o.createConvolver(), w = o.createGain(); c.buffer = hall; w.gain.value = x.wet; dry.connect(c).connect(w).connect(o.destination); }
+  if (x.wet) { const c = o.createConvolver(), w = o.createGain(); c.buffer = hall(sr); w.gain.value = x.wet; dry.connect(c).connect(w).connect(o.destination); }
   x.f();
-  const b = await o.startRendering(), d = b.getChannelData(0), tail = d.length * .15;
+  return o.startRendering();
+}
+async function render(x) {
+  const b = await raw(x), d = b.getChannelData(0), tail = d.length * .15;
   let p = 0; for (const v of d) p = Math.max(p, Math.abs(v));
   for (let i = 0; i < d.length; i++) d[i] *= x.vol / p * Math.min(1, (d.length - i) / tail); // seviyeyi eşitle, sonu yumuşat
   return b;
 }
 export const build = () => job ||= (async () => {
-  white = mono(2, () => Math.random() * 2 - 1);
-  let lp = 0; // açık arazi yankısı: giderek boğuklaşan kuyruk + iki uzak yansıma
-  hall = mono(1.8, t => {
-    lp += (Math.random() * 2 - 1 - lp) * (.5 * Math.exp(-t * 2.2) + .04);
-    return lp * (Math.exp(-t * 4) + (t > .21 ? .5 * Math.exp(-(t - .21) * 9) : 0) + (t > .47 ? .3 * Math.exp(-(t - .47) * 8) : 0));
-  });
   for (const n in SFX) { const l = []; for (let i = 0; i < (SFX[n].n || 1); i++) l.push(await render(SFX[n])); BUF[n] = l; }
 })();
 
@@ -190,4 +204,16 @@ export function snd(n, x, y, at = 0) {
   }
   live++; s.onended = () => live--;
   e.connect(out); s.start(t);
+}
+
+// Müzik döngüsü: çalanı söndürür, b verilirse onu başlatır.
+let mus = null;
+export function playLoop(b) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (mus) { mus.g.gain.setTargetAtTime(0, t, .25); mus.s.stop(t + 1.5); mus = null; }
+  if (!b) return;
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = b; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .4);
+  s.connect(g).connect(out); s.start(t); mus = { s, g };
 }

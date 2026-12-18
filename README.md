@@ -34,6 +34,7 @@ js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
 js/game.js        oyun mantığı: yapay zekâ, atış, yetenekler, ele geçirme
 js/render.js      kamera, birlik sprite'ları, efektler, uçaklar
 js/sound.js       ses efektleri (Web Audio ile üretilir, dosya yok)
+js/music.js       menü müziği: orduların marşları, notadan çalınır
 js/ui.js          menüler, üst bilgi, butonlar, dokunma girişi
 ```
 
