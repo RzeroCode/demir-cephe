@@ -1,11 +1,12 @@
 // Arayüz: menüler, üst bilgi, butonlar ve dokunma girişi.
 import { S, toast } from './state.js';
-import { W, H } from './units.js';
+import { W, H, ST } from './units.js';
 import { F } from './factions.js';
 import { MAPS } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
-import { cv, resize, toMap, panCam, zoomCam } from './render.js';
+import { PEDIA, roster } from './pedia.js';
+import { cv, portrait, resize, toMap, panCam, zoomCam } from './render.js';
 import { snd, unlock, power, muted, toggleMute } from './sound.js';
 
 const $ = i => document.getElementById(i);
@@ -59,7 +60,7 @@ function blank(m) {
 
 export function menu() {
   blank(S.G?.m || 'pro');
-  box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><div class="top"><h2>Tarafını seç</h2><button data-a="snd">' + sndL() + '</button></div><div class="armies">' +
+  box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><div class="top"><h2>Tarafını seç</h2><button data-a="pedia" data-f="su">Ansiklopedi</button><button data-a="snd">' + sndL() + '</button></div><div class="armies">' +
     Object.entries(F).map(([k, f]) => `<button class="army" data-f="${k}" style="--c:${f.c[0]}"><b>${esc(f.n)}</b>` +
       f.tr.map(t => `<span>${esc(t)}</span>`).join('') + `<em>${esc(f.ab.n)}</em></button>`).join('') + '</div>';
   ov.className = 'full'; ov.hidden = false; box.scrollTop = 0; S.hudT = 0;
@@ -73,6 +74,20 @@ function help() {
     ['Arazi', 'Orman, çit ve binalar korur ama araçları yavaşlatır. Tepedeki birliğin menzili %20 artar. Karda herkes yavaşlar; mayın tarlalarına girme, geçitleri kullan.']
   ].map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('') + '<div class="btns"><button class="pri" data-a="menu">Geri</button></div>';
   box.scrollTop = 0;
+}
+
+// Ansiklopedi: ordu, birlik ve seçilen birliğin tarihi bilgisi.
+function pedia(f, name) {
+  const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t);
+  const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(l)}</button>`;
+  box.innerHTML = '<div class="top"><h2>Ansiklopedi</h2><button data-a="menu">Geri</button></div>' +
+    '<div class="tabs">' + Object.entries(F).map(([k, x]) => tab(`data-f="${k}"`, k === f, x.n)).join('') + '</div>' +
+    '<div class="chips units">' + list.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, q.n)).join('') + '</div>' +
+    `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
+    `<p class="txt">${esc(p.d)}</p>` +
+    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
+  portrait(box.querySelector('canvas'), f, u.t);
+  box.querySelector(name ? '.units .on' : '.tabs .on').focus({ preventScroll: true });
 }
 
 // Cephe seçimi: seçilen harita arkada önizlenir, ayrıntısı alttaki panelde durur.
@@ -106,9 +121,10 @@ export function endScreen() {
 
 box.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const { a, f, m } = b.dataset;
+  const { a, f, m, u } = b.dataset;
   if (a === 'snd') { toggleMute(); b.textContent = sndL(); }
   snd('click');
+  if (a === 'pedia') return pedia(f, u);
   if (a === 'play') return play(m, f);
   if (f) return maps(f, m);
   if (a === 'go') { S.paused = false; ov.hidden = true; }

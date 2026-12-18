@@ -1,0 +1,54 @@
+// Ansiklopedi: birliklerin tarihi bilgileri. Anahtar, birliğin factions.js (u) ya da maps.js (nm) içindeki adıdır.
+// y: dönem, s: teknik bilgiler, d: açıklama. Yeni birlik adı ekleyince buraya da yaz; tools/check.mjs eksikleri bulur.
+import { F } from './factions.js';
+import { MAPS } from './maps.js';
+
+export const PEDIA = {
+  su: {
+    'Piyade mangası': { y: '1941–1945', s: 'Mosin-Nagant tüfeği, PPŞ-41, DP-27', d: 'Manganın temel silahı Mosin-Nagant tüfeği, ateş desteği DP-27 hafif makineli tüfeğiydi. Savaş ilerledikçe PPŞ-41 makineli tabancaları çoğaldı ve Stalingrad’ın sokak çatışmalarında büyük üstünlük sağladı.' },
+    'Maxim takımı': { y: '1910 modeli', s: '7,62 mm · su soğutmalı · dakikada yaklaşık 600 atış', d: 'Çarlık döneminden kalan bu ağır makineli tüfek, tekerlekli kundağıyla birlikte 60 kilodan ağırdı. Taşıması zordu ama su soğutması sayesinde uzun süre aralıksız ateş edebiliyordu.' },
+    'T-34/76': { y: '1940', s: '76,2 mm top · 4 kişi · yaklaşık 53 km/sa', d: 'Eğimli zırhı, güçlü topu ve geniş paletleriyle 1941’de Alman birliklerini şaşırttı. Çamurda ve karda rahat ilerliyordu; basit yapısı sayesinde çok büyük sayılarda üretildi.' },
+    'KV-1': { y: '1939', s: '76,2 mm top · 5 kişi · yaklaşık 45 ton', d: 'Savaşın ilk aylarında çoğu Alman tanksavar topu zırhını delemedi. Haziran 1941’de Raseiniai yakınlarında tek bir KV tankı, Alman ilerleyişini yaklaşık bir gün oyaladı. Ağırlığı yüzünden yavaştı ve sık arızalanıyordu.' },
+    'Katyuşa': { y: '1941', s: 'BM-13 · 16 adet 132 mm roket · menzil yaklaşık 8,5 km', d: 'Kamyon üzerine kurulu roketatar ilk kez Temmuz 1941’de Orşa’da ateşlendi. Saniyeler içinde geniş bir alanı vurup yer değiştirebiliyordu. Uğultusu yüzünden Alman askerleri ona “Stalin’in orgu” dedi.' },
+    'ZiS-3 topu': { y: '1942', s: '76,2 mm · menzil yaklaşık 13 km · 1,2 ton', d: 'Hem sahra topu hem tanksavar olarak kullanılan hafif ve güvenilir bir toptu. 100 binden fazla üretildi ve savaşın en çok üretilen toplarından biri oldu.' },
+    'T-34/85': { y: '1944', s: '85 mm top · 5 kişi · 32 ton', d: 'Tiger ve Panther tanklarına karşı T-34’e daha büyük bir taret ve 85 mm’lik top takıldı. Beşinci mürettebat sayesinde komutan artık topla uğraşmıyor, savaşı yönetebiliyordu.' },
+    'IS-2': { y: '1944', s: '122 mm top · 4 kişi · 46 ton', d: 'Tahkimatları yarmak için tasarlanan ağır tank. 122 mm’lik mermisi binaları yıkacak güçteydi, ancak iki parçalı mühimmatı yüzünden yavaş dolduruluyordu ve yalnızca 28 mermi taşıyordu.' }
+  },
+  us: {
+    'Piyade mangası': { y: '1941–1945', s: '12 kişi · M1 Garand, BAR', d: 'ABD, yarı otomatik tüfeği piyadesinin standart silahı yapan tek büyük orduydu. Sekiz mermilik M1 Garand, sürgülü tüfek kullanan rakiplerine karşı belirgin bir atış hızı üstünlüğü sağladı.' },
+    'Browning takımı': { y: '1919 modeli', s: 'M1919A4 · 7,62 mm · hava soğutmalı', d: 'Su soğutmalı modellerden çok daha hafif olduğu için ilerleyen piyadeye ayak uydurabiliyordu. Sehpa üzerinde piyadeyi destekledi, tanklara ve araçlara da takıldı.' },
+    'M4 Sherman': { y: '1942', s: '75 mm top · 5 kişi · yaklaşık 30 ton', d: 'Yaklaşık 49 bin adet üretilen Sherman, Batılı Müttefiklerin ana tankıydı. Tiger’a karşı zayıftı ama güvenilirdi, kolay onarılıyordu ve her cepheye yetecek kadar çoktu.' },
+    'M10 tank avcısı': { y: '1942', s: '76,2 mm top · 5 kişi · yaklaşık 30 ton', d: 'Sherman gövdesine üstü açık bir taret ve güçlü bir tanksavar topu yerleştirilerek yapıldı. Görüşü iyiydi, fakat mürettebat havan ve keskin nişancı ateşine açıktı.' },
+    '105 mm obüs': { y: '1941', s: 'M2A1 · menzil yaklaşık 11 km · 2,3 ton', d: 'ABD tümenlerinin ana topçu silahı. Gelişmiş telsiz ağı ve hesap yöntemleri sayesinde ayrı bataryaların mermileri aynı hedefe aynı anda düşürülebiliyordu.' },
+    '57 mm tanksavar': { y: '1942', s: 'M1 · 57 mm · yaklaşık 1,2 ton', d: 'İngiliz 6 librelik topunun ABD’de üretilen türü. Normandiya’da orta tanklara karşı iş gördü, fakat Tiger ve Panther’in ön zırhına karşı çoğu zaman yetersiz kaldı.' },
+    'M18 Hellcat': { y: '1944', s: '76 mm top · 5 kişi · 80 km/sa’in üzerinde', d: 'Savaşın en hızlı paletli zırhlı aracı. Zırhı çok inceydi; vurup yer değiştirerek hayatta kalıyordu. 705. Tank Avcısı Taburu’nun Hellcat’leri Bastogne savunmasında savaştı.' }
+  },
+  uk: {
+    'Piyade mangası': { y: '1939–1945', s: '10 kişi · Lee-Enfield, Bren', d: 'On mermilik Lee-Enfield, sürgülü tüfekler arasında en seri atanlardandı. Manga, isabetiyle tanınan Bren hafif makineli tüfeğinin çevresinde savaşırdı.' },
+    'Vickers takımı': { y: '1912', s: '7,7 mm · su soğutmalı · dakikada yaklaşık 500 atış', d: 'Dayanıklılığıyla ünlü bu makineli tüfek iki dünya savaşında da kullanıldı. Su soğutması sayesinde saatlerce ateş edebiliyor, topçu gibi görünmeyen hedefleri de baskı altına alabiliyordu.' },
+    'Cromwell': { y: '1944', s: '75 mm top · 5 kişi · yaklaşık 60 km/sa', d: 'Rolls-Royce Meteor motoru, Spitfire uçağının Merlin motorundan türetilmişti. Savaşın en hızlı tankları arasındaydı ve Normandiya’da 7. Zırhlı Tümen’in ana tankı oldu.' },
+    'Churchill': { y: '1941', s: '57 ya da 75 mm top · 5 kişi · yaklaşık 40 ton', d: 'Piyadeye eşlik etmesi için yapılan yavaş ama çok kalın zırhlı bir tank. Dik yamaçlara tırmanmasıyla ünlendi; 1943’te Tunus’ta Almanların tank beklemediği tepelere çıktı.' },
+    '25 librelik top': { y: '1940', s: '87,6 mm · menzil yaklaşık 12 km · 1,6 ton', d: 'Britanya topçusunun temel silahı; hem top hem obüs gibi kullanılabiliyordu. 23 Ekim 1942 gecesi El Alamein’i başlatan büyük topçu ateşinin belkemiğiydi.' },
+    '6 librelik tanksavar': { y: '1942', s: '57 mm · yaklaşık 1,2 ton', d: 'Yetersiz kalan 2 librelik topun yerini aldı. El Alamein’de Kidney Sırtı yakınındaki “Snipe” mevzisinde, kuşatılmış bir avuç top onlarca Mihver tankını vurdu.' },
+    'Crusader': { y: '1941', s: '40 ya da 57 mm top · yaklaşık 20 ton · 43 km/sa', d: 'Kuzey Afrika’nın hızlı tankı. Alçak ve çevikti, fakat zırhı inceydi ve çöl tozunda sık arızalanıyordu. El Alamein’den sonra ön hattaki yerini Sherman’lara bıraktı.' },
+    'Paraşütçü mangası': { y: 'Eylül 1944', s: 'Lee-Enfield, Sten, Bren, PIAT', d: 'Yarbay John Frost’un emrindeki yaklaşık 740 asker, Arnhem Köprüsü’nün kuzey ucunu tuttu. Hafif silahlarla zırhlı birliklere günlerce direndiler, ancak beklenen kara birlikleri onlara ulaşamadı.' }
+  },
+  de: {
+    'Grenadier mangası': { y: '1942–1945', s: 'Kar98k tüfeği, MG 34 ya da MG 42', d: '1942’de Alman piyadesine “Grenadier” adı verildi. Manganın ateş gücü tüfeklere değil, makineli tüfeğe dayanırdı; diğer askerler çoğunlukla onu korur ve mühimmatını taşırdı.' },
+    'MG 42 takımı': { y: '1942', s: '7,92 mm · 11,6 kg · dakikada yaklaşık 1200 atış', d: 'Savaşın en seri atan piyade makineli tüfeği. Atışlar tek tek seçilemediği için sesi yırtılan kumaşa benzetilirdi. Namlusu çabuk ısınır, birkaç saniyede değiştirilirdi.' },
+    'Panzer IV': { y: '1937', s: '75 mm top · 5 kişi · 25 ton', d: 'Üretimi bütün savaş boyunca süren tek Alman tankı. Başta piyadeyi destekliyordu; 1942’de takılan uzun namlulu topla Alman zırhlı birliklerinin ana tankı oldu.' },
+    'Tiger I': { y: '1942', s: '88 mm top · 5 kişi · 57 ton', d: 'Kalın zırhı ve 88 mm’lik topuyla uzak mesafeden tank vurabiliyordu. Ancak pahalıydı, çok yakıt tüketiyordu ve bakımı zordu; yaklaşık 1350 adet üretilebildi.' },
+    'leFH 18 obüsü': { y: '1935', s: '105 mm · menzil yaklaşık 10,7 km · 2 ton', d: 'Alman tümen topçusunun temel obüsü. Motorlu araç yetersiz olduğu için birçoğu savaş boyunca atlarla çekildi.' },
+    'Pak 40 tanksavarı': { y: '1941', s: '75 mm · yaklaşık 1,4 ton', d: 'T-34 ve KV’ye karşı geliştirilen bu top, çoğu Müttefik tankını bir kilometreden delebiliyordu. Alçak yapısı gizlenmeyi kolaylaştırırdı, ama ağırlığı elle taşınmasını zorlaştırırdı.' },
+    'Panzer III': { y: '1937', s: '50 mm top · 5 kişi · yaklaşık 23 ton', d: 'Savaşın ilk yıllarında Alman zırhlı tümenlerinin ana tankıydı. Kuzey Afrika’da uzun namlulu 50 mm’lik topla savaştı; dar tareti daha büyük bir tanksavar topuna izin vermedi.' },
+    '88 mm Flak': { y: '1933', s: '88 mm · dakikada 15–20 atış', d: 'Uçaksavar olarak tasarlandı, fakat yere paralel ateşte çok etkili bir tanksavara dönüştü. Çölün açık arazisinde İngiliz tanklarını, karşılık veremeyecekleri mesafeden vurabiliyordu.' },
+    'Tiger II': { y: '1944', s: '88 mm uzun top · 5 kişi · yaklaşık 70 ton', d: 'Savaşta görev yapan en ağır tanklardan biri; 500’den az üretildi. Ardennes Taarruzu’nda yakıtı biten ya da arızalanan birçoğu mürettebatı tarafından terk edildi.' },
+    'Volkssturm mangası': { y: '1944–1945', s: 'Panzerfaust ve toplama tüfekler', d: 'Ekim 1944’te kurulan bu milis gücüne 16–60 yaş arasındaki erkekler zorla alındı. Çoğu yaşlı ya da çocuktu; neredeyse eğitimsiz ve yetersiz silahla Berlin’de savaşa sürüldüler.' }
+  }
+};
+
+// Bir ordunun bütün birlikleri: önce temel kadro, sonra haritaya özel olanlar (m: göründüğü cephe).
+export const roster = f => [
+  ...Object.entries(F[f].u).map(([t, n]) => ({ t, n })),
+  ...Object.values(MAPS).flatMap(m => Object.entries(m.nm[f] || {}).map(([t, n]) => ({ t, n, m: m.n })))
+];

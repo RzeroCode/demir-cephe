@@ -29,6 +29,7 @@ js/state.js       modüller arası paylaşılan durum (S) ve toast()
 js/units.js       birlik değerleri (T), hasar tablosu (M), savunma bonusu (DEF)
 js/factions.js    ordular: renkler, birlik adları, çarpanlar, özel yetenekler
 js/maps.js        haritalar: arazi, birlik dizilişleri, takviyeler
+js/pedia.js       ansiklopedi: birliklerin tarihi bilgileri
 js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
 js/game.js        oyun mantığı: yapay zekâ, atış, yetenekler, ele geçirme
 js/render.js      kamera, birlik sprite'ları, efektler, uçaklar

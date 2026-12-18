@@ -23,7 +23,7 @@ button:disabled{opacity:.55;cursor:default}
 
 /* oyun alanı: kalan bütün ekran */
 #wrap{position:relative;flex:1;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 12px;border-radius:8px;background:#141810d8;font-size:14px;font-weight:600;text-align:center;pointer-events:none}
 
 /* alt çubuk */
@@ -56,6 +56,13 @@ h1{font-size:28px;color:var(--kh)}
 .army em{font-style:normal;font-size:13px;color:var(--kh);margin-top:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chips button{flex:1 1 auto;padding:0 10px;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs button{padding:0 2px;font-size:min(13px,3.2vw)}
+.units button{padding:0 8px;font-size:13px}
+.unit{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.unit canvas{flex:none;width:96px;height:60px;border-radius:8px;border-left:4px solid var(--c);background:#8f9a66}
+#box .unit p{margin:2px 0 0;font-size:13px}
+#box .txt{color:var(--ink)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btns button{flex:1 1 110px}
 

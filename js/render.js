@@ -5,7 +5,7 @@ import { F } from './factions.js';
 import { dc } from './terrain.js';
 
 export const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 let dpr = 1, cw = 1, ch = 1, vig = null;
 
 // Harita ekran yüksekliğini doldurur; dar ekranda yanları kaydırılarak görülür.
@@ -126,6 +126,14 @@ function unit(u) {
     ctx.fillStyle = u.s === 'p' ? (u.hp / mh > .4 ? '#9fd36b' : '#e2b43a') : '#e2583a';
     ctx.fillRect(u.x - 10, u.y - st.r - 8, 20 * u.hp / mh, 3);
   }
+}
+
+// Ansiklopedi resmi: birliği oyundaki çizimiyle verilen tuvale çizer.
+export function portrait(c, f, t) {
+  const g = ctx; ctx = c.getContext('2d');
+  ctx.scale(c.width / 64, c.width / 64);
+  unit({ f, t, s: 'p', x: 28, y: 20, a: 0, hp: 1, mh: 1 });
+  ctx = g;
 }
 
 function plane(f, x, y, a, sh) {
