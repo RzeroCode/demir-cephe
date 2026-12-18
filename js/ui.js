@@ -2,7 +2,7 @@
 import { S, toast } from './state.js';
 import { W, H, ST } from './units.js';
 import { F } from './factions.js';
-import { MAPS, fronts } from './maps.js';
+import { MAPS, LVL, fronts } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
 import { PEDIA, roster } from './pedia.js';
@@ -101,7 +101,7 @@ function maps(f, sel) {
   blank(k);
   box.innerHTML = `<h2>${esc(F[f].n)}: cephe seç</h2><div class="chips">` +
     list.map(([q, x]) => `<button data-f="${f}" data-m="${q}" aria-pressed="${q === k}"${q === k ? ' class="on"' : ''}>${esc(x.n)}</button>`).join('') + '</div>' +
-    `<p><b>${esc(m.y)}.</b> ${esc(m.b)}</p><p><b>Karşı taraf:</b> ${esc(F[m.s.find(s => s !== f)].n)} · <b>Hedef:</b> ${esc(m.obj)}</p>` +
+    `<p><b>${esc(m.y)}.</b> ${esc(m.b)}</p><p><b>Karşı taraf:</b> ${esc(F[m.s.find(s => s !== f)].n)} · <b>Hedef:</b> ${esc(m.obj)} · <b>Zorluk:</b> ${esc(LVL[m.z[f]])}</p>` +
     `<p><b>${esc(ab.n)}:</b> ${esc(ab.d)}</p>` +
     `<div class="btns"><button data-a="menu">Geri</button><button class="pri" data-a="play" data-m="${k}" data-f="${f}">Savaşa başla</button></div>`;
   ov.className = 'sheet'; ov.hidden = false; box.scrollTop = 0;

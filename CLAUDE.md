@@ -14,7 +14,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Denge (bot, 100 oyun): 26 tarafın hepsi %18 ile %65 arasında. En zoru Normandiya Wehrmacht (%18), en kolayı Monte Cassino (%65). Gerçek oyuncuyla sınanmadı.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %91-100, orta %66-86, zor %42-60, çok zor %18-37. Kullanıcı eski sürümde her cepheyi 2 dakikadan kısa sürede kazanmıştı; yeni yapay zekâyı henüz denemedi.
 - Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
@@ -22,7 +22,7 @@ Açık konular:
 
 - `index.html` çift tıklayarak açılmaz (ES modülleri). `python tools/serve.py` çalıştır, `http://localhost:8000` aç. Windows'ta düz `http.server` `.js` türünü yanlış gönderir, modüller yüklenmez.
 - Her değişiklikten sonra: `for f in js/*.js sw.js; do node --check $f; done` ve `node tools/check.mjs` (ansiklopedi ile marşlar; `TAMAM` yazmalı).
-- Oyun mantığı ya da denge değiştirdiysen önce ve sonra `node tools/sim.mjs 30` çalıştır (tek cephe: `node tools/sim.mjs 30 pro`; cepheler ayrı süreçlerde paralel koşabilir). `tools/sim.html` aynı botu tarayıcıda çizimle birlikte bir kez oynatır.
+- Oyun mantığı ya da denge değiştirdiysen önce ve sonra `node tools/sim.mjs 30` çalıştır (tek cephe: `node tools/sim.mjs 30 pro`; cepheler ayrı süreçlerde paralel koşabilir). `tools/sim.html` yalnızca şerit botunu tarayıcıda çizimle birlikte bir kez oynatır.
 - Görsel değişiklikte 360 × 740 ve 390 × 664 boyutunda ekran görüntüsü al ve bak (bu bilgisayarda Chrome yok; Playwright eklentisi ya da Edge var).
 - Yayını doğrularken GitHub'ın derleme kaydına güvenme, commit numarasını geriden gösterebiliyor; yayındaki dosyayı depodakiyle karşılaştır.
 
@@ -48,9 +48,12 @@ Açık konular:
 
 ## Denge notları
 
+- Düşman yapay zekâsı `game.js` içindeki `think()`: oyuncu gibi `tg`, `tx`, `ty` verir. Komşusunu uyarır, ateşi toplar, kendisini döven topçuya yürür, bayrağa girene yüklenir, takviyeler bitince genel taarruza geçer. Pasif kalmasın; `tools/check.mjs` denetler.
+- Takviye sayısı `z` kadardır (en çok 3); ilki oyuncu bayrağa yaklaşınca hemen gelir. Bayrak 20 saniyede alınır.
+- `sim.mjs` dört bot oynatır. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.
 - Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
-- Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D` ve `xs` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
-- Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır; birine ekleme yapınca öbür tarafı da ölç.
+- Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D`, `xs` ve `xd` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
+- Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 

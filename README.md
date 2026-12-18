@@ -42,7 +42,7 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 
 ## Sık yapılan değişiklikler
 
-**Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu).
+**Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu). Cephenin zorluğu `maps.js` içindeki `z`, `xs` ve `xd` ile ayarlanır; `node tools/sim.mjs 30` dört ayrı botla ölçer.
 
 **Tek bir modelin değerleri:** `js/factions.js` içinde ilgili ordunun `k` listesi. Örneğin `'Panther': { hp: 195, spd: 31 }`; yazılmayan değer `T`'den gelir. Anahtar, birliğin oyundaki adıdır.
 
@@ -59,9 +59,10 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 | `river`, `hill` | `null` olabilir |
 | `flag` | hedef bayrağı konumu |
 | `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]`; aynı türün ikinci modeli için sona adı yazılır: `['tank', 300, 785, 'M4A1(76) Sherman']` |
-| `wave`, `wt` | takviye birlikleri ve geliş saniyesi |
+| `z` | oyuncunun ordusuna göre zorluk, ör. `{ su: 3, de: 2 }` (1 kolay, 4 çok zor); takviye sayısını da belirler |
+| `wave`, `wt` | takviye birlikleri ve ilkinin en geç geliş saniyesi (oyuncu bayrağa yaklaşırsa hemen gelir) |
 | `only` | isteğe bağlı: cepheyi yalnızca bu ordu oynar |
-| `xs` | isteğe bağlı: saldıran belli bir orduysa eklenen birlikler |
+| `xs`, `xd` | isteğe bağlı: oyuncu belli bir orduysa saldırana (`xs`) ya da savunana (`xd`) eklenen birlikler |
 
 Koordinat sistemi 600 × 900; oyuncu güneyden (aşağıdan) kuzeye saldırır.
 

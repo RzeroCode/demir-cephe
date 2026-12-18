@@ -1,27 +1,110 @@
-// Denge ölçümü: botu her cephede ve oynanabilir her taraf için N kez oynatır, ekran gerekmez.
-// Çalıştırma: node tools/sim.mjs [N=20] [harita,harita]   Çıktı: kazanma oranı, ortalama süre, sonda kalan birlikler.
+// Denge ölçümü: dört botu her cephede ve oynanabilir her taraf için N kez oynatır, ekran gerekmez.
+// Çalıştırma: node tools/sim.mjs [N=20] [harita,harita]   Çıktı: bot başına kazanma oranı ve kazanılan oyunların ortalama süresi.
+// odak: gerçek oyuncu gibi "Hepsi"ni seçip en yakın düşmana dokunur, bayrağın çevresi boşalınca bayrağa gider.
+// usta: toplu ve sabırlı ilerler, önce topçuya dövdürür, ateşi tek hedefte toplar (en güçlü oyuncu).
+// hücum: herkesi doğruca bayrağa gönderir. şerit: hedef seçmeden, yavaş yavaş ilerler (en zayıf oyuncu).
+import { fork } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+
 const g = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : g, apply: () => g, set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => g }) };
-const { S } = await import('../js/state.js'), { MAPS } = await import('../js/maps.js'), { newGame, update, useAb } = await import('../js/game.js');
-const N = +process.argv[2] || 20, only = process.argv[3]?.split(',');
-for (const [m, mp] of Object.entries(MAPS)) for (const f of mp.only ? [mp.only] : mp.s) {
-  if (only && !only.includes(m)) continue;
-  let win = 0, t = 0, pl = 0, el = 0;
-  for (let n = 0; n < N; n++) {
-    const G = S.G = newGame(m, f); S.MP = mp; S.fx = []; S.sel.clear();
-    for (let i = 0; i < 8000 && G.st === 'play'; i++) {
-      if (i % 100 === 0) {
-        const E = G.U.filter(u => u.s === 'e'), adv = Math.min(1, i / 2400);
-        for (const u of G.U) if (u.s === 'p') {
-          u.tg = 0;
-          if (u.t === 'art') { u.tx = u.x; u.ty = Math.max(u.y - 40, 560); }
-          else { u.tx = m === 'ala' && u.y > 500 ? (u.id % 2 ? 270 : 382) : 300 + (u.id % 5 - 2) * 22; u.ty = Math.max(150, 800 - 600 * adv); }
-        }
-        if (G.ab.p <= 0 && E.length) { const e = E.find(u => u.t === 'at') || E[0]; useAb('p', e.x, e.y); }
-      }
-      update(.05);
+const { S } = await import('../js/state.js'), { MAPS } = await import('../js/maps.js'), { newGame, update, useAb, d2 } = await import('../js/game.js');
+
+const near = (a, L) => L.reduce((b, v) => !b || d2(a, v) < d2(a, b) ? v : b, null);
+const go = (u, x, y) => { u.tg = 0; u.tx = x + (u.id % 5 - 2) * 22; u.ty = y + (u.id % 3 - 1) * 22; };
+// geçitli haritalarda oyuncu mayına ve derin suya girmez: önce en yakın geçide yürür
+const gate = (u, m, y) => {
+  const mp = MAPS[m];
+  const bar = [...mp.mines || []].map(([, my, , h]) => [my, my + h]), R = mp.river;
+  if (R?.deep) bar.push([Math.min(...R.p.map(p => p[1])) - R.w / 2, Math.max(...R.p.map(p => p[1])) + R.w / 2]);
+  const b = bar.filter(b => u.y > b[0] - 4 && y < b[1]).sort((p, q) => q[1] - p[1])[0];
+  if (!b) return null;
+  const free = x => !(mp.mines || []).some(([mx, my, w, h]) => x > mx - 8 && x < mx + w + 8 && my < b[1] && my + h > b[0]);
+  const xs = R?.deep && b[0] <= R.p[0][1] && b[1] >= R.p[0][1] ? R.br : Array.from({ length: 59 }, (_, i) => 10 + i * 10).filter(free);
+  const x = xs.reduce((p, q) => Math.abs(q - u.x) < Math.abs(p - u.x) ? q : p, xs[0]);
+  return x === undefined ? null : Math.abs(u.x - x) > 10 && u.y > b[1] + 12 ? [x, b[1] + 10] : [x, b[0] - 14];
+};
+const BOTS = {
+  odak(G, P, E, m) {
+    const fl = MAPS[m].flag, lead = P.filter(u => u.t !== 'art'), c = near(fl, lead.length ? lead : P);
+    const v = near(c, E), clear = !E.some(e => d2(e, fl) < 130);
+    for (const u of P) {
+      const t = clear || !v ? fl : v, q = u.t !== 'art' && gate(u, m, t.y);
+      if (q) { u.tg = 0; u.tx = q[0]; u.ty = q[1]; }
+      else if (clear || !v) { if (u.t !== 'art') go(u, fl.x, fl.y); }
+      else u.tg = v.id;
     }
-    win += !!G.win; t += G.t; for (const u of G.U) u.s === 'p' ? pl++ : el++;
+  },
+  usta(G, P, E, m) {
+    const fl = MAPS[m].flag, A = P.filter(u => u.t === 'art'), L = P.filter(u => u.t !== 'art');
+    if (!L.length || !E.length) return BOTS.odak(G, P, E, m);
+    const c = { x: L.reduce((a, u) => a + u.x, 0) / L.length, y: L.reduce((a, u) => a + u.y, 0) / L.length };
+    const v = near(c, E), hot = E.filter(e => L.some(u => d2(u, e) < 165));
+    if (hot.length) {
+      const e = hot.reduce((a, b) => d2(c, b) + b.hp * .3 < d2(c, a) + a.hp * .3 ? b : a);
+      for (const u of L) { const q = gate(u, m, e.y); if (q) { u.tg = 0; [u.tx, u.ty] = q; } else u.tg = e.id; }
+    } else if (!E.some(e => d2(e, fl) < 130) && d2(c, v) > 250) for (const u of L) { const q = gate(u, m, fl.y); if (q) { u.tg = 0; [u.tx, u.ty] = q; } else go(u, fl.x, fl.y); }
+    else {
+      const d = d2(c, v), tight = L.filter(u => d2(u, c) < 110).length > L.length * .7;
+      const want = A.length && G.t < 240 ? 215 : 0, k = tight ? Math.max(0, Math.min(45, d - want)) / d : 0;
+      const x = c.x + (v.x - c.x) * k, y = c.y + (v.y - c.y) * k;
+      for (const u of L) { const q = gate(u, m, y); if (q) { u.tg = 0; [u.tx, u.ty] = q; } else go(u, x, y); }
+    }
+    for (const u of A) u.tg = near(u, E).id;
+  },
+  hücum(G, P, E, m) {
+    const fl = MAPS[m].flag;
+    for (const u of P) { const q = gate(u, m, fl.y); if (q) { u.tg = 0; u.tx = q[0]; u.ty = q[1]; } else go(u, fl.x, u.t === 'art' ? fl.y + 200 : fl.y); }
+  },
+  şerit(G, P, E, m) {
+    const adv = Math.min(1, G.t / 120);
+    for (const u of P) {
+      u.tg = 0;
+      if (u.t === 'art') { u.tx = u.x; u.ty = Math.max(u.y - 40, 560); }
+      else { u.tx = m === 'ala' && u.y > 500 ? (u.id % 2 ? 270 : 382) : 300 + (u.id % 5 - 2) * 22; u.ty = Math.max(150, 800 - 600 * adv); }
+    }
   }
-  console.log(`${m} ${f}  kazanma %${String(Math.round(win / N * 100)).padStart(3)}  süre ${String(Math.round(t / N)).padStart(3)}  kalan ${(pl / N).toFixed(1)} / düşman ${(el / N).toFixed(1)}  (başlangıç ${mp.A.length} / ${mp.D.length}+${mp.wave.length})`);
+};
+
+function run(m, f, N) {
+  const mp = MAPS[m], r = {};
+  for (const [b, bot] of Object.entries(BOTS)) {
+    let win = 0, t = 0;
+    for (let n = 0; n < N; n++) {
+      const G = S.G = newGame(m, f); S.MP = mp; S.fx = []; S.sel.clear();
+      for (let i = 0; i < 9600 && G.st === 'play'; i++) {
+        if (i % (b === 'şerit' ? 100 : 30) === 0) {
+          const P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
+          bot(G, P, E, m);
+          const e = b === 'şerit' ? E.find(u => u.t === 'at') || E[0] : near(near(mp.flag, P), E);
+          if (G.ab.p <= 0 && e && (b === 'şerit' || P.some(p => d2(p, e) < 260))) useAb('p', e.x, e.y);
+        }
+        update(.05);
+      }
+      if (G.win) { win++; t += G.t; }
+    }
+    r[b] = [Math.round(win / N * 100), win ? Math.round(t / win) : 0];
+  }
+  return r;
+}
+
+const N = +process.argv[2] || 20, only = process.argv[3]?.split(',');
+if (process.send) process.on('message', ([m, f]) => process.send(run(m, f, N)));
+else {
+  const jobs = Object.entries(MAPS).filter(([m]) => !only || only.includes(m)).flatMap(([m, mp]) => (mp.only ? [mp.only] : mp.s).map(f => [m, f]));
+  const out = [], next = (w, i = jobs.findIndex((_, k) => !(k in out))) => {
+    if (i < 0) return w.kill();
+    out[i] = null;
+    w.once('message', r => { out[i] = r; next(w); });
+    w.send(jobs[i]);
+  };
+  const W = Array.from({ length: Math.min(jobs.length, Math.max(1, availableParallelism() - 2)) }, () => fork(process.argv[1], [N], { execArgv: ['--no-warnings'] }));
+  W.forEach(w => next(w));
+  await Promise.all(W.map(w => new Promise(r => w.on('exit', r))));
+  const av = {};
+  jobs.forEach(([m, f], i) => {
+    if (!out[i]) { console.log(m, f, 'HATA'); process.exitCode = 1; return; }
+    console.log(m, f, Object.entries(out[i]).map(([b, [w, t]]) => { (av[b] ??= []).push(w); return `  ${b} %${String(w).padStart(3)} ${String(t).padStart(3)} sn`; }).join(''));
+  });
+  console.log('ortalama', Object.entries(av).map(([b, l]) => `${b} %${Math.round(l.reduce((a, c) => a + c, 0) / l.length)}`).join('  '));
 }

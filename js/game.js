@@ -17,10 +17,10 @@ export function newGame(m, pf) {
   let id = 1;
   const mk = (s, f, t0, x, y, n0) => {
     const t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
-    return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
+    return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, px: x, py: y, tg: 0, cd: Math.random(), ag: false };
   };
-  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
-  return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wr: [], zones: [], ab: { p: 15, e: 45 }, ur: { p: 0, e: 0 }, st: 'play' };
+  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...mp.xd?.[pf] || [], ...F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
+  return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
 }
 
 function nearestFoe(u, maxd, useMin) {
@@ -109,30 +109,68 @@ export function useAb(side, x, y) {
   }
 }
 
-function aiAb() {
-  const G = S.G, ab = F[G.ef].ab, P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
-  const near = P.filter(p => E.some(e => d2(e, p) < 230));
+// hedefin yarıçap içindeki oyuncu birliklerine vereceği toplam hasar oranı (topçu ve uçak kalabalığı arar)
+const crowd = (v, P, r, m, dmg) => P.reduce((a, p) => d2(p, v) < r ? a + Math.min(1, dmg * m[p.t] * cover(p) / p.hp) : a, 0);
+const best = (L, f) => L.reduce((b, v) => { const q = f(v); return q > b[1] ? [v, q] : b; }, [null, -Infinity])[0];
+
+function aiAb(P, E) {
+  const ab = F[S.G.ef].ab, near = P.filter(p => E.some(e => d2(e, p) < 230));
   if (!near.length) return;
   if (ab.k === 'urra') useAb('e');
-  else if (ab.k === 'smoke') { const e = E.find(e => P.some(p => d2(e, p) < RNG(p))); if (e) useAb('e', e.x, e.y); }
-  else { const t = near.find(u => V[u.t]) || near[0]; useAb('e', t.x, t.y); }
+  else if (ab.k === 'smoke') { const e = best(E.filter(e => P.some(p => d2(e, p) < RNG(p))), e => E.filter(v => d2(e, v) < 75).length); if (e) useAb('e', e.x, e.y); }
+  else { const t = best(near, v => crowd(v, P, 40, M.bomb, ab.k === 'air' ? 42 : 110)); useAb('e', t.x, t.y); }
 }
+
+// Düşman yapay zekâsı: hedefleri ve yürüyüşü belirler; atış ve hareket update içinde, oyuncununkiyle aynı yoldan işler.
+function think() {
+  const G = S.G, fl = S.MP.flag, P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
+  if (!P.length) return;
+  if (G.ab.e <= 0) aiAb(P, E);
+  const raider = best(P.filter(p => d2(p, fl) < 120), p => -d2(p, fl)); // bayrağa giren birlik: herkes ona yüklenir
+  const all = G.wave >= waves(G) && G.t > G.wn; // takviyeler bitti: genel karşı taarruz
+  for (const u of E) {
+    const st = ST(u.f, u.t, u.n), rg = RNG(u), foe = nearestFoe(u, all ? 2000 : 340), d = foe ? d2(u, foe) : Infinity;
+    if (d < 220 || raider || all) u.ag = true;
+    if (!u.ag) continue;
+    if (d < 240) for (const v of E) if (d2(u, v) < 150) v.ag = true; // çatışan birlik komşularını uyarır
+    const t = best(P.filter(p => { const q = d2(u, p); return q <= rg && !(q < st.min); }),
+      v => u.t === 'art' ? crowd(v, P, 30, M.art, st.dmg) : Math.min(1, st.dmg * M[u.t][v.t] * cover(v) / v.hp) - d2(u, v) / 1e4);
+    u.tg = t ? t.id : 0;
+    if (t) continue;
+    const c = u.t === 'art' ? null : raider || foe;
+    [u.tx, u.ty] = route(u, c || { x: u.px, y: u.py }); // temas yoksa mevziye döner
+  }
+}
+
+// Yol mayına ya da derin suya giriyorsa en yakın geçide ya da köprüye yana kayar, sonra düz geçer.
+function route(u, c) {
+  const bad = (x, y) => inMine(x, y) || S.MP.river?.deep && inRiver(x, y);
+  const D = d2(u, c), s = c.y < u.y ? -1 : 1, K = [15, 30, 45, 60, 75, 90];
+  if (!K.some(k => k < D && bad(u.x + (c.x - u.x) / D * k, u.y + (c.y - u.y) / D * k))) return [c.x, c.y];
+  for (let i = 0; i < 240; i++) {
+    const x = u.x + (i % 2 ? -5 : 5) * Math.ceil(i / 2);
+    if (x > 8 && x < W - 8 && !K.some(k => bad(x, u.y + s * k))) return Math.abs(x - u.x) > 6 ? [x, u.y] : [x, u.y + s * 40];
+  }
+  return [u.x, u.y];
+}
+
+const waves = G => Math.min(3, MAPS[G.m].z[G.pf]); // takviye sayısı cephenin zorluğuna bağlı
 
 /* ana güncelleme */
 export function update(dt) {
   const G = S.G, MP = S.MP;
   if (G.ab.p > 0 && G.ab.p <= dt) snd('ready');
   G.t += dt; G.ab.p -= dt; G.ab.e -= dt; G.ur.p -= dt; G.ur.e -= dt;
-  if (G.ab.e <= 0) aiAb();
+  if ((G.ai -= dt) <= 0) { G.ai = .4; think(); }
   for (const z of G.zones) z.l -= dt;
   G.zones = G.zones.filter(z => z.l > 0);
 
-  // takviye dalgası
-  if (G.t > MP.wt && !G.wave) {
-    G.wave = 1; snd('alarm');
+  // takviye dalgası: süresi dolunca ya da oyuncu bayrağa yaklaşınca gelir
+  if (G.wave < waves(G) && (G.t > G.wn || !G.wave && G.U.some(u => u.s === 'p' && d2(u, MP.flag) < 170))) {
+    G.wave++; G.wn = G.t + 30; snd('alarm');
     MP.wave.forEach(([t0, x], i) => {
       const t = typ(G.ef, t0, MP.nm), n = name(MP, G.ef, t), hp = ST(G.ef, t, n).hp;
-      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, tg: 0, cd: 1, ag: true, wv: 1 });
+      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, px: MP.flag.x + (i % 3 - 1) * 30, py: MP.flag.y + 20, tg: 0, cd: 1, ag: true, wv: 1 });
     });
     toast(F[G.ef].n + ' takviyesi kuzeyden geliyor!');
   }
@@ -154,13 +192,6 @@ export function update(dt) {
     let tg = u.tg ? byId(u.tg) : null;
     if (u.tg && !tg) u.tg = 0;
 
-    // düşman yapay zekâsı
-    if (u.s === 'e' && st.spd && u.ag) {
-      const f = nearestFoe(u, u.wv ? 260 : 240);
-      if (f) { if (d2(u, f) > rg * .8) { u.tx = f.x; u.ty = f.y; } else { u.tx = u.x; u.ty = u.y; } }
-      else if (u.wv) { u.tx = MP.flag.x + (u.id % 3 - 1) * 30; u.ty = MP.flag.y + 20; }
-    }
-    if (u.s === 'e' && !u.ag && nearestFoe(u, 200)) u.ag = true;
     if (tg) { const d = d2(u, tg); if (d > rg * .95 && st.spd) { u.tx = tg.x; u.ty = tg.y; } else if (d <= rg) { u.tx = u.x; u.ty = u.y; } }
 
     // hareket
@@ -243,10 +274,10 @@ export function update(dt) {
 
   // ele geçirme ve oyun sonu
   const pn = G.U.some(u => u.s === 'p' && d2(u, MP.flag) < 45), en = G.U.some(u => u.s === 'e' && d2(u, MP.flag) < 90);
-  if (pn && !en) G.cap = Math.min(1, G.cap + dt / 8);
+  if (pn && !en) G.cap = Math.min(1, G.cap + dt / 20);
   else if (en && !pn) G.cap = Math.max(0, G.cap - dt / 8);
   const P = G.U.filter(u => u.s === 'p').length, E = G.U.filter(u => u.s === 'e').length;
-  if (G.cap >= 1 || (E === 0 && G.wave)) finish(true);
+  if (G.cap >= 1 || (E === 0 && G.wave >= waves(G))) finish(true);
   else if (P === 0) finish(false);
 }
 
