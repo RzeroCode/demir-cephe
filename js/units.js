@@ -3,15 +3,16 @@ import { F } from './factions.js';
 // Harita koordinat sistemi: 600 × 900, oyuncu güneyden kuzeye saldırır.
 export const W = 600, H = 900;
 
-// Temel birlik değerleri. rof: atışlar arası saniye, r: çarpışma yarıçapı.
+// Türlerin temel değerleri; her model farkını factions.js (k) içinde yazar.
+// rof: atışlar arası saniye, r: çarpışma yarıçapı, gl: namlu ucunun merkeze uzaklığı.
 export const T = {
-  inf:  { hp: 40,  spd: 20, rng: 75,  dmg: 5,  rof: .9,  r: 10 },
-  mg:   { hp: 35,  spd: 16, rng: 95,  dmg: 3,  rof: .22, r: 10 },
-  tank: { hp: 130, spd: 30, rng: 115, dmg: 20, rof: 2.2, r: 13 },
-  hvy:  { hp: 240, spd: 19, rng: 135, dmg: 32, rof: 3,   r: 15 },
-  td:   { hp: 95,  spd: 35, rng: 140, dmg: 30, rof: 2.6, r: 13 },
-  art:  { hp: 30,  spd: 12, rng: 270, min: 70, dmg: 32, rof: 4.5, r: 11, salvo: 1, spr: 24 },
-  at:   { hp: 45,  spd: 0,  rng: 140, dmg: 34, rof: 2.8, r: 11 }
+  inf:  { hp: 40,  spd: 20, rng: 75,  dmg: 5,  rof: .9,  r: 10, gl: 8 },
+  mg:   { hp: 35,  spd: 16, rng: 95,  dmg: 3,  rof: .22, r: 10, gl: 13 },
+  tank: { hp: 130, spd: 30, rng: 115, dmg: 20, rof: 2.2, r: 13, gl: 17 },
+  hvy:  { hp: 240, spd: 19, rng: 135, dmg: 32, rof: 3,   r: 15, gl: 20 },
+  td:   { hp: 95,  spd: 35, rng: 140, dmg: 30, rof: 2.6, r: 13, gl: 20 },
+  art:  { hp: 30,  spd: 12, rng: 270, min: 70, dmg: 32, rof: 4.5, r: 11, gl: 16, salvo: 1, spr: 24 },
+  at:   { hp: 45,  spd: 0,  rng: 140, dmg: 34, rof: 2.8, r: 11, gl: 16 }
 };
 
 // Araç olan türler (mayın, bina, tekerlek izi, hareket cezası için).
@@ -32,17 +33,9 @@ export const M = {
 // Savunan tarafın mevzi bonusu.
 export const DEF = { hp: 1.35, dmg: 1.2 };
 
-// Ordu çarpanları uygulanmış değerler (önbellekli).
+// Birliğin değerleri: türün temel değerleri + ordudaki modelin (n: birlik adı) kendi değerleri. Önbellekli.
 const SC = {};
-export const ST = (f, t) => {
-  const k = f + t;
-  if (!SC[k]) {
-    const b = { ...T[t] }, m = F[f].m[t] || {};
-    for (const q in m) b[q] = q === 'salvo' ? m[q] : b[q] * m[q];
-    SC[k] = b;
-  }
-  return SC[k];
-};
+export const ST = (f, t, n = F[f].u[t]) => SC[f + t + n] ??= { ...T[t], ...F[f].k[n] };
 
 // Orduda olmayan tür için karşılık: ağır tank yoksa tank avcısı, o da yoksa tank.
 export const typ = (f, t) => F[f].u[t] ? t : (t === 'hvy' && F[f].u.td) ? 'td' : 'tank';

@@ -13,11 +13,11 @@ import { music } from './music.js';
 const $ = i => document.getElementById(i);
 const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), tst = $('toast');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const dec = x => String(+x.toFixed(1)).replace('.', ',');
 const GR = { inf: ['inf', 'mg'], arm: ['tank', 'hvy', 'td'], art: ['art', 'at'] };
 const group = k => S.G.U.filter(u => u.s === 'p' && (k === 'all' || GR[k].includes(u.t)));
 const isSel = g => g.length > 0 && g.length === S.sel.size && g.every(u => S.sel.has(u.id));
 const sndL = () => 'Ses: ' + (muted() ? 'kapalı' : 'açık');
-const uname = u => S.MP.nm?.[u.f]?.[u.t] || F[u.f].u[u.t];
 
 /* üst bilgi */
 export function hud() {
@@ -39,7 +39,7 @@ export function hud() {
   });
 
   const cnt = {};
-  G.U.forEach(u => { if (S.sel.has(u.id)) { const n = uname(u); cnt[n] = (cnt[n] || 0) + 1; } });
+  G.U.forEach(u => { if (S.sel.has(u.id)) { cnt[u.n] = (cnt[u.n] || 0) + 1; } });
   const e = Object.entries(cnt);
   $('info').textContent = e.length ? 'Seçili: ' + e.map(([n, c]) => c + ' × ' + n).join(' · ')
     : 'Birlik ya da grup seç, sonra haritaya veya düşmana dokun.';
@@ -82,15 +82,15 @@ function help() {
 // Ansiklopedi: ordu, birlik ve seçilen birliğin tarihi bilgisi.
 function pedia(f, name) {
   music(army = f);
-  const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t);
+  const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t, u.n);
   const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(l)}</button>`;
   box.innerHTML = '<div class="top"><h2>Ansiklopedi</h2><button data-a="menu">Geri</button></div>' +
     '<div class="tabs">' + Object.entries(F).map(([k, x]) => tab(`data-f="${k}"`, k === f, x.n)).join('') + '</div>' +
     '<div class="chips units">' + list.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, q.n)).join('') + '</div>' +
     `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
     `<p class="txt">${esc(p.d)}</p>` +
-    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
-  portrait(box.querySelector('canvas'), f, u.t);
+    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
+  portrait(box.querySelector('canvas'), f, u.t, u.n);
   box.querySelector(name ? '.units .on' : '.tabs .on').focus({ preventScroll: true });
 }
 

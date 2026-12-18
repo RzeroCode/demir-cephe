@@ -7,23 +7,24 @@ import { MAPS } from './maps.js';
 import { dg, stamp, inForest, inHouse, inRiver, inHedge, inMine, inSmoke, onHill } from './terrain.js';
 import { snd } from './sound.js';
 
-export const RNG = u => ST(u.f, u.t).rng * (onHill(u) ? 1.2 : 1);
+export const RNG = u => ST(u.f, u.t, u.n).rng * (onHill(u) ? 1.2 : 1);
 export const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const name = (mp, f, t) => mp.nm[f]?.[t] || F[f].u[t];
 const byId = id => S.G.U.find(u => u.id === id);
 
 export function newGame(m, pf) {
   const mp = MAPS[m], ef = mp.s.find(s => s !== pf);
   let id = 1;
   const mk = (s, f, t0, x, y) => {
-    const t = typ(f, t0), hp = ST(f, t).hp * (s === 'e' ? DEF.hp : 1);
-    return { id: id++, s, f, t, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
+    const t = typ(f, t0), n = name(mp, f, t), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
+    return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
   };
   const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(([t, x, y]) => mk('p', pf, t, x, y)).concat([...mp.D, ...F[ef].ex?.D || []].map(([t, x, y]) => mk('e', ef, t, x, y)));
   return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wr: [], zones: [], ab: { p: 15, e: 45 }, ur: { p: 0, e: 0 }, st: 'play' };
 }
 
 function nearestFoe(u, maxd, useMin) {
-  const mn = ST(u.f, u.t).min;
+  const mn = ST(u.f, u.t, u.n).min;
   let best = null, bd = maxd;
   for (const v of S.G.U) {
     if (v.s === u.s) continue;
@@ -61,10 +62,10 @@ const bomb = (x, y, delay, s, dmg, sp) => ({ k: 'sh', x0: x, y0: y, x1: x, y1: y
 const SHOT = { inf: 'rifle', mg: 'mg', tank: 'gun', td: 'gun', at: 'gun', hvy: 'heavy' };
 
 function fire(u, v) {
-  const st = ST(u.f, u.t);
+  const st = ST(u.f, u.t, u.n);
   u.cd = st.rof * (.85 + Math.random() * .3);
   u.a = Math.atan2(v.y - u.y, v.x - u.x);
-  const gl = V[u.t] ? (u.t === 'hvy' ? 20 : 16) : 8, gx = u.x + Math.cos(u.a) * gl, gy = u.y + Math.sin(u.a) * gl, ed = u.s === 'e' ? DEF.dmg : 1;
+  const gx = u.x + Math.cos(u.a) * st.gl, gy = u.y + Math.sin(u.a) * st.gl, ed = u.s === 'e' ? DEF.dmg : 1;
   S.fx.push({ k: 'mf', x: gx, y: gy, a: u.a, l: .09, m: .09, r: u.t === 'inf' || u.t === 'mg' ? 3 : u.t === 'art' ? 9 : 7 });
   if (u.t === 'art') {
     const rk = st.salvo > 1, sp = rk ? 70 : st.spr;
@@ -130,8 +131,8 @@ export function update(dt) {
   if (G.t > MP.wt && !G.wave) {
     G.wave = 1; snd('alarm');
     MP.wave.forEach(([t0, x], i) => {
-      const t = typ(G.ef, t0), hp = ST(G.ef, t).hp;
-      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, tg: 0, cd: 1, ag: true, wv: 1 });
+      const t = typ(G.ef, t0), n = name(MP, G.ef, t), hp = ST(G.ef, t, n).hp;
+      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, tg: 0, cd: 1, ag: true, wv: 1 });
     });
     toast(F[G.ef].n + ' takviyesi kuzeyden geliyor!');
   }
@@ -141,14 +142,14 @@ export function update(dt) {
   if (ex?.W && !G.w2 && G.t > ex.WT) {
     G.w2 = 1; snd('urra');
     ex.W.forEach(([t0, x]) => {
-      const t = typ(G.pf, t0), hp = ST(G.pf, t).hp, y = H - 10;
-      G.U.push({ id: G.nid++, s: 'p', f: G.pf, t, x, y, hp, mh: hp, a: -Math.PI / 2, tx: x, ty: y - 40, tg: 0, cd: 1, ag: false });
+      const t = typ(G.pf, t0), n = name(MP, G.pf, t), hp = ST(G.pf, t, n).hp, y = H - 10;
+      G.U.push({ id: G.nid++, s: 'p', f: G.pf, t, n, x, y, hp, mh: hp, a: -Math.PI / 2, tx: x, ty: y - 40, tg: 0, cd: 1, ag: false });
     });
     toast('İkinci kademe geldi! Taze birlikler güneyde.');
   }
 
   for (const u of G.U) {
-    const st = ST(u.f, u.t), rg = RNG(u), foot = !V[u.t];
+    const st = ST(u.f, u.t, u.n), rg = RNG(u), foot = !V[u.t];
     u.cd -= dt;
     let tg = u.tg ? byId(u.tg) : null;
     if (u.tg && !tg) u.tg = 0;
@@ -235,7 +236,7 @@ export function update(dt) {
   for (const u of G.U) if (u.hp <= 0) {
     S.sel.delete(u.id);
     if (!V[u.t]) { boom(u.x, u.y, 6, '#c9b48a'); [[-4, -5], [-4, 5], [4, 0]].forEach(([x, y]) => stamp(u.x + x, u.y + y, 2.5, 'rgba(40,32,24,.4)')); }
-    else { snd('wreck', u.x, u.y); boom(u.x, u.y, 22, '#ff7b2e'); stamp(u.x, u.y, 15, 'rgba(30,25,18,.35)'); G.wr.push({ x: u.x, y: u.y, a: u.a, t: u.t, sm: 25 }); }
+    else { snd('wreck', u.x, u.y); boom(u.x, u.y, 22, '#ff7b2e'); stamp(u.x, u.y, 15, 'rgba(30,25,18,.35)'); G.wr.push({ x: u.x, y: u.y, a: u.a, n: u.n, sm: 25 }); }
   }
   G.U = G.U.filter(u => u.hp > 0);
   if (G.wr.length > 40) G.wr.splice(0, G.wr.length - 40);

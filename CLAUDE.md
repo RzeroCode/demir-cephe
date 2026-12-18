@@ -14,7 +14,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Denge (bot, 30 oyun): Bastogne ABD %0, El Alamein Britanya %0, Hürtgen %3, Normandiya ABD %10 ile zor; Berlin, Kiev, Bagration, Omaha ve Monte Cassino %100 ile kolay kalabilir.
+- Denge (bot, 100 oyun): 26 tarafın hepsi %14 ile %62 arasında. En zoru Berlin Wehrmacht (%14), en kolayı Monte Cassino (%62). Gerçek oyuncuyla sınanmadı.
 - Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
@@ -32,7 +32,8 @@ Açık konular:
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
 - Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler.
-- Veri koddan ayrı: birlik değerleri `units.js`, ordular `factions.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu üç dosyaya veri eklemektir.
+- Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
+- Birliğin kimliği adıdır (`u.n`, ör. `Panther`): değer, çizim ve ansiklopedi bu adla bulunur. Değeri `ST(u.f, u.t, u.n)` ile oku. İki araç aynı değerde ya da görünüşte olamaz; `tools/check.mjs` denetler. Çizim değiştirince `tools/units.html`'e bak.
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
 - Koordinat sistemi 600 × 900. Oyuncu güneyden (aşağıdan) kuzeye saldırır, düşman savunur.
 - Arazi her harita yüklendiğinde bir kez `terrain.js` içinde çizilir (`bake`); kalıcı izler (krater, palet) ayrı bir katmanda. Her karede sadece bu hazır katman çizilir, bunu bozma.
@@ -48,6 +49,7 @@ Açık konular:
 ## Denge notları
 
 - Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
+- Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D` ve `xs` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır; birine ekleme yapınca öbür tarafı da ölç.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.

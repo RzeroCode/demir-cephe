@@ -1,42 +1,81 @@
-// Ordular: renkler, birlik adları, stat çarpanları, özellikler ve özel yetenek.
-// m: birlik türüne göre çarpanlar (hp, spd, rng, dmg, rof, spr). salvo çarpan değil, doğrudan sayıdır.
+// Ordular: renkler, birlik adları, birliklerin değerleri, özellikler ve özel yetenek.
+// k: her birliğin (u ya da maps.js nm içindeki ad) kendi değerleri; yazılmayan değer units.js içindeki T'den gelir.
 // mv: hareket halindeyken atış isabeti (varsayılan araç .6, piyade .8).
 // ex: sayı üstünlüğü; her cephede dizilişe eklenen birlikler (A: saldırırken, D: savunurken).
 // W: oyuncuya WT. saniyede güneyden gelen ikinci kademe [tür, x].
-// sh: tank gövde şekli (slope | round | box), sk: yan zırh (Schürzen), em: amblem.
+// em: amblem. Birliklerin görünüşü looks.js içinde.
 export const F = {
   su: {
-    n: 'Kızıl Ordu', c: ['#566a3b', '#252f19'], em: 'red', sh: 'slope',
+    n: 'Kızıl Ordu', c: ['#566a3b', '#252f19'], em: 'red',
     u: { inf: 'Piyade mangası', mg: 'Maxim takımı', tank: 'T-34/76', hvy: 'KV-1', art: 'Katyuşa', at: 'ZiS-3 topu' },
-    m: { tank: { spd: 1.15 }, inf: { hp: 1.15 }, mg: { hp: 1.15 }, art: { salvo: 4, dmg: .42, rof: 1.35 } },
+    k: {
+      'T-34/76': { hp: 130, spd: 35, rng: 112, dmg: 19, rof: 2.3, gl: 17 },
+      'T-34/85': { hp: 145, spd: 34, rng: 124, dmg: 25, rof: 2.3, gl: 23 },
+      'KV-1': { hp: 265, spd: 18, rng: 118, dmg: 22, rof: 2.5, gl: 18 },
+      'IS-2': { hp: 270, spd: 22, rng: 135, dmg: 50, rof: 4.6, gl: 28 },
+      'ZiS-3 topu': { rng: 140, dmg: 31, rof: 2.4, gl: 18 },
+      'Katyuşa': { salvo: 4, dmg: 13.4, rof: 6.1 },
+      'Maxim takımı': { hp: 40, spd: 13 },
+      'Piyade mangası': { hp: 46 }
+    },
     ex: {
       A: [['tank', 70, 805], ['tank', 530, 805], ['inf', 70, 845], ['inf', 530, 845], ['inf', 110, 875], ['inf', 490, 875]],
       D: [['inf', 180, 95], ['inf', 420, 95]],
       W: [['tank', 260], ['tank', 340], ['inf', 200], ['inf', 300], ['inf', 400]], WT: 40
     },
-    tr: ['Sayıca üstündür; saldırırken ikinci kademe de yetişir.', 'T-34 tankları hızlıdır.', 'Katyuşa dört roketlik geniş bir salvo atar.', 'Piyade ve makineli tüfek takımları daha dayanıklıdır.'],
+    tr: ['Sayıca üstündür; saldırırken ikinci kademe de yetişir.', 'T-34 tankları hızlıdır; 1944’ten sonra 85 mm’lik topla gelirler.', 'Katyuşa dört roketlik geniş bir salvo atar.', 'Piyade ve makineli tüfek takımları daha dayanıklıdır.'],
     ab: { k: 'urra', n: 'Urra! hücumu', cd: 60, d: '12 saniye boyunca piyade daha hızlı koşar ve daha az hasar alır.' }
   },
   us: {
-    n: 'ABD Ordusu', c: ['#6b7442', '#2f3520'], em: 'white', sh: 'round',
+    n: 'ABD Ordusu', c: ['#6b7442', '#2f3520'], em: 'white',
     u: { inf: 'Piyade mangası', mg: 'Browning takımı', tank: 'M4 Sherman', td: 'M10 tank avcısı', art: '105 mm obüs', at: '57 mm tanksavar' },
-    m: { tank: { rof: .85 }, td: { rof: .9 }, inf: { rof: .85, rng: 1.1 }, art: { rof: .7 } },
+    k: {
+      'M4 Sherman': { hp: 130, spd: 30, rng: 115, dmg: 20, rof: 1.9, gl: 15 },
+      'M10 tank avcısı': { hp: 100, spd: 31, rng: 138, dmg: 30, rof: 2.4, gl: 22 },
+      'M18 Hellcat': { hp: 78, spd: 48, rng: 138, dmg: 30, rof: 2.1, gl: 22 },
+      '57 mm tanksavar': { rng: 135, dmg: 29, rof: 2.3, gl: 17 },
+      '105 mm obüs': { rof: 3.15 },
+      'Browning takımı': { spd: 18 },
+      'Piyade mangası': { rng: 82, rof: .77 },
+      'Ranger mangası': { hp: 48, spd: 23, rng: 82, rof: .72 }
+    },
     tr: ['Sherman ve piyade daha seri ateş eder.', 'Obüsler daha hızlı dolar.', 'Ağır tank yerine hızlı tank avcıları vardır.'],
     ab: { k: 'air', n: 'Hava saldırısı', cd: 80, aim: 1, d: 'P-47 uçakları seçtiğin noktanın üzerinden geçerek beş bomba bırakır.' }
   },
   uk: {
-    n: 'Britanya Ordusu', c: ['#6d7350', '#2e3120'], em: 'roundel', sh: 'box',
+    n: 'Britanya Ordusu', c: ['#6d7350', '#2e3120'], em: 'roundel',
     u: { inf: 'Piyade mangası', mg: 'Vickers takımı', tank: 'Cromwell', hvy: 'Churchill', art: '25 librelik top', at: '6 librelik tanksavar' },
-    m: { inf: { rng: 1.15 }, art: { dmg: 1.15, spr: .5 }, at: { rof: .85 }, hvy: { hp: 1.15, spd: .85 } },
-    tr: ['Piyadenin tüfek menzili daha uzundur.', 'Topçu daha isabetli ve daha güçlüdür.', 'Churchill ağır tankı çok zırhlı ama yavaştır.'],
+    k: {
+      'Cromwell': { hp: 125, spd: 39, rng: 115, dmg: 20, rof: 2, gl: 16 },
+      'Crusader': { hp: 100, spd: 36, rng: 108, dmg: 15, rof: 1.7, gl: 14 },
+      'Churchill': { hp: 290, spd: 15, rng: 118, dmg: 21, rof: 2.2, gl: 18 },
+      '6 librelik tanksavar': { rng: 135, dmg: 30, rof: 2.2, gl: 17 },
+      '25 librelik top': { dmg: 37, spr: 12, gl: 17 },
+      'Vickers takımı': { spd: 14, rng: 104 },
+      'Piyade mangası': { rng: 86 },
+      'Paraşütçü mangası': { hp: 48, spd: 22, rng: 80, dmg: 5.5, rof: .8 }
+    },
+    tr: ['Piyadenin tüfek menzili daha uzundur.', 'Topçu daha isabetli ve daha güçlüdür.', 'Cromwell çok hızlıdır; Churchill çok zırhlı ama yavaştır.'],
     ab: { k: 'smoke', n: 'Sis perdesi', cd: 50, aim: 1, d: 'Seçtiğin bölgeye 25 saniyelik sis atar; sisin içindeki birlikler çok daha az hasar alır.' }
   },
   de: {
-    n: 'Wehrmacht', c: ['#b49d5e', '#4a412c'], em: 'cross', sh: 'box', sk: 1,
+    n: 'Wehrmacht', c: ['#b49d5e', '#4a412c'], em: 'cross',
     u: { inf: 'Grenadier mangası', mg: 'MG 42 takımı', tank: 'Panzer IV', hvy: 'Tiger I', art: 'leFH 18 obüsü', at: 'Pak 40 tanksavarı' },
-    m: { tank: { hp: 1.1, rng: 1.1, spd: .88 }, hvy: { rng: 1.1 }, at: { dmg: 1.15 }, mg: { rof: .8 } },
+    k: {
+      'Panzer III': { hp: 108, spd: 29, rng: 112, dmg: 15, rof: 1.8, gl: 14 },
+      'Panzer IV': { hp: 138, spd: 27, rng: 126, dmg: 21, rof: 2.2, gl: 21 },
+      'Panther': { hp: 195, spd: 31, rng: 142, dmg: 29, rof: 2.4, gl: 28 },
+      'Tiger I': { hp: 250, spd: 19, rng: 150, dmg: 34, rof: 2.9, gl: 26 },
+      'Tiger II': { hp: 320, spd: 15, rng: 162, dmg: 41, rof: 3.3, gl: 33 },
+      'Pak 40 tanksavarı': { rng: 143, dmg: 39, gl: 21 },
+      '88 mm Flak': { hp: 60, rng: 165, dmg: 45, rof: 2.6, gl: 28 },
+      'leFH 18 obüsü': { gl: 18 },
+      'MG 42 takımı': { rof: .176 },
+      'Fallschirmjäger mangası': { hp: 48, rng: 80, dmg: 5.5, rof: .8 },
+      'Volkssturm mangası': { hp: 28, rng: 65, dmg: 4, rof: 1.1 }
+    },
     mv: { tank: .9, hvy: .9 },
-    tr: ['Tankları zırhlı ve uzun menzillidir ama yavaştır.', 'Tank nişancıları hareket halindeyken de isabetli atar.', 'MG 42 çok seri ateş eder.'],
+    tr: ['Tiger ve Panther uzaktan vurur, zor yok edilir.', 'Tank nişancıları hareket halindeyken de isabetli atar.', 'MG 42 çok seri ateş eder.'],
     ab: { k: 'stuka', n: 'Stuka saldırısı', cd: 75, aim: 1, d: 'Pike uçağı seçtiğin noktaya tek bir ağır bomba atar; tanklara karşı çok etkilidir.' }
   }
 };

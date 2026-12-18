@@ -25,7 +25,7 @@ function loop(ts) {
 // d: sayfa yeniden yüklendiyse kaydedilmiş oyun durumu
 function start(d) {
   resize();
-  if (d && d.U && d.st === 'play' && MAPS[d.m] && d.ab) {
+  if (d && d.U && d.st === 'play' && MAPS[d.m] && d.ab && d.U.every(u => u.n)) {
     S.G = d; setMap(d.m); S.paused = true;
     show('Oyun duraklatıldı', 'Kaldığın yerden devam edebilirsin.', [['Devam et', 'go', 1], ['Menü', 'menu']]);
   } else menu();

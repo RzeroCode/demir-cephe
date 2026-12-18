@@ -24,8 +24,9 @@ css/style.css     tüm stiller
 sw.js             yeni sürümün önbelleğe takılmadan açılması
 js/main.js        giriş noktası, oyun döngüsü
 js/state.js       modüller arası paylaşılan durum (S) ve toast()
-js/units.js       birlik değerleri (T), hasar tablosu (M), savunma bonusu (DEF)
-js/factions.js    ordular: renkler, birlik adları, çarpanlar, özel yetenekler
+js/units.js       türlerin temel değerleri (T), hasar tablosu (M), savunma bonusu (DEF)
+js/factions.js    ordular: renkler, birlik adları, her modelin değerleri (k), özel yetenekler
+js/looks.js       her modelin kuşbakışı görünüşü (gövde, taret, namlu)
 js/maps.js        haritalar: arazi, birlik dizilişleri, takviyeler
 js/pedia.js       ansiklopedi: birliklerin tarihi bilgileri
 js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
@@ -34,7 +35,7 @@ js/render.js      kamera, birlik sprite'ları, efektler, uçaklar
 js/sound.js       ses efektleri (Web Audio ile üretilir, dosya yok)
 js/music.js       menü müziği: orduların marşları, notadan çalınır
 js/ui.js          menüler, üst bilgi, butonlar, dokunma girişi
-tools/            yerel sunucu, denge ölçümü (sim), içerik denetimi (check), ses deneme sayfası
+tools/            yerel sunucu, denge ölçümü (sim), içerik denetimi (check), birlik çizimleri (units) ve ses deneme sayfaları
 ```
 
 Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` DOM'a dokunmaz; oyun bittiğinde `S.G.st = 'end'` olur ve sonuç ekranını `ui.js` gösterir.
@@ -43,7 +44,9 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 
 **Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu).
 
-**Ordu özelliği:** `js/factions.js` içinde ilgili ordunun `m` çarpanları. Örneğin `tank: { spd: 1.15 }` tankları %15 hızlandırır.
+**Tek bir modelin değerleri:** `js/factions.js` içinde ilgili ordunun `k` listesi. Örneğin `'Panther': { hp: 195, spd: 31 }`; yazılmayan değer `T`'den gelir. Anahtar, birliğin oyundaki adıdır.
+
+**Yeni model** (ör. haritaya özel bir tank): `js/maps.js` içinde `nm` ile adını ver, `factions.js` (`k`), `looks.js` ve `pedia.js`'e aynı adla ekle. `node tools/check.mjs` eksikleri bulur, `tools/units.html` bütün çizimleri yan yana gösterir.
 
 **Yeni harita:** `js/maps.js` içindeki `MAPS` nesnesine yeni bir anahtar ekle. En kısa yol, var olan bir haritayı kopyalayıp değiştirmek. Zorunlu alanlar:
 

@@ -2,6 +2,7 @@
 import { S } from './state.js';
 import { W, H, T, V, ST } from './units.js';
 import { F } from './factions.js';
+import { LOOK } from './looks.js';
 import { dc } from './terrain.js';
 
 export const cv = document.getElementById('c');
@@ -48,42 +49,51 @@ export function emblem(e, s) {
   ctx.restore();
 }
 
-function rr(x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+// Yarısı verilen şeklin öbür yarısını aynalayıp yolunu çizer.
+function half(p) {
+  ctx.beginPath(); p.forEach(([x, y]) => ctx.lineTo(x, y)); [...p].reverse().forEach(([x, y]) => ctx.lineTo(x, -y)); ctx.closePath();
+}
+function barrel(x, gl, L) {
+  ctx.fillRect(x, -L.gw / 2, gl - x, L.gw);
+  if (L.mb) ctx.fillRect(gl - 3, -L.gw / 2 - 1, 3, L.gw + 2);
 }
 
-// o.big: ağır tank, o.open: üstü açık taretli tank avcısı
-function tank(f, o) {
+function tank(f, L, gl) {
+  const [c, d] = f.c, [l, w, tw] = L.trk;
+  ctx.lineWidth = 1;
+  ctx.fillStyle = d; ctx.fillRect(-l, -w, 2 * l, tw); ctx.fillRect(-l, w - tw, 2 * l, tw);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let x = 1 - l; x < l; x += 3) { ctx.fillRect(x, -w, 1, tw); ctx.fillRect(x, w - tw, 1, tw); }
+  ctx.fillStyle = c; ctx.strokeStyle = d;
+  if (L.sk) { ctx.fillRect(1 - l, -w - 1, 2 * l - 5, 2.2); ctx.fillRect(1 - l, w - 1.2, 2 * l - 5, 2.2); }
+  half(L.hull); ctx.fill(); ctx.stroke();
+  for (const [x, y, a, b] of L.add || []) for (const q of [y, -y - b]) { ctx.fillRect(x, q, a, b); ctx.strokeRect(x, q, a, b); }
+  ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fillRect(2 - l, -L.hull[0][1] + .5, 2 * l - 8, 2.5);
+  if (L.camo) { ctx.fillStyle = L.camo; for (const x of [-.75, -.2, .35]) { ctx.beginPath(); ctx.ellipse(x * l, 0, 2, L.hull[0][1] - .5, .5, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = d; barrel(2, gl, L);
+  if (L.tsk) { ctx.strokeStyle = c; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(-1, 0, 7.4, .9, Math.PI * 2 - .9); ctx.stroke(); ctx.strokeStyle = d; ctx.lineWidth = 1; }
+  half(L.tur);
+  if (L.open) { ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.stroke(); }
+  else { ctx.fillStyle = c; ctx.fill(); ctx.stroke(); }
+  if (L.camo) { ctx.fillStyle = L.camo; ctx.beginPath(); ctx.ellipse(1.5, 0, 1.6, 4, .5, 0, 7); ctx.fill(); }
+  ctx.lineWidth = .7; ctx.fillStyle = 'rgba(255,255,255,.2)';
+  for (const [x, y, r] of L.cup || []) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.translate(L.em[0], 0); emblem(f.em, L.em[1]);
+}
+
+// Tanksavar topu ve obüs
+function gun(f, L, gl) {
   const [c, d] = f.c;
-  if (o.big) ctx.scale(1.2, 1.2);
-  ctx.fillStyle = d; ctx.fillRect(-13, -10.5, 26, 5); ctx.fillRect(-13, 5.5, 26, 5);
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let x = -12; x < 13; x += 3) { ctx.fillRect(x, -10.5, 1, 5); ctx.fillRect(x, 5.5, 1, 5); }
-  ctx.fillStyle = c; ctx.strokeStyle = d; ctx.lineWidth = 1;
-  if (f.sh === 'slope' || o.open) {
-    ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(8, -6.5); ctx.lineTo(13, -3); ctx.lineTo(13, 3); ctx.lineTo(8, 6.5); ctx.lineTo(-11, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (f.sh === 'round') { rr(-11, -7, 23, 14, 4); ctx.fill(); ctx.stroke(); }
+  ctx.strokeStyle = d; ctx.fillStyle = d; ctx.lineWidth = 2;
+  if (L.ring) { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-1, 0, 10, 0, 7); ctx.stroke(); }
+  if (L.cross) { ctx.fillRect(-14, -1.5, 26, 3); ctx.fillRect(-2.5, -12, 3, 24); ctx.beginPath(); ctx.arc(-1, 0, 5.5, 0, 7); ctx.fill(); }
   else {
-    ctx.fillRect(-11, -7, 23, 14); ctx.strokeRect(-11, -7, 23, 14);
-    if (f.sk) { ctx.globalAlpha = .85; ctx.fillRect(-12, -11.5, 22, 2.5); ctx.fillRect(-12, 9, 22, 2.5); ctx.globalAlpha = 1; }
+    ctx.beginPath();
+    if (L.box) ctx.rect(-13, -2, 11, 4); else { ctx.moveTo(-2, 0); ctx.lineTo(-14, -6); ctx.moveTo(-2, 0); ctx.lineTo(-14, 6); }
+    ctx.stroke(); ctx.fillRect(-4, -9, 6, 3); ctx.fillRect(-4, 6, 6, 3);
   }
-  ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fillRect(-10, -6, 20, 3);
-  const gx = f.sh === 'slope' ? 6 : 3, gl = (f.sh === 'box' ? 17 : 14) + (o.big ? 5 : 0) + (o.open ? 4 : 0);
-  ctx.fillStyle = d; ctx.fillRect(gx, -1.5, gl, 3);
-  if (f.sh === 'box' || o.big) ctx.fillRect(gx + gl - 2, -2.3, 3, 4.6);
-  ctx.fillStyle = c;
-  if (o.open) {
-    ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; ctx.lineTo(1 + Math.cos(a) * 6.5, Math.sin(a) * 6.5); } ctx.closePath();
-    ctx.fillStyle = d; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.stroke(); ctx.lineWidth = 1;
-  } else if (f.sh === 'slope') {
-    ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.lineTo(2 + Math.cos(a) * (o.big ? 7 : 6), Math.sin(a) * (o.big ? 6.5 : 5.5)); } ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (f.sh === 'round') { ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill(); ctx.stroke(); }
-  else { const tw = o.big ? 13 : 11; ctx.fillRect(-7, -tw / 2, tw, tw); ctx.strokeRect(-7, -tw / 2, tw, tw); }
-  if (!o.open) { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(-1.5, -2, 2, 0, 7); ctx.fill(); }
-  if (f.em === 'cross' || f.em === 'roundel' || o.open) { ctx.translate(-9, 0); emblem(f.em, .7); }
-  else if (f.em === 'red') { ctx.translate(2, 0); emblem('red', .75); }
-  else emblem('white', .85);
+  ctx.fillStyle = c; ctx.fillRect(-5, -2.6, 8, 5.2);
+  ctx.fillStyle = d; barrel(0, gl, L);
+  ctx.fillStyle = c; ctx.lineWidth = 1; half(L.shd); ctx.fill(); ctx.stroke();
 }
 
 function soldier(x, y, c, d) {
@@ -93,32 +103,28 @@ function soldier(x, y, c, d) {
 }
 
 function unit(u) {
-  const f = F[u.f], [c, d] = f.c, st = ST(u.f, u.t);
+  const f = F[u.f], [c, d] = f.c, st = ST(u.f, u.t, u.n), L = LOOK[u.n];
   ctx.save(); ctx.translate(u.x, u.y);
   if (S.sel.has(u.id)) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, st.r + 4, 0, 7); ctx.stroke(); }
   else if (u.s === 'e') { ctx.strokeStyle = 'rgba(226,88,58,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.r + 3, 0, 7); ctx.stroke(); }
   if (!V[u.t] && S.G.ur[u.s] > 0) { ctx.strokeStyle = 'rgba(255,210,90,.8)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.r + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   ctx.rotate(u.a);
-  if (u.t === 'tank') tank(f, {});
-  else if (u.t === 'hvy') tank(f, { big: 1 });
-  else if (u.t === 'td') tank(f, { open: 1 });
-  else if (u.t === 'inf') [[-4, -5], [-4, 5], [4, 0]].forEach(([x, y]) => { soldier(x, y, c, d); ctx.fillStyle = d; ctx.fillRect(x + 1.5, y + 1.2, 5, 1.1); });
+  if (L?.trk) tank(f, L, st.gl);
+  else if (u.t === 'inf') [[-4, -5], [-4, 5], [4, 0]].forEach(([x, y]) => {
+    soldier(x, y, L?.h || c, L?.b || d); ctx.fillStyle = d; ctx.fillRect(x + 1.5, y + 1.2, 5, 1.1);
+    if (L?.mk) { ctx.fillStyle = L.mk; ctx.fillRect(x - 2, y - .9, 1.8, 1.8); }
+  });
   else if (u.t === 'mg') {
     ctx.strokeStyle = d; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-1, -4); ctx.moveTo(3, 0); ctx.lineTo(-1, 4); ctx.stroke();
-    ctx.fillStyle = d; ctx.fillRect(0, -1.2, 13, 2.4); ctx.fillRect(1, -2.4, 4, 4.8);
+    ctx.fillStyle = d; barrel(0, st.gl, L); ctx.fillRect(1, -2.4, 4, 4.8);
+    if (L.whl) { ctx.fillRect(0, -6.5, 5, 2); ctx.fillRect(0, 4.5, 5, 2); ctx.fillStyle = c; ctx.fillRect(5, -4.5, 2, 9); }
     soldier(-5, -5, c, d); soldier(-5, 5, c, d);
-  } else if (u.t === 'art' && u.f === 'su') { // Katyuşa kamyonu
+  } else if (L.truck) { // Katyuşa kamyonu
     ctx.fillStyle = d; ctx.fillRect(-12, -7, 4, 2.5); ctx.fillRect(-12, 4.5, 4, 2.5); ctx.fillRect(5, -7, 4, 2.5); ctx.fillRect(5, 4.5, 4, 2.5);
     ctx.fillStyle = c; ctx.fillRect(4, -5, 9, 10); ctx.fillStyle = 'rgba(30,40,50,.6)'; ctx.fillRect(10, -4, 2, 8);
     ctx.fillStyle = d; ctx.fillRect(-13, -6, 16, 12); ctx.strokeStyle = c; ctx.lineWidth = 1.2;
     for (const y of [-4, -1.3, 1.3, 4]) { ctx.beginPath(); ctx.moveTo(-12, y); ctx.lineTo(3, y); ctx.stroke(); }
-  } else if (u.t === 'art') {
-    ctx.strokeStyle = d; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-14, -6); ctx.moveTo(-2, 0); ctx.lineTo(-14, 6); ctx.stroke();
-    ctx.fillStyle = d; ctx.fillRect(-3, -8, 5, 4); ctx.fillRect(-3, 4, 5, 4); ctx.fillStyle = c; ctx.fillRect(-4, -4.5, 9, 9); ctx.fillStyle = d; ctx.fillRect(4, -1.6, 16, 3.2);
-  } else { // tanksavar topu
-    ctx.fillStyle = d; ctx.fillRect(0, -1.5, 15, 3); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-2, 0, 9, -1.2, 1.2); ctx.lineTo(-2, 0); ctx.fill();
-    ctx.strokeStyle = d; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = d; ctx.fillRect(-9, -7, 4, 14);
-  }
+  } else gun(f, L, st.gl);
   ctx.restore();
   const mh = u.mh || st.hp;
   if (u.hp < mh) {
@@ -129,10 +135,10 @@ function unit(u) {
 }
 
 // Ansiklopedi resmi: birliği oyundaki çizimiyle verilen tuvale çizer.
-export function portrait(c, f, t) {
+export function portrait(c, f, t, n) {
   const g = ctx; ctx = c.getContext('2d');
   ctx.scale(c.width / 64, c.width / 64);
-  unit({ f, t, s: 'p', x: 28, y: 20, a: 0, hp: 1, mh: 1 });
+  unit({ f, t, n, s: 'p', x: 26, y: 20, a: 0, hp: 1, mh: 1 });
   ctx = g;
 }
 
@@ -160,8 +166,9 @@ export function draw() {
 
   // enkazlar
   for (const w of G.wr) {
-    ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.a); const k = w.t === 'hvy' ? 1.2 : 1; ctx.scale(k, k);
-    ctx.fillStyle = '#2b2620'; ctx.fillRect(-12, -9, 24, 18); ctx.fillStyle = '#3a332b'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.a);
+    const [l, h] = LOOK[w.n]?.trk || [10, 7];
+    ctx.fillStyle = '#2b2620'; ctx.fillRect(-l, -h, 2 * l, 2 * h); ctx.fillStyle = '#3a332b'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 7); ctx.fill();
     ctx.fillStyle = '#1c1814'; ctx.fillRect(3, -1.4, 12, 2.8); ctx.restore();
   }
 
