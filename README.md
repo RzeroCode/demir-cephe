@@ -58,7 +58,7 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 | `roads`, `forests`, `houses`, `hedges` | arazi (boş dizi olabilir) |
 | `river`, `hill` | `null` olabilir |
 | `flag` | hedef bayrağı konumu |
-| `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]` |
+| `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]`; aynı türün ikinci modeli için sona adı yazılır: `['tank', 300, 785, 'M4A1(76) Sherman']` |
 | `wave`, `wt` | takviye birlikleri ve geliş saniyesi |
 | `only` | isteğe bağlı: cepheyi yalnızca bu ordu oynar |
 | `xs` | isteğe bağlı: saldıran belli bir orduysa eklenen birlikler |

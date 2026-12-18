@@ -9,17 +9,17 @@ import { snd } from './sound.js';
 
 export const RNG = u => ST(u.f, u.t, u.n).rng * (onHill(u) ? 1.2 : 1);
 export const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const name = (mp, f, t) => mp.nm[f]?.[t] || F[f].u[t];
+const name = (mp, f, t, n) => F[f].k[n] ? n : mp.nm[f]?.[t] || F[f].u[t]; // n: dizilişte yazılan model, öbür orduda yoksa sayılmaz
 const byId = id => S.G.U.find(u => u.id === id);
 
 export function newGame(m, pf) {
   const mp = MAPS[m], ef = mp.s.find(s => s !== pf);
   let id = 1;
-  const mk = (s, f, t0, x, y) => {
-    const t = typ(f, t0), n = name(mp, f, t), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
+  const mk = (s, f, t0, x, y, n0) => {
+    const t = typ(f, t0), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
     return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
   };
-  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(([t, x, y]) => mk('p', pf, t, x, y)).concat([...mp.D, ...F[ef].ex?.D || []].map(([t, x, y]) => mk('e', ef, t, x, y)));
+  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
   return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wr: [], zones: [], ab: { p: 15, e: 45 }, ur: { p: 0, e: 0 }, st: 'play' };
 }
 

@@ -31,6 +31,7 @@ export const F = {
     u: { inf: 'Piyade mangası', mg: 'Browning takımı', tank: 'M4 Sherman', td: 'M10 tank avcısı', art: '105 mm obüs', at: '57 mm tanksavar' },
     k: {
       'M4 Sherman': { hp: 130, spd: 30, rng: 115, dmg: 20, rof: 1.9, gl: 15 },
+      'M4A1(76) Sherman': { hp: 135, spd: 29, rng: 128, dmg: 26, rof: 2.1, gl: 22 },
       'M10 tank avcısı': { hp: 100, spd: 31, rng: 138, dmg: 30, rof: 2.4, gl: 22 },
       'M18 Hellcat': { hp: 78, spd: 48, rng: 138, dmg: 30, rof: 2.1, gl: 22 },
       '57 mm tanksavar': { rng: 135, dmg: 29, rof: 2.3, gl: 17 },
@@ -39,7 +40,7 @@ export const F = {
       'Piyade mangası': { rng: 82, rof: .77 },
       'Ranger mangası': { hp: 48, spd: 23, rng: 82, rof: .72 }
     },
-    tr: ['Sherman ve piyade daha seri ateş eder.', 'Obüsler daha hızlı dolar.', 'Ağır tank yerine hızlı tank avcıları vardır.'],
+    tr: ['Sherman ve piyade daha seri ateş eder.', 'Obüsler daha hızlı dolar.', 'Ağır tank yerine tank avcıları, 1944 yazından sonra uzun toplu Sherman’ları vardır.'],
     ab: { k: 'air', n: 'Hava saldırısı', cd: 80, aim: 1, d: 'P-47 uçakları seçtiğin noktanın üzerinden geçerek beş bomba bırakır.' }
   },
   uk: {
@@ -60,10 +61,11 @@ export const F = {
   },
   de: {
     n: 'Wehrmacht', c: ['#b49d5e', '#4a412c'], em: 'cross',
-    u: { inf: 'Grenadier mangası', mg: 'MG 42 takımı', tank: 'Panzer IV', hvy: 'Tiger I', art: 'leFH 18 obüsü', at: 'Pak 40 tanksavarı' },
+    u: { inf: 'Grenadier mangası', mg: 'MG 42 takımı', tank: 'Panzer IV', hvy: 'Tiger I', td: 'StuG III', art: 'leFH 18 obüsü', at: 'Pak 40 tanksavarı' },
     k: {
       'Panzer III': { hp: 108, spd: 29, rng: 112, dmg: 15, rof: 1.8, gl: 14 },
       'Panzer IV': { hp: 138, spd: 27, rng: 126, dmg: 21, rof: 2.2, gl: 21 },
+      'StuG III': { hp: 118, spd: 26, rng: 130, dmg: 25, rof: 2.3, gl: 21 },
       'Panther': { hp: 195, spd: 31, rng: 142, dmg: 29, rof: 2.4, gl: 28 },
       'Tiger I': { hp: 250, spd: 19, rng: 150, dmg: 34, rof: 2.9, gl: 26 },
       'Tiger II': { hp: 320, spd: 15, rng: 162, dmg: 41, rof: 3.3, gl: 33 },
@@ -75,7 +77,7 @@ export const F = {
       'Volkssturm mangası': { hp: 28, rng: 65, dmg: 4, rof: 1.1 }
     },
     mv: { tank: .9, hvy: .9 },
-    tr: ['Tiger ve Panther uzaktan vurur, zor yok edilir.', 'Tank nişancıları hareket halindeyken de isabetli atar.', 'MG 42 çok seri ateş eder.'],
+    tr: ['Tiger ve Panther uzaktan vurur; StuG III tank avlar ama piyadeye karşı zayıftır.', 'Tank nişancıları hareket halindeyken de isabetli atar.', 'MG 42 çok seri ateş eder.'],
     ab: { k: 'stuka', n: 'Stuka saldırısı', cd: 75, aim: 1, d: 'Pike uçağı seçtiğin noktaya tek bir ağır bomba atar; tanklara karşı çok etkilidir.' }
   }
 };

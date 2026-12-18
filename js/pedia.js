@@ -18,6 +18,7 @@ export const PEDIA = {
     'Piyade mangası': { y: '1941–1945', s: '12 kişi · M1 Garand, BAR', d: 'ABD, yarı otomatik tüfeği piyadesinin standart silahı yapan tek büyük orduydu. Sekiz mermilik M1 Garand, sürgülü tüfek kullanan rakiplerine karşı belirgin bir atış hızı üstünlüğü sağladı.' },
     'Browning takımı': { y: '1919 modeli', s: 'M1919A4 · 7,62 mm · hava soğutmalı', d: 'Su soğutmalı modellerden çok daha hafif olduğu için ilerleyen piyadeye ayak uydurabiliyordu. Sehpa üzerinde piyadeyi destekledi, tanklara ve araçlara da takıldı.' },
     'M4 Sherman': { y: '1942', s: '75 mm top · 5 kişi · yaklaşık 30 ton', d: 'Yaklaşık 49 bin adet üretilen Sherman, Batılı Müttefiklerin ana tankıydı. Tiger’a karşı zayıftı ama güvenilirdi, kolay onarılıyordu ve her cepheye yetecek kadar çoktu.' },
+    'M4A1(76) Sherman': { y: '1944', s: '76 mm uzun top · 5 kişi · M4A1(76)W', d: 'Sherman’a daha büyük bir taret ve zırhı daha iyi delen uzun namlulu bir top takıldı. İlk kez Temmuz 1944’te, Saint-Lô yakınındaki Kobra Harekâtı’nda savaştı. Aynı topu taşıyan M4A3(76)W de Ardenler’de kullanıldı.' },
     'M10 tank avcısı': { y: '1942', s: '76,2 mm top · 5 kişi · yaklaşık 30 ton', d: 'Sherman gövdesine üstü açık bir taret ve güçlü bir tanksavar topu yerleştirilerek yapıldı. Görüşü iyiydi, fakat mürettebat havan ve keskin nişancı ateşine açıktı.' },
     '105 mm obüs': { y: '1941', s: 'M2A1 · menzil yaklaşık 11 km · 2,3 ton', d: 'ABD tümenlerinin ana topçu silahı. Gelişmiş telsiz ağı ve hesap yöntemleri sayesinde ayrı bataryaların mermileri aynı hedefe aynı anda düşürülebiliyordu.' },
     '57 mm tanksavar': { y: '1942', s: 'M1 · 57 mm · yaklaşık 1,2 ton', d: 'İngiliz 6 librelik topunun ABD’de üretilen türü. Normandiya’da orta tanklara karşı iş gördü, fakat Tiger ve Panther’in ön zırhına karşı çoğu zaman yetersiz kaldı.' },
@@ -39,6 +40,7 @@ export const PEDIA = {
     'MG 42 takımı': { y: '1942', s: '7,92 mm · 11,6 kg · dakikada yaklaşık 1200 atış', d: 'Savaşın en seri atan piyade makineli tüfeği. Atışlar tek tek seçilemediği için sesi yırtılan kumaşa benzetilirdi. Namlusu çabuk ısınır, birkaç saniyede değiştirilirdi.' },
     'Panzer IV': { y: '1937', s: '75 mm top · 5 kişi · 25 ton', d: 'Üretimi bütün savaş boyunca süren tek Alman tankı. Başta piyadeyi destekliyordu; 1942’de takılan uzun namlulu topla Alman zırhlı birliklerinin ana tankı oldu.' },
     'Tiger I': { y: '1942', s: '88 mm top · 5 kişi · 57 ton', d: 'Kalın zırhı ve 88 mm’lik topuyla uzak mesafeden tank vurabiliyordu. Ancak pahalıydı, çok yakıt tüketiyordu ve bakımı zordu; yaklaşık 1350 adet üretilebildi.' },
+    'StuG III': { y: '1942–1945', s: 'Ausf. G · 75 mm uzun top · 4 kişi · 23,9 ton · 40 km/sa', d: 'Panzer III gövdesine kurulan taretsiz taarruz topu. Piyadeyi desteklemek için doğdu, uzun topla etkili bir tank avcısına dönüştü. Alçaktı, kolay saklanırdı; ama topu yana çevirmek için çoğu zaman bütün aracı döndürmek gerekirdi.' },
     'leFH 18 obüsü': { y: '1935', s: '105 mm · menzil yaklaşık 10,7 km · 2 ton', d: 'Alman tümen topçusunun temel obüsü. Motorlu araç yetersiz olduğu için birçoğu savaş boyunca atlarla çekildi.' },
     'Pak 40 tanksavarı': { y: '1941', s: '75 mm · yaklaşık 1,4 ton', d: 'T-34 ve KV’ye karşı geliştirilen bu top, çoğu Müttefik tankını bir kilometreden delebiliyordu. Alçak yapısı gizlenmeyi kolaylaştırırdı, ama ağırlığı elle taşınmasını zorlaştırırdı.' },
     'Panther': { y: '1943', s: '75 mm uzun top · 5 kişi · yaklaşık 45 ton', d: 'T-34’e karşı tasarlandı; eğimli ön zırhı ve isabetli uzun topuyla çok tehlikeli bir tanktı. Yan zırhı inceydi, ilk örnekleri Kursk’ta sık sık arızalandı.' },
@@ -53,9 +55,12 @@ export const PEDIA = {
 // Bir ordunun bütün birlikleri: önce temel kadro, sonra haritaya özel olanlar (m: göründüğü cephe).
 export const roster = f => {
   const l = Object.entries(F[f].u).map(([t, n]) => ({ t, n }));
-  for (const m of Object.values(MAPS)) for (const [t, n] of Object.entries(m.nm[f] || {})) {
-    const u = l.find(q => q.n === n);
-    if (u) u.m += ', ' + m.n; else l.push({ t, n, m: m.n });
+  for (const m of Object.values(MAPS)) if (m.s.includes(f)) {
+    const own = [m.A, m.D, ...Object.values(m.xs || {})].flat().filter(e => F[f].k[e[3]]).map(e => [e[0], e[3]]);
+    for (const [n, t] of new Map([...Object.entries(m.nm[f] || {}), ...own].map(([t, n]) => [n, t]))) {
+      const u = l.find(q => q.n === n);
+      if (u) u.m += ', ' + m.n; else l.push({ t, n, m: m.n });
+    }
   }
   return l;
 };

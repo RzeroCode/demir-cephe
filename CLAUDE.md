@@ -14,7 +14,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Denge (bot, 100 oyun): 26 tarafın hepsi %14 ile %62 arasında. En zoru Berlin Wehrmacht (%14), en kolayı Monte Cassino (%62). Gerçek oyuncuyla sınanmadı.
+- Denge (bot, 100 oyun): 26 tarafın hepsi %20 ile %66 arasında. En zoru Normandiya Wehrmacht (%20), en kolayı Kiev (%66). Gerçek oyuncuyla sınanmadı.
 - Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
