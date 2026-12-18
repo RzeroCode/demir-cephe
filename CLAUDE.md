@@ -6,7 +6,7 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 - `index.html` çift tıklayarak açılmaz (ES modülleri). Depo kökünde `python3 -m http.server 8000` çalıştır, `http://localhost:8000` aç. Windows'ta Python `.js` dosyalarını `text/plain` gönderebilir ve modüller yüklenmez (sim "çalışıyor…"da kalır); o zaman `SimpleHTTPRequestHandler.extensions_map`'e `.js: text/javascript` ekleyerek sun.
 - Her değişiklikten sonra `node --check js/*.js` ile sözdizimini kontrol et.
-- Oyun mantığı ya da denge değiştirdiysen `tools/sim.html` ile botu çalıştır: 7 haritada her iki taraf için baştan sona oynar ve sonucu yazar. Headless örnek: `google-chrome --headless=new --no-sandbox --virtual-time-budget=60000 --dump-dom http://localhost:8000/tools/sim.html`. Önce/sonra çıktıyı karşılaştır, bir tarafın ya da haritanın tek hamlede kazanılır ya da kazanılamaz hâle gelmediğini doğrula.
+- Oyun mantığı ya da denge değiştirdiysen `tools/sim.html` ile botu çalıştır: bütün cepheleri oynanabilir her taraf için baştan sona oynar ve sonucu yazar. Headless örnek: `google-chrome --headless=new --no-sandbox --virtual-time-budget=60000 --dump-dom http://localhost:8000/tools/sim.html`. Önce/sonra çıktıyı karşılaştır, bir tarafın ya da haritanın tek hamlede kazanılır ya da kazanılamaz hâle gelmediğini doğrula.
 - Görsel değişiklikte telefon boyutunda (≈420 × 900) ekran görüntüsü al ve bak.
 
 ## Mimari kuralları
@@ -31,13 +31,15 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 ## Denge notları
 
 - Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `tools/sim.html` çalıştır.
-- Bilinen: Normandiya ABD tarafında biraz kolay; Stalingrad'da saldıran Kızıl Ordu zorlanıyor. Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
+- Denge ölçümü: `node tools/sim.mjs 30 [harita]` botu her taraf için 30 kez oynatır. Tek oyun şansa bağlıdır, karar verme. `A` ve `D` iki ordu için ortaktır; birine ekleme yapınca öbür tarafı da ölç.
+- Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
+- Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
 ## Sonraki fikirler (öncelik sırasız)
 
 - Sis (fog of war), birlik seviyesi/deneyim, mühimmat ve ikmal.
 - Haritaya özel tarihi senaryolar ve birden fazla hedef.
-- Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Kursk, Midway, Monte Cassino).
+- Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Midway, Leningrad, Kasserine).
 
 ## Önizleme
 

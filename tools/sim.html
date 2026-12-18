@@ -19,7 +19,7 @@ import { hud } from '../js/ui.js';
 
 const out = [];
 try {
-  for (const m of Object.keys(MAPS)) for (const f of MAPS[m].s) {
+  for (const m of Object.keys(MAPS)) for (const f of MAPS[m].only ? [MAPS[m].only] : MAPS[m].s) {
     S.G = newGame(m, f); setMap(m); S.fx = []; S.paused = false;
     const G = S.G;
     for (let i = 0; i < 8000 && G.st === 'play'; i++) {

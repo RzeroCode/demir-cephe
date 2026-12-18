@@ -3,7 +3,9 @@
 // Birlik türleri: inf, mg, tank, hvy, td, art, at. Orduda olmayan tür units.js/typ ile karşılanır.
 // s: haritadaki iki ordu, nm: haritaya özel birlik adları, wave: takviye [tür, x], wt: takviye saniyesi.
 // Arazi: river {p, w, br: köprü x'leri, deep}, roads, forests [x,y,r], hill, hedges [x1,y1,x2,y2],
-// houses [x,y,w,h,(stil)], mines [x,y,w,h], hs: bina stili (roof | snow | ruin | bunker), slow: genel hız çarpanı.
+// houses [x,y,w,h,(stil)], mines [x,y,w,h], hs: bina stili (roof | snow | ruin | bunker), slow: genel hız çarpanı,
+// bank: kıyı rengi, only: verilirse cepheyi yalnızca bu ordu oynar,
+// xs: saldıran belli bir orduysa dizilişe eklenen birlikler { ordu: [tür, x, y] }.
 
 function bocage() {
   const h = [], rows = [700, 590, 470, 350, 240];
@@ -49,6 +51,7 @@ export const MAPS = {
     houses: [[240, 118, 32, 24], [330, 108, 30, 28], [250, 180, 28, 22], [340, 185, 34, 24], [205, 80, 26, 22], [375, 70, 28, 24], [320, 44, 30, 22]],
     flag: { x: 300, y: 150 }, labels: [['Oktyabrski Sovhozu', 190, 30], ['252,2 Tepesi', 300, 432]], nm: {},
     A: [['tank', 140, 790], ['tank', 200, 780], ['tank', 300, 800], ['tank', 400, 780], ['tank', 460, 790], ['inf', 170, 840], ['inf', 250, 850], ['inf', 350, 850], ['inf', 430, 840], ['mg', 300, 845], ['art', 260, 882], ['art', 340, 882]],
+    xs: { su: [['tank', 100, 840], ['tank', 500, 840], ['hvy', 250, 815], ['hvy', 350, 815]] },
     D: [['at', 195, 432], ['at', 420, 425], ['tank', 255, 335], ['tank', 345, 315], ['hvy', 300, 215], ['inf', 85, 300], ['inf', 525, 335], ['inf', 260, 150], ['mg', 345, 145], ['art', 300, 40]],
     wave: [['tank', 260], ['tank', 340], ['tank', 300], ['inf', 220]], wt: 90
   },
@@ -134,7 +137,178 @@ export const MAPS = {
     flag: { x: 300, y: 200 }, labels: [['Reichstag', 300, 84], ['Spree', 80, 602], ['Moltke Köprüsü', 395, 612], ['Tiergarten', 75, 215]],
     nm: { su: { hvy: 'IS-2', tank: 'T-34/85' }, de: { inf: 'Volkssturm mangası' } },
     A: [['hvy', 300, 800], ['tank', 230, 810], ['tank', 370, 810], ['inf', 150, 850], ['inf', 230, 860], ['inf', 370, 860], ['inf', 450, 850], ['mg', 300, 852], ['art', 260, 886], ['art', 340, 886]],
-    D: [['at', 300, 510], ['at', 215, 500], ['mg', 240, 490], ['mg', 360, 490], ['inf', 150, 430], ['inf', 450, 420], ['inf', 230, 240], ['inf', 370, 240], ['hvy', 300, 320], ['art', 300, 40]],
+    D: [['at', 300, 510], ['at', 215, 500], ['mg', 240, 490], ['mg', 360, 490], ['inf', 150, 430], ['inf', 450, 420], ['inf', 230, 240], ['inf', 370, 240], ['hvy', 300, 320], ['art', 300, 40], ['mg', 300, 250]],
     wave: [['inf', 260], ['inf', 340], ['tank', 300]], wt: 95
+  },
+
+  /* yalnızca saldıran ordunun oynadığı cepheler (only) */
+  mos: {
+    n: 'Moskova', y: 'Aralık 1941', obj: 'Klin kavşağı', s: ['su', 'de'], only: 'su', seed: 19, slow: .85, pine: 1, hs: 'snow', rc: ['#8f897e', '#b7b2a8'],
+    b: 'Alman orduları Moskova önlerinde donup kalınca Kızıl Ordu 5 Aralık’ta karşı taarruza geçti. Klin on gün sonra kurtarıldı. Kar herkesi yavaşlatır; ormanlardan yaklaş.',
+    g: '#e3e7e6', fc: ['#eef0ef', '#dde2e1', '#e8ebe9', '#d6dcdb', '#f3f4f3'], rot: .5, river: null,
+    roads: [[[300, 900], [300, 0]], [[0, 230], [300, 190], [600, 215]]],
+    forests: [[95, 690, 58], [505, 680, 58], [70, 470, 48], [530, 450, 52], [165, 340, 32], [440, 330, 32], [90, 90, 45], [510, 85, 45]], hill: null, hedges: [],
+    houses: [[236, 140, 28, 22], [336, 136, 30, 24], [244, 214, 30, 22], [338, 218, 28, 22], [190, 170, 26, 22], [386, 166, 28, 22], [262, 92, 26, 20]],
+    flag: { x: 300, y: 185 }, labels: [['Klin', 300, 22]], nm: { de: { tank: 'Panzer III' } },
+    A: [['tank', 220, 800], ['tank', 300, 790], ['tank', 380, 800], ['hvy', 300, 830], ['inf', 140, 845], ['inf', 220, 855], ['inf', 380, 855], ['inf', 460, 845], ['mg', 260, 850], ['art', 260, 886], ['art', 340, 886]],
+    D: [['at', 300, 375], ['tank', 225, 285], ['tank', 375, 280], ['inf', 165, 340], ['inf', 440, 330], ['inf', 255, 180], ['mg', 345, 190], ['art', 300, 45], ['at', 200, 400], ['inf', 300, 290], ['mg', 250, 330]],
+    wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 100
+  },
+
+  kie: {
+    n: 'Kiev', y: 'Kasım 1943', obj: 'Kiev yolu', s: ['su', 'de'], only: 'su', seed: 37,
+    b: 'Kızıl Ordu Dinyeper’i geçip kuzeyde bir köprübaşı tuttu ve 6 Kasım’da Kiev’i kurtardı. Nehir derindir; üç duba köprüden birini seç ya da kuvvetini böl.',
+    g: '#9a9a5c', fc: ['#a8a566', '#94955a', '#b0ab70', '#8b8f55', '#a09c60'], rot: .4,
+    river: { p: [[0, 600], [150, 585], [300, 600], [450, 588], [600, 604]], w: 58, br: [150, 300, 450], deep: 1 },
+    roads: [[[300, 900], [300, 0]], [[150, 900], [150, 420], [300, 200]], [[450, 900], [450, 420], [300, 200]]],
+    forests: [[70, 480, 42], [530, 480, 42], [80, 220, 50], [520, 210, 50], [225, 420, 26], [60, 760, 45], [545, 770, 45]], hill: null, hedges: [],
+    houses: [[230, 130, 30, 24], [340, 126, 30, 24], [222, 200, 28, 22], [350, 204, 30, 24], [255, 70, 28, 22], [325, 60, 28, 22]],
+    flag: { x: 300, y: 175 }, labels: [['Dinyeper', 75, 650], ['Kiev yolu', 300, 22]], nm: {},
+    A: [['tank', 150, 780], ['tank', 250, 790], ['tank', 350, 790], ['tank', 450, 780], ['inf', 130, 840], ['inf', 210, 850], ['inf', 300, 840], ['inf', 390, 850], ['inf', 470, 840], ['mg', 300, 865], ['art', 250, 886], ['art', 350, 886], ['hvy', 300, 810]],
+    D: [['at', 300, 460], ['mg', 160, 500], ['mg', 440, 500], ['inf', 225, 420], ['tank', 240, 290], ['tank', 365, 285], ['inf', 300, 190], ['art', 300, 40]],
+    wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 95
+  },
+
+  bag: {
+    n: 'Bagration', y: 'Haziran 1944', obj: 'Minsk yolu', s: ['su', 'de'], only: 'su', seed: 43,
+    b: 'Belarus’taki bu dev taarruz, Alman Merkez Ordular Grubu’nu birkaç haftada çökertti; Minsk 3 Temmuz’da kurtarıldı. Ormanlar piyadeyi saklar, sığ Berezina her yerden geçilir.',
+    g: '#7f9650', fc: ['#8ba05a', '#758c4a', '#94a862', '#6f8647', '#86995a'], rot: .3,
+    river: { p: [[0, 455], [130, 475], [280, 450], [430, 478], [600, 452]], w: 24, br: [300] },
+    roads: [[[300, 900], [300, 0]], [[0, 260], [300, 235], [600, 270]]],
+    forests: [[90, 720, 62], [510, 715, 62], [185, 610, 42], [420, 605, 42], [75, 560, 45], [530, 560, 45], [150, 345, 48], [455, 350, 48], [75, 130, 55], [525, 130, 55], [210, 250, 26], [400, 170, 28]], hill: null, hedges: [],
+    houses: [[240, 120, 28, 22], [334, 112, 28, 22], [252, 66, 28, 22], [330, 250, 28, 22]],
+    flag: { x: 300, y: 175 }, labels: [['Berezina', 80, 515], ['Minsk yolu', 300, 22]], nm: { su: { tank: 'T-34/85', hvy: 'IS-2' }, de: { tank: 'Panther' } },
+    A: [['tank', 220, 800], ['tank', 300, 785], ['tank', 380, 800], ['hvy', 300, 825], ['inf', 130, 840], ['inf', 210, 855], ['inf', 390, 855], ['inf', 470, 840], ['mg', 250, 860], ['art', 260, 886], ['art', 340, 886]],
+    D: [['at', 300, 400], ['at', 210, 330], ['inf', 150, 345], ['inf', 455, 350], ['mg', 360, 390], ['tank', 300, 265], ['inf', 250, 170], ['inf', 360, 180], ['art', 300, 45], ['mg', 230, 300]],
+    wave: [['tank', 270], ['tank', 330], ['inf', 300]], wt: 95
+  },
+
+  see: {
+    n: 'Seelow Tepeleri', y: 'Nisan 1945', obj: 'Seelow', s: ['su', 'de'], only: 'su', seed: 59, hs: 'ruin',
+    b: 'Berlin yolundaki son büyük savunma hattı, su basmış Oder ovasına tepeden bakıyordu ve dört günde aşıldı. Açık ovada oyalanma; önce tepedeki topları sustur.',
+    g: '#8f8f58', fc: ['#9b9860', '#868851', '#a5a06a', '#7e824d', '#93915a'], rot: .3,
+    river: { p: [[0, 610], [200, 622], [400, 604], [600, 618]], w: 20, br: [180, 300, 430] },
+    roads: [[[300, 900], [300, 0]], [[180, 900], [180, 480], [300, 210]], [[430, 900], [430, 480], [300, 210]]],
+    forests: [[60, 380, 40], [545, 370, 40], [80, 110, 42], [520, 110, 42]], hill: { x: 300, y: 230, r: 120 }, hedges: [],
+    houses: [[240, 130, 34, 26], [330, 126, 34, 26], [222, 196, 30, 24], [348, 200, 30, 24], [140, 330, 26, 18, 'bunker'], [430, 330, 26, 18, 'bunker'], [262, 70, 30, 24]],
+    flag: { x: 300, y: 185 }, labels: [['Seelow Tepeleri', 300, 368], ['Oder ovası', 90, 700]], nm: { su: { tank: 'T-34/85', hvy: 'IS-2' }, de: { inf: 'Volkssturm mangası' } },
+    A: [['hvy', 250, 800], ['hvy', 350, 800], ['tank', 190, 805], ['tank', 410, 805], ['inf', 130, 845], ['inf', 210, 855], ['inf', 390, 855], ['inf', 470, 845], ['mg', 300, 850], ['art', 260, 886], ['art', 340, 886]],
+    D: [['at', 240, 345], ['at', 360, 345], ['mg', 153, 339], ['mg', 443, 339], ['inf', 300, 400], ['inf', 240, 220], ['inf', 370, 220], ['tank', 300, 265], ['art', 300, 45], ['tank', 220, 290], ['tank', 380, 290], ['mg', 300, 330], ['inf', 300, 470], ['at', 300, 310]],
+    wave: [['tank', 300], ['inf', 240], ['inf', 360]], wt: 95
+  },
+
+  oma: {
+    n: 'Omaha Sahili', y: '6 Haziran 1944', obj: 'Colleville yolu', s: ['us', 'de'], only: 'us', seed: 71, hs: 'bunker', rc: ['#a8955f', '#cdb989'], bank: '#d9c995',
+    b: 'Normandiya Çıkarması’nın en kanlı sahili. Dalgaların arasından çık, mayınların ortasındaki açık geçitten yamaca tırman ve beton mevzileri sustur.',
+    g: '#b7ab74', fc: ['#beb27c', '#aca26b', '#c6ba86', '#a39a64', '#b5a872'], rot: .15,
+    river: { p: [[0, 884], [200, 878], [400, 886], [600, 880]], w: 62, br: [] },
+    roads: [[[300, 800], [300, 0]], [[0, 210], [600, 200]]],
+    forests: [[80, 320, 34], [525, 310, 34], [75, 100, 42], [530, 95, 42]], hill: null,
+    hedges: [[0, 420, 130, 420], [170, 420, 265, 420], [335, 420, 430, 420], [470, 420, 600, 420]],
+    mines: [[0, 620, 235, 46], [365, 620, 235, 46]],
+    houses: [[185, 480, 30, 20], [385, 480, 30, 20], [245, 130, 30, 24, 'roof'], [330, 126, 30, 24, 'roof'], [235, 226, 28, 22, 'roof'], [340, 230, 28, 22, 'roof']],
+    flag: { x: 300, y: 180 }, labels: [['Omaha Sahili', 300, 835], ['Mayın tarlası', 110, 648], ['Mayın tarlası', 490, 648]], nm: { us: { inf: 'Ranger mangası' } },
+    A: [['tank', 240, 815], ['tank', 360, 815], ['tank', 300, 800], ['inf', 130, 835], ['inf', 190, 845], ['inf', 250, 850], ['inf', 350, 850], ['inf', 410, 845], ['inf', 470, 835], ['mg', 300, 845], ['art', 260, 880], ['art', 340, 880], ['tank', 180, 820], ['tank', 420, 820]],
+    D: [['mg', 200, 490], ['mg', 400, 490], ['at', 300, 390], ['inf', 150, 395], ['inf', 450, 395], ['inf', 260, 300], ['inf', 340, 290], ['art', 300, 45]],
+    wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 110
+  },
+
+  anz: {
+    n: 'Anzio', y: 'Mayıs 1944', obj: 'Cisterna', s: ['us', 'de'], only: 'us', seed: 83,
+    b: 'Dört ay sahile sıkışan kolordu 23 Mayıs’ta çemberi yarıp iki gün sonra Cisterna’yı aldı; Roma yolu açıldı. Ovada saklanacak yer azdır, kanalı köprülerden geç.',
+    g: '#a3a35e', fc: ['#b0ad68', '#999a58', '#b9b473', '#8f9353', '#a8a463'], rot: .1,
+    river: { p: [[0, 540], [200, 548], [400, 536], [600, 545]], w: 18, br: [140, 300, 460] },
+    roads: [[[300, 900], [300, 0]], [[140, 900], [140, 380], [300, 190]], [[460, 900], [460, 380], [300, 190]]],
+    forests: [[70, 650, 34], [535, 655, 34], [230, 660, 22], [380, 420, 24], [60, 260, 40], [540, 250, 40]], hill: null, hedges: [[0, 440, 110, 440], [490, 440, 600, 440]],
+    houses: [[232, 120, 32, 26], [338, 118, 32, 26], [226, 196, 30, 24], [346, 200, 30, 24], [256, 64, 28, 24], [322, 62, 28, 24], [180, 150, 26, 22], [394, 152, 26, 22], [190, 470, 28, 22], [395, 465, 28, 22]],
+    flag: { x: 300, y: 175 }, labels: [['Cisterna', 300, 24], ['Mussolini Kanalı', 80, 580]], nm: {},
+    A: [['tank', 180, 800], ['tank', 260, 790], ['tank', 340, 790], ['tank', 420, 800], ['td', 300, 825], ['inf', 140, 845], ['inf', 220, 855], ['inf', 380, 855], ['inf', 460, 845], ['mg', 300, 858], ['art', 260, 886], ['art', 340, 886]],
+    D: [['at', 300, 440], ['at', 200, 400], ['mg', 400, 455], ['inf', 380, 420], ['inf', 205, 480], ['tank', 250, 300], ['inf', 300, 180], ['art', 300, 40]],
+    wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 100
+  },
+
+  aac: {
+    n: 'Aachen', y: 'Ekim 1944', obj: 'Quellenhof Oteli', s: ['us', 'de'], only: 'us', seed: 97, hs: 'ruin', rc: URB,
+    b: 'Müttefiklerin ele geçirdiği ilk büyük Alman şehri, ev ev süren üç haftalık savaşın ardından 21 Ekim’de teslim oldu. Yıkıntılarda piyadeyi öne al, tankı caddeden yürüt.',
+    g: '#89847a', fc: GREY, rot: .2, river: null,
+    roads: [[[150, 0], [150, 900]], [[300, 0], [300, 900]], [[450, 0], [450, 900]], [[0, 260], [600, 260]], [[0, 480], [600, 480]], [[0, 700], [600, 700]]],
+    forests: [[75, 120, 50], [530, 110, 46]], hill: null, hedges: [],
+    houses: [[255, 92, 90, 44], ...blocks(97, STREETS, [-14, 260, 480, 700], (x, y, w, h) => (x + w > 205 && x < 395 && y < 250) || (y < 200 && (x < 130 || x > 470)))],
+    flag: { x: 300, y: 180 }, labels: [['Quellenhof Oteli', 300, 84]], nm: {},
+    A: [['tank', 230, 800], ['tank', 370, 800], ['td', 300, 790], ['inf', 140, 840], ['inf', 210, 855], ['inf', 270, 845], ['inf', 330, 845], ['inf', 390, 855], ['inf', 460, 840], ['mg', 300, 862], ['art', 255, 886], ['art', 345, 886]],
+    D: [['at', 300, 420], ['mg', 150, 440], ['mg', 450, 440], ['inf', 215, 360], ['inf', 390, 350], ['inf', 255, 200], ['inf', 345, 200], ['tank', 300, 290], ['art', 300, 40], ['inf', 300, 480], ['at', 215, 255], ['mg', 330, 330]],
+    wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 100
+  },
+
+  hur: {
+    n: 'Hürtgen Ormanı', y: 'Kasım 1944', obj: 'Schmidt köyü', s: ['us', 'de'], only: 'us', seed: 101, pine: 1,
+    b: 'Sık çamların arasında aylar süren yıpratıcı bir savaş. Schmidt köyü 3 Kasım’da alındı, ertesi gün karşı taarruzla geri verildi. Tankları yoldan ayırma; takviye gelmeden köye tutun.',
+    g: '#6e7a4c', fc: ['#77834f', '#667246', '#808a58', '#5f6b42', '#727d4e'], rot: .3,
+    river: { p: [[0, 520], [150, 505], [300, 525], [450, 508], [600, 528]], w: 16, br: [300] },
+    roads: [[[300, 900], [300, 0]], [[0, 190], [600, 180]]],
+    forests: [[70, 740, 62], [190, 700, 48], [410, 700, 48], [530, 740, 62], [90, 600, 52], [215, 590, 40], [390, 590, 40], [515, 600, 52], [80, 430, 58], [200, 420, 46], [405, 420, 46], [525, 430, 58], [110, 310, 46], [490, 310, 46], [70, 90, 48], [530, 90, 48]], hill: null, hedges: [],
+    houses: [[236, 120, 28, 22], [336, 116, 30, 24], [232, 204, 30, 22], [342, 206, 28, 22], [190, 140, 26, 22], [390, 140, 26, 22]],
+    flag: { x: 300, y: 170 }, labels: [['Schmidt', 300, 24], ['Kall Deresi', 100, 552]], nm: {},
+    A: [['tank', 270, 800], ['tank', 330, 800], ['inf', 130, 830], ['inf', 190, 845], ['inf', 250, 840], ['inf', 350, 840], ['inf', 410, 845], ['inf', 470, 830], ['mg', 270, 862], ['mg', 330, 862], ['art', 250, 886], ['art', 350, 886], ['td', 300, 825], ['inf', 300, 845]],
+    D: [['at', 300, 380], ['mg', 205, 440], ['inf', 110, 420], ['inf', 500, 420], ['inf', 250, 230], ['inf', 350, 190], ['art', 300, 40]],
+    wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 110
+  },
+
+  rem: {
+    n: 'Remagen', y: '7 Mart 1945', obj: 'Ludendorff Köprüsü', s: ['us', 'de'], only: 'us', seed: 103,
+    b: 'Almanların havaya uçuramadığı köprü, ABD birliklerine Ren’in doğusuna ilk geçidi açtı ve on gün sonra çöktü. Tek geçit köprüdür; önce karşı kıyıyı topçuyla döv.',
+    g: '#83985a', fc: ['#8fa364', '#7a9052', '#99ab6d', '#728849', '#89a05e'], rot: .2,
+    river: { p: [[0, 560], [150, 568], [300, 558], [450, 570], [600, 560]], w: 66, br: [300], deep: 1 },
+    roads: [[[300, 900], [300, 0]], [[0, 455], [600, 455]], [[0, 690], [600, 690]]],
+    forests: [[80, 330, 50], [520, 330, 50], [180, 210, 46], [430, 200, 46], [70, 110, 46], [535, 110, 46]], hill: { x: 300, y: 300, r: 90 }, hedges: [],
+    houses: [[150, 625, 32, 24], [205, 720, 30, 24], [370, 715, 32, 24], [430, 625, 30, 24], [90, 715, 30, 24], [490, 710, 30, 24], [200, 400, 28, 22], [375, 400, 28, 22], [252, 482, 18, 22, 'ruin'], [332, 482, 18, 22, 'ruin']],
+    flag: { x: 300, y: 440 }, labels: [['Ren Nehri', 90, 618], ['Erpeler Ley', 300, 408], ['Remagen', 520, 770]], nm: {},
+    A: [['tank', 240, 800], ['tank', 300, 785], ['tank', 360, 800], ['inf', 140, 835], ['inf', 210, 848], ['inf', 270, 840], ['inf', 330, 840], ['inf', 390, 848], ['mg', 300, 862], ['art', 250, 886], ['art', 350, 886]],
+    D: [['mg', 245, 470], ['mg', 355, 470], ['at', 300, 350], ['inf', 200, 420], ['inf', 400, 420], ['inf', 300, 300], ['tank', 300, 230], ['art', 300, 40], ['tank', 250, 260], ['mg', 300, 400]],
+    wave: [['tank', 270], ['tank', 330], ['inf', 300]], wt: 95
+  },
+
+  tob: {
+    n: 'Tobruk', y: 'Kasım 1941', obj: 'Sidi Rezegh', s: ['uk', 'de'], only: 'uk', seed: 107, hs: 'bunker', rc: ['#a8915e', '#cbb27c'],
+    b: 'Crusader Harekâtı, kuşatılmış Tobruk’u kurtarmak için başladı. Sidi Rezegh havaalanı defalarca el değiştirdi. Çöl dümdüzdür: 88’likleri topçu ve sisle aş.',
+    g: '#d3b97f', fc: ['#dcc38c', '#cfb47c', '#c8ad76', '#e0cb98', '#c4a870'], rot: .3, river: null,
+    roads: [[[200, 900], [280, 500], [300, 0]], [[0, 250], [600, 220]]],
+    forests: [], hill: { x: 430, y: 420, r: 80 }, hedges: [],
+    houses: [[170, 400, 26, 18], [420, 410, 26, 18], [255, 240, 26, 18], [335, 236, 26, 18], [210, 130, 26, 18], [375, 126, 26, 18]],
+    flag: { x: 300, y: 180 }, labels: [['Sidi Rezegh', 300, 30], ['Tobruk →', 530, 190]], nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
+    A: [['tank', 130, 800], ['tank', 200, 790], ['tank', 270, 800], ['tank', 340, 800], ['tank', 410, 790], ['tank', 470, 800], ['inf', 170, 850], ['inf', 250, 855], ['inf', 350, 855], ['inf', 430, 850], ['mg', 300, 845], ['art', 250, 885], ['art', 350, 885], ['tank', 300, 770]],
+    D: [['at', 300, 400], ['tank', 220, 300], ['tank', 385, 300], ['inf', 183, 409], ['mg', 433, 419], ['inf', 268, 249], ['inf', 348, 245], ['art', 300, 50]],
+    wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 95
+  },
+
+  cas: {
+    n: 'Monte Cassino', y: 'Ocak–Mayıs 1944', obj: 'Manastır Tepesi', s: ['uk', 'de'], only: 'uk', seed: 109, hs: 'ruin',
+    b: 'Roma yolunu kapatan tepe ancak dördüncü büyük saldırıda, 18 Mayıs’ta düştü. Alman paraşütçüler manastırın yıkıntılarını mevziye çevirdi. Sis altında tırman, topçuyu geride tut.',
+    g: '#9a9462', fc: ['#a59e6b', '#8f8a5a', '#aea776', '#858153', '#9c9665'], rot: .4,
+    river: { p: [[0, 650], [180, 662], [360, 645], [600, 660]], w: 24, br: [200, 300, 410] },
+    roads: [[[300, 900], [300, 560], [200, 470], [390, 370], [300, 200]], [[0, 560], [600, 560]]],
+    forests: [[80, 460, 42], [525, 450, 42], [75, 270, 46], [530, 260, 46], [90, 760, 38], [515, 765, 38]], hill: { x: 300, y: 220, r: 140 }, hedges: [],
+    houses: [[240, 92, 120, 56], [235, 585, 30, 22], [335, 585, 32, 24], [160, 590, 28, 22], [420, 588, 28, 22], [180, 320, 26, 20], [400, 300, 26, 20]],
+    flag: { x: 300, y: 190 }, labels: [['Manastır', 300, 84], ['Cassino', 300, 628], ['Rapido', 60, 700]], nm: { de: { inf: 'Fallschirmjäger mangası' } },
+    A: [['tank', 240, 800], ['tank', 360, 800], ['hvy', 300, 790], ['inf', 120, 840], ['inf', 180, 850], ['inf', 240, 845], ['inf', 360, 845], ['inf', 420, 850], ['inf', 480, 840], ['mg', 300, 855], ['art', 250, 886], ['art', 350, 886]],
+    D: [['mg', 250, 540], ['inf', 350, 540], ['at', 300, 360], ['inf', 190, 330], ['inf', 412, 310], ['mg', 265, 160], ['inf', 340, 160], ['art', 300, 45], ['inf', 300, 300]],
+    wave: [['inf', 250], ['inf', 350], ['tank', 300]], wt: 105
+  },
+
+  cae: {
+    n: 'Caen', y: 'Temmuz 1944', obj: 'Bourguébus Sırtı', s: ['uk', 'de'], only: 'uk', seed: 113,
+    b: 'Goodwood Harekâtı’nda yüzlerce İngiliz tankı Caen’in doğusundaki açık tarlalara sürüldü, ama sırttaki toplar ağır kayıp verdirdi. Köyleri piyadeyle temizlemeden tankları ileri atma.',
+    g: '#a8a75e', fc: ['#b8b268', '#9da057', '#c2bb74', '#929650', '#aeaa62'], rot: .2, river: null,
+    roads: [[[300, 900], [300, 0]], [[0, 620], [600, 600]], [[0, 400], [600, 380]]],
+    forests: [[75, 720, 36], [530, 715, 36], [60, 280, 38], [545, 270, 38]], hill: { x: 300, y: 210, r: 105 },
+    hedges: [[0, 510, 120, 510], [180, 510, 265, 510], [335, 510, 420, 510], [480, 510, 600, 510]],
+    houses: [[150, 420, 30, 24], [195, 428, 28, 22], [395, 410, 30, 24], [440, 418, 28, 22], [240, 130, 30, 24], [335, 126, 30, 24], [228, 205, 28, 22], [350, 208, 28, 22]],
+    flag: { x: 300, y: 175 }, labels: [['Bourguébus Sırtı', 300, 336], ['Caen →', 550, 830]], nm: {},
+    A: [['tank', 150, 800], ['tank', 225, 790], ['tank', 375, 790], ['tank', 450, 800], ['hvy', 300, 800], ['inf', 160, 848], ['inf', 240, 855], ['inf', 360, 855], ['inf', 440, 848], ['mg', 300, 850], ['art', 250, 886], ['art', 350, 886]],
+    D: [['at', 240, 350], ['at', 365, 350], ['inf', 180, 445], ['inf', 425, 435], ['mg', 300, 400], ['tank', 250, 260], ['tank', 350, 260], ['art', 300, 45], ['inf', 300, 300]],
+    wave: [['hvy', 300], ['inf', 250], ['inf', 350]], wt: 100
   }
 };
+
+// Bir ordunun oynayabildiği cepheler.
+export const fronts = f => Object.entries(MAPS).filter(([, m]) => m.only ? m.only === f : m.s.includes(f));

@@ -18,7 +18,7 @@ export function newGame(m, pf) {
     const t = typ(f, t0), hp = ST(f, t).hp * (s === 'e' ? DEF.hp : 1);
     return { id: id++, s, f, t, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
   };
-  const U = [...mp.A.map(([t, x, y]) => mk('p', pf, t, x, y)), ...mp.D.map(([t, x, y]) => mk('e', ef, t, x, y))];
+  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(([t, x, y]) => mk('p', pf, t, x, y)).concat([...mp.D, ...F[ef].ex?.D || []].map(([t, x, y]) => mk('e', ef, t, x, y)));
   return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wr: [], zones: [], ab: { p: 15, e: 45 }, ur: { p: 0, e: 0 }, st: 'play' };
 }
 
@@ -134,6 +134,17 @@ export function update(dt) {
       G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, tg: 0, cd: 1, ag: true, wv: 1 });
     });
     toast(F[G.ef].n + ' takviyesi kuzeyden geliyor!');
+  }
+
+  // oyuncunun ikinci kademesi
+  const ex = F[G.pf].ex;
+  if (ex?.W && !G.w2 && G.t > ex.WT) {
+    G.w2 = 1; snd('urra');
+    ex.W.forEach(([t0, x]) => {
+      const t = typ(G.pf, t0), hp = ST(G.pf, t).hp, y = H - 10;
+      G.U.push({ id: G.nid++, s: 'p', f: G.pf, t, x, y, hp, mh: hp, a: -Math.PI / 2, tx: x, ty: y - 40, tg: 0, cd: 1, ag: false });
+    });
+    toast('İkinci kademe geldi! Taze birlikler güneyde.');
   }
 
   for (const u of G.U) {

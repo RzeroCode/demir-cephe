@@ -3,7 +3,7 @@
 Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır ve kuzeydeki hedefi ele geçir.
 
 - **4 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var.
-- **7 tarihi harita:** Prohorovka, Stalingrad, El Alamein, Normandiya, Arnhem, Bastogne, Berlin.
+- **19 tarihi cephe:** Kızıl Ordu, ABD ve Wehrmacht 7'şer, Britanya 5 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Berlin'e.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 
 ## Çalıştırma
@@ -58,6 +58,8 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 | `flag` | hedef bayrağı konumu |
 | `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]` |
 | `wave`, `wt` | takviye birlikleri ve geliş saniyesi |
+| `only` | isteğe bağlı: cepheyi yalnızca bu ordu oynar |
+| `xs` | isteğe bağlı: saldıran belli bir orduysa eklenen birlikler |
 
 Koordinat sistemi 600 × 900; oyuncu güneyden (aşağıdan) kuzeye saldırır.
 

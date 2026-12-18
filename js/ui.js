@@ -2,7 +2,7 @@
 import { S, toast } from './state.js';
 import { W, H, ST } from './units.js';
 import { F } from './factions.js';
-import { MAPS } from './maps.js';
+import { MAPS, fronts } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
 import { PEDIA, roster } from './pedia.js';
@@ -97,7 +97,7 @@ function pedia(f, name) {
 // Cephe seçimi: seçilen harita arkada önizlenir, ayrıntısı alttaki panelde durur.
 function maps(f, sel) {
   music(army = f);
-  const list = Object.entries(MAPS).filter(([, m]) => m.s.includes(f)), k = sel || list[0][0], m = MAPS[k], ab = F[f].ab;
+  const list = fronts(f), k = sel || list[0][0], m = MAPS[k], ab = F[f].ab;
   blank(k);
   box.innerHTML = `<h2>${esc(F[f].n)}: cephe seç</h2><div class="chips">` +
     list.map(([q, x]) => `<button data-f="${f}" data-m="${q}" aria-pressed="${q === k}"${q === k ? ' class="on"' : ''}>${esc(x.n)}</button>`).join('') + '</div>' +

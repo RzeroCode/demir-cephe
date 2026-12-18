@@ -1,13 +1,20 @@
 // Ordular: renkler, birlik adları, stat çarpanları, özellikler ve özel yetenek.
 // m: birlik türüne göre çarpanlar (hp, spd, rng, dmg, rof, spr). salvo çarpan değil, doğrudan sayıdır.
 // mv: hareket halindeyken atış isabeti (varsayılan araç .6, piyade .8).
+// ex: sayı üstünlüğü; her cephede dizilişe eklenen birlikler (A: saldırırken, D: savunurken).
+// W: oyuncuya WT. saniyede güneyden gelen ikinci kademe [tür, x].
 // sh: tank gövde şekli (slope | round | box), sk: yan zırh (Schürzen), em: amblem.
 export const F = {
   su: {
     n: 'Kızıl Ordu', c: ['#566a3b', '#252f19'], em: 'red', sh: 'slope',
     u: { inf: 'Piyade mangası', mg: 'Maxim takımı', tank: 'T-34/76', hvy: 'KV-1', art: 'Katyuşa', at: 'ZiS-3 topu' },
     m: { tank: { spd: 1.15 }, inf: { hp: 1.15 }, mg: { hp: 1.15 }, art: { salvo: 4, dmg: .42, rof: 1.35 } },
-    tr: ['T-34 tankları hızlıdır.', 'Katyuşa dört roketlik geniş bir salvo atar.', 'Piyade ve makineli tüfek takımları daha dayanıklıdır.'],
+    ex: {
+      A: [['tank', 70, 805], ['tank', 530, 805], ['inf', 70, 845], ['inf', 530, 845], ['inf', 110, 875], ['inf', 490, 875]],
+      D: [['inf', 180, 95], ['inf', 420, 95]],
+      W: [['tank', 260], ['tank', 340], ['inf', 200], ['inf', 300], ['inf', 400]], WT: 40
+    },
+    tr: ['Sayıca üstündür; saldırırken ikinci kademe de yetişir.', 'T-34 tankları hızlıdır.', 'Katyuşa dört roketlik geniş bir salvo atar.', 'Piyade ve makineli tüfek takımları daha dayanıklıdır.'],
     ab: { k: 'urra', n: 'Urra! hücumu', cd: 60, d: '12 saniye boyunca piyade daha hızlı koşar ve daha az hasar alır.' }
   },
   us: {

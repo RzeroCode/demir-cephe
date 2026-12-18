@@ -21,6 +21,7 @@ export const PEDIA = {
     'M10 tank avcısı': { y: '1942', s: '76,2 mm top · 5 kişi · yaklaşık 30 ton', d: 'Sherman gövdesine üstü açık bir taret ve güçlü bir tanksavar topu yerleştirilerek yapıldı. Görüşü iyiydi, fakat mürettebat havan ve keskin nişancı ateşine açıktı.' },
     '105 mm obüs': { y: '1941', s: 'M2A1 · menzil yaklaşık 11 km · 2,3 ton', d: 'ABD tümenlerinin ana topçu silahı. Gelişmiş telsiz ağı ve hesap yöntemleri sayesinde ayrı bataryaların mermileri aynı hedefe aynı anda düşürülebiliyordu.' },
     '57 mm tanksavar': { y: '1942', s: 'M1 · 57 mm · yaklaşık 1,2 ton', d: 'İngiliz 6 librelik topunun ABD’de üretilen türü. Normandiya’da orta tanklara karşı iş gördü, fakat Tiger ve Panther’in ön zırhına karşı çoğu zaman yetersiz kaldı.' },
+    'Ranger mangası': { y: '6 Haziran 1944', s: 'M1 Garand, BAR, bangalor torpidosu', d: 'Özel eğitimli hücum birlikleri. Omaha Sahili’nde tıkanan ilerleyişi yeniden başlatanlar arasındaydılar; bir bölümü de Pointe du Hoc’un dik kayalıklarına halat ve merdivenlerle tırmandı.' },
     'M18 Hellcat': { y: '1944', s: '76 mm top · 5 kişi · 80 km/sa’in üzerinde', d: 'Savaşın en hızlı paletli zırhlı aracı. Zırhı çok inceydi; vurup yer değiştirerek hayatta kalıyordu. 705. Tank Avcısı Taburu’nun Hellcat’leri Bastogne savunmasında savaştı.' }
   },
   uk: {
@@ -40,6 +41,8 @@ export const PEDIA = {
     'Tiger I': { y: '1942', s: '88 mm top · 5 kişi · 57 ton', d: 'Kalın zırhı ve 88 mm’lik topuyla uzak mesafeden tank vurabiliyordu. Ancak pahalıydı, çok yakıt tüketiyordu ve bakımı zordu; yaklaşık 1350 adet üretilebildi.' },
     'leFH 18 obüsü': { y: '1935', s: '105 mm · menzil yaklaşık 10,7 km · 2 ton', d: 'Alman tümen topçusunun temel obüsü. Motorlu araç yetersiz olduğu için birçoğu savaş boyunca atlarla çekildi.' },
     'Pak 40 tanksavarı': { y: '1941', s: '75 mm · yaklaşık 1,4 ton', d: 'T-34 ve KV’ye karşı geliştirilen bu top, çoğu Müttefik tankını bir kilometreden delebiliyordu. Alçak yapısı gizlenmeyi kolaylaştırırdı, ama ağırlığı elle taşınmasını zorlaştırırdı.' },
+    'Panther': { y: '1943', s: '75 mm uzun top · 5 kişi · yaklaşık 45 ton', d: 'T-34’e karşı tasarlandı; eğimli ön zırhı ve isabetli uzun topuyla çok tehlikeli bir tanktı. Yan zırhı inceydi, ilk örnekleri Kursk’ta sık sık arızalandı.' },
+    'Fallschirmjäger mangası': { y: '1944', s: 'MG 42, Kar98k, FG 42', d: 'Alman paraşütçüleri. 1941’deki ağır Girit kayıplarından sonra çoğunlukla seçkin piyade olarak kullanıldılar; Monte Cassino’nun yıkıntılarını aylarca savundular.' },
     'Panzer III': { y: '1937', s: '50 mm top · 5 kişi · yaklaşık 23 ton', d: 'Savaşın ilk yıllarında Alman zırhlı tümenlerinin ana tankıydı. Kuzey Afrika’da uzun namlulu 50 mm’lik topla savaştı; dar tareti daha büyük bir tanksavar topuna izin vermedi.' },
     '88 mm Flak': { y: '1933', s: '88 mm · dakikada 15–20 atış', d: 'Uçaksavar olarak tasarlandı, fakat yere paralel ateşte çok etkili bir tanksavara dönüştü. Çölün açık arazisinde İngiliz tanklarını, karşılık veremeyecekleri mesafeden vurabiliyordu.' },
     'Tiger II': { y: '1944', s: '88 mm uzun top · 5 kişi · yaklaşık 70 ton', d: 'Savaşta görev yapan en ağır tanklardan biri; 500’den az üretildi. Ardennes Taarruzu’nda yakıtı biten ya da arızalanan birçoğu mürettebatı tarafından terk edildi.' },
@@ -48,7 +51,11 @@ export const PEDIA = {
 };
 
 // Bir ordunun bütün birlikleri: önce temel kadro, sonra haritaya özel olanlar (m: göründüğü cephe).
-export const roster = f => [
-  ...Object.entries(F[f].u).map(([t, n]) => ({ t, n })),
-  ...Object.values(MAPS).flatMap(m => Object.entries(m.nm[f] || {}).map(([t, n]) => ({ t, n, m: m.n })))
-];
+export const roster = f => {
+  const l = Object.entries(F[f].u).map(([t, n]) => ({ t, n }));
+  for (const m of Object.values(MAPS)) for (const [t, n] of Object.entries(m.nm[f] || {})) {
+    const u = l.find(q => q.n === n);
+    if (u) u.m += ', ' + m.n; else l.push({ t, n, m: m.n });
+  }
+  return l;
+};

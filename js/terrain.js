@@ -107,7 +107,7 @@ export function bake() {
   // nehir ve köprüler
   if (MP.river) {
     const R = MP.river; smooth(g, R.p);
-    g.strokeStyle = MP.hs === 'ruin' ? '#6f6a60' : '#5d7646'; g.lineWidth = R.w + 12; g.stroke();
+    g.strokeStyle = MP.bank || (MP.hs === 'ruin' ? '#6f6a60' : '#5d7646'); g.lineWidth = R.w + 12; g.stroke();
     g.strokeStyle = '#4a7698'; g.lineWidth = R.w; g.stroke();
     g.strokeStyle = '#6f9dbd'; g.lineWidth = R.w * .5; g.stroke();
     g.strokeStyle = 'rgba(220,235,245,.35)'; g.lineWidth = 1.5; g.setLineDash([10, 14]); g.stroke(); g.setLineDash([]);
