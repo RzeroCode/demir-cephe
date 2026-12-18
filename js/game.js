@@ -16,7 +16,7 @@ export function newGame(m, pf) {
   const mp = MAPS[m], ef = mp.s.find(s => s !== pf);
   let id = 1;
   const mk = (s, f, t0, x, y, n0) => {
-    const t = typ(f, t0), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
+    const t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
     return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, tg: 0, cd: Math.random(), ag: false };
   };
   const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
@@ -131,7 +131,7 @@ export function update(dt) {
   if (G.t > MP.wt && !G.wave) {
     G.wave = 1; snd('alarm');
     MP.wave.forEach(([t0, x], i) => {
-      const t = typ(G.ef, t0), n = name(MP, G.ef, t), hp = ST(G.ef, t, n).hp;
+      const t = typ(G.ef, t0, MP.nm), n = name(MP, G.ef, t), hp = ST(G.ef, t, n).hp;
       G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, tg: 0, cd: 1, ag: true, wv: 1 });
     });
     toast(F[G.ef].n + ' takviyesi kuzeyden geliyor!');
@@ -142,7 +142,7 @@ export function update(dt) {
   if (ex?.W && !G.w2 && G.t > ex.WT) {
     G.w2 = 1; snd('urra');
     ex.W.forEach(([t0, x]) => {
-      const t = typ(G.pf, t0), n = name(MP, G.pf, t), hp = ST(G.pf, t, n).hp, y = H - 10;
+      const t = typ(G.pf, t0, MP.nm), n = name(MP, G.pf, t), hp = ST(G.pf, t, n).hp, y = H - 10;
       G.U.push({ id: G.nid++, s: 'p', f: G.pf, t, n, x, y, hp, mh: hp, a: -Math.PI / 2, tx: x, ty: y - 40, tg: 0, cd: 1, ag: false });
     });
     toast('İkinci kademe geldi! Taze birlikler güneyde.');

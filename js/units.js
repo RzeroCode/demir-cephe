@@ -38,4 +38,4 @@ const SC = {};
 export const ST = (f, t, n = F[f].u[t]) => SC[f + t + n] ??= { ...T[t], ...F[f].k[n] };
 
 // Orduda olmayan tür için karşılık: ağır tank yoksa tank avcısı, o da yoksa tank.
-export const typ = (f, t) => F[f].u[t] ? t : (t === 'hvy' && F[f].u.td) ? 'td' : 'tank';
+export const typ = (f, t, nm) => F[f].u[t] || nm[f]?.[t] ? t : (t === 'hvy' && F[f].u.td) ? 'td' : 'tank';

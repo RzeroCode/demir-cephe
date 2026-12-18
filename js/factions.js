@@ -13,6 +13,7 @@ export const F = {
       'T-34/85': { hp: 145, spd: 34, rng: 124, dmg: 25, rof: 2.3, gl: 23 },
       'KV-1': { hp: 265, spd: 18, rng: 118, dmg: 22, rof: 2.5, gl: 18 },
       'IS-2': { hp: 270, spd: 22, rng: 135, dmg: 50, rof: 4.6, gl: 28 },
+      'SU-85': { hp: 122, spd: 32, rng: 134, dmg: 29, rof: 2.4, gl: 24 },
       'ZiS-3 topu': { rng: 140, dmg: 31, rof: 2.4, gl: 18 },
       'Katyuşa': { salvo: 4, dmg: 13.4, rof: 6.1 },
       'Maxim takımı': { hp: 40, spd: 13 },
@@ -49,6 +50,7 @@ export const F = {
     k: {
       'Cromwell': { hp: 125, spd: 39, rng: 115, dmg: 20, rof: 2, gl: 16 },
       'Crusader': { hp: 100, spd: 36, rng: 108, dmg: 15, rof: 1.7, gl: 14 },
+      'Sherman Firefly': { hp: 130, spd: 29, rng: 143, dmg: 35, rof: 2.7, gl: 27 },
       'Churchill': { hp: 290, spd: 15, rng: 118, dmg: 21, rof: 2.2, gl: 18 },
       '6 librelik tanksavar': { rng: 135, dmg: 30, rof: 2.2, gl: 17 },
       '25 librelik top': { dmg: 37, spr: 12, gl: 17 },
