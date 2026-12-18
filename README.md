@@ -11,9 +11,7 @@ Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı 
 ES modülleri `file://` üzerinden yüklenmez, bu yüzden dosyayı çift tıklayarak açma. Yerel bir sunucu kullan:
 
 ```bash
-python3 -m http.server 8000
-# veya
-npx serve .
+python tools/serve.py
 ```
 
 Sonra tarayıcıda `http://localhost:8000` adresini aç. GitHub Pages'te ek bir ayar gerekmeden çalışır.
@@ -36,6 +34,7 @@ js/render.js      kamera, birlik sprite'ları, efektler, uçaklar
 js/sound.js       ses efektleri (Web Audio ile üretilir, dosya yok)
 js/music.js       menü müziği: orduların marşları, notadan çalınır
 js/ui.js          menüler, üst bilgi, butonlar, dokunma girişi
+tools/            yerel sunucu, denge ölçümü (sim), içerik denetimi (check), ses deneme sayfası
 ```
 
 Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` DOM'a dokunmaz; oyun bittiğinde `S.G.st = 'end'` olur ve sonuç ekranını `ui.js` gösterir.

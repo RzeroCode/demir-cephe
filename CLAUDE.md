@@ -2,16 +2,33 @@
 
 Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Düz HTML, CSS ve ES modülleri; **derleme adımı, paket yöneticisi ve bağımlılık yok** (bunları ekleme). Dosya yapısı ve harita ekleme rehberi için `README.md`'ye bak.
 
+## Şu anki durum (18 Aralık 2026)
+
+Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
+
+- 4 ordu, 19 cephe: Kızıl Ordu, ABD ve Wehrmacht 7'şer, Britanya 5. `only` alanı olan 12 cepheyi yalnızca saldıran Müttefik ordusu oynar; Almanya'nın sayısı böylece 7'de kalır.
+- Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
+- Kodla üretilen savaş sesleri ve menüde ordunun marşı.
+- `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
+
+Açık konular:
+
+- Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
+- Denge (bot, 30 oyun): Bastogne ABD %0, El Alamein Britanya %0, Hürtgen %3, Normandiya ABD %10 ile zor; Berlin, Kiev, Bagration, Omaha ve Monte Cassino %100 ile kolay kalabilir.
+- Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
+- Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
+
 ## Çalıştırma ve doğrulama
 
-- `index.html` çift tıklayarak açılmaz (ES modülleri). Depo kökünde `python3 -m http.server 8000` çalıştır, `http://localhost:8000` aç. Windows'ta Python `.js` dosyalarını `text/plain` gönderebilir ve modüller yüklenmez (sim "çalışıyor…"da kalır); o zaman `SimpleHTTPRequestHandler.extensions_map`'e `.js: text/javascript` ekleyerek sun.
-- Her değişiklikten sonra `node --check js/*.js` ile sözdizimini kontrol et.
-- Oyun mantığı ya da denge değiştirdiysen `tools/sim.html` ile botu çalıştır: bütün cepheleri oynanabilir her taraf için baştan sona oynar ve sonucu yazar. Headless örnek: `google-chrome --headless=new --no-sandbox --virtual-time-budget=60000 --dump-dom http://localhost:8000/tools/sim.html`. Önce/sonra çıktıyı karşılaştır, bir tarafın ya da haritanın tek hamlede kazanılır ya da kazanılamaz hâle gelmediğini doğrula.
-- Görsel değişiklikte telefon boyutunda (≈420 × 900) ekran görüntüsü al ve bak.
+- `index.html` çift tıklayarak açılmaz (ES modülleri). `python tools/serve.py` çalıştır, `http://localhost:8000` aç. Windows'ta düz `http.server` `.js` türünü yanlış gönderir, modüller yüklenmez.
+- Her değişiklikten sonra: `for f in js/*.js sw.js; do node --check $f; done` ve `node tools/check.mjs` (ansiklopedi ile marşlar; `TAMAM` yazmalı).
+- Oyun mantığı ya da denge değiştirdiysen önce ve sonra `node tools/sim.mjs 30` çalıştır (tek cephe: `node tools/sim.mjs 30 pro`; cepheler ayrı süreçlerde paralel koşabilir). `tools/sim.html` aynı botu tarayıcıda çizimle birlikte bir kez oynatır.
+- Görsel değişiklikte 360 × 740 ve 390 × 664 boyutunda ekran görüntüsü al ve bak (bu bilgisayarda Chrome yok; Playwright eklentisi ya da Edge var).
+- Yayını doğrularken GitHub'ın derleme kaydına güvenme, commit numarasını geriden gösterebiliyor; yayındaki dosyayı depodakiyle karşılaştır.
 
 ## Mimari kuralları
 
-- Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
+- Bağımlılık yönü: `main → ui → game → terrain → state`; `sound.js` yalnızca `state`'e bağlıdır, `music.js` de `sound.js`'e. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
 - Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler.
@@ -30,8 +47,8 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 ## Denge notları
 
-- Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `tools/sim.html` çalıştır.
-- Denge ölçümü: `node tools/sim.mjs 30 [harita]` botu her taraf için 30 kez oynatır. Tek oyun şansa bağlıdır, karar verme. `A` ve `D` iki ordu için ortaktır; birine ekleme yapınca öbür tarafı da ölç.
+- Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
+- Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır; birine ekleme yapınca öbür tarafı da ölç.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
