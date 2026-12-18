@@ -1,0 +1,10 @@
+{
+  "name": "Demir Cephe",
+  "short_name": "Demir Cephe",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#1d2218",
+  "theme_color": "#1d2218",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

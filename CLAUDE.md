@@ -4,7 +4,7 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 ## Çalıştırma ve doğrulama
 
-- `index.html` çift tıklayarak açılmaz (ES modülleri). Depo kökünde `python3 -m http.server 8000` çalıştır, `http://localhost:8000` aç.
+- `index.html` çift tıklayarak açılmaz (ES modülleri). Depo kökünde `python3 -m http.server 8000` çalıştır, `http://localhost:8000` aç. Windows'ta Python `.js` dosyalarını `text/plain` gönderebilir ve modüller yüklenmez (sim "çalışıyor…"da kalır); o zaman `SimpleHTTPRequestHandler.extensions_map`'e `.js: text/javascript` ekleyerek sun.
 - Her değişiklikten sonra `node --check js/*.js` ile sözdizimini kontrol et.
 - Oyun mantığı ya da denge değiştirdiysen `tools/sim.html` ile botu çalıştır: 7 haritada her iki taraf için baştan sona oynar ve sonucu yazar. Headless örnek: `google-chrome --headless=new --no-sandbox --virtual-time-budget=60000 --dump-dom http://localhost:8000/tools/sim.html`. Önce/sonra çıktıyı karşılaştır, bir tarafın ya da haritanın tek hamlede kazanılır ya da kazanılamaz hâle gelmediğini doğrula.
 - Görsel değişiklikte telefon boyutunda (≈420 × 900) ekran görüntüsü al ve bak.
@@ -22,7 +22,8 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 - **Oyun özgündür.** Blitzkrieg'den ilham aldı ama onun adını, görsellerini, birimlerini ya da haritalarını kopyalama. Yeni ad, çizim ve içerik özgün olmalı. Tarihi olaylar, yer adları ve gerçek silah adları serbest.
 - **Tüm oyun içi metinler Türkçe** ve doğal olmalı. Çeviri kokan ya da bozuk cümle bırakma (ör. "obüs" doğru, "köyü al bayrağı tut" gibi askerî telsiz dili değil). Yeni metni yazdıktan sonra yüksek sesle oku: bir Türk doğal söyler miydi?
 - Kullanıcıya görünen her metin `esc()` ile HTML'e kaçırılarak basılır (`ui.js`); `innerHTML`'e ham metin koyma.
-- Mobil öncelikli: 44 px'den küçük dokunma hedefi olmasın, dokunma `pointerdown` ile, ekran dönüşünde bozulma olmasın.
+- Mobil öncelikli: 44 px'den küçük dokunma hedefi olmasın, ekran dönüşünde bozulma olmasın. Sayfa hiç kaymasın; menüler 360 × 740 ve 390 × 664 ekrana kaydırmadan sığsın, oyun sırasında harita kalan bütün alanı doldursun.
+- Harita dokunuşu `pointerup` ile emir verir; 12 pikselden uzun sürükleme kamerayı kaydırır, iki parmak yakınlaştırır. Ekran ↔ harita dönüşümü için `render.js` içindeki `toMap` kullan.
 
 ## Denge notları
 

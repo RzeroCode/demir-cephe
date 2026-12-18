@@ -1,4 +1,4 @@
-// Çizim: birlik sprite'ları, efektler, uçaklar, bayrak ve bildirim.
+// Çizim: kamera, birlik sprite'ları, efektler, uçaklar ve bayrak.
 import { S } from './state.js';
 import { W, H, T, V, ST } from './units.js';
 import { F } from './factions.js';
@@ -6,14 +6,31 @@ import { dc } from './terrain.js';
 
 export const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-let dpr = 1, scale = 1, vig = null;
+let dpr = 1, cw = 1, ch = 1, vig = null;
 
+// Harita ekran yüksekliğini doldurur; dar ekranda yanları kaydırılarak görülür.
 export function resize() {
-  dpr = devicePixelRatio || 1;
-  cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
-  scale = cv.clientWidth / W;
+  dpr = devicePixelRatio || 1; cw = cv.clientWidth || 1; ch = cv.clientHeight || 1;
+  const w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  S.cam.z = Math.max(.6, ch / H);
+  panCam(0, 0);
 }
 new ResizeObserver(resize).observe(cv);
+
+/* kamera: px, py ve dx, dy tuvale göre CSS pikseli */
+export const toMap = (px, py) => [S.cam.x + (px - cw / 2) / S.cam.z, S.cam.y + (py - ch / 2) / S.cam.z];
+const clamp = (v, half, max) => half * 2 >= max ? max / 2 : Math.max(half, Math.min(max - half, v));
+export function panCam(dx, dy) {
+  const c = S.cam;
+  c.x = clamp(c.x - dx / c.z, cw / 2 / c.z, W); c.y = clamp(c.y - dy / c.z, ch / 2 / c.z, H);
+}
+export function zoomCam(k, px, py) {
+  const c = S.cam, [x, y] = toMap(px, py);
+  c.z = Math.max(Math.min(cw / W, ch / H), Math.min(2.5, c.z * k));
+  c.x = x - (px - cw / 2) / c.z; c.y = y - (py - ch / 2) / c.z;
+  panCam(0, 0);
+}
 
 /* amblemler ve sprite'lar */
 export function emblem(e, s) {
@@ -126,7 +143,11 @@ function plane(f, x, y, a, sh) {
 /* kare çizimi */
 export function draw() {
   const G = S.G, MP = S.MP;
-  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  const k = dpr * S.cam.z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1d2218'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, cv.width / 2 - S.cam.x * k, cv.height / 2 - S.cam.y * k);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   ctx.drawImage(dc, 0, 0, W, H);
 
   // enkazlar
@@ -190,13 +211,9 @@ export function draw() {
     plane(f, x + 22, y + 30, a, 1); plane(f, x, y, a, 0);
   }
 
-  // kenar karartması, hedefleme çerçevesi, bildirim
+  // kenar karartması, hedefleme çerçevesi
   if (!vig) { vig = ctx.createRadialGradient(W / 2, H / 2, H * .32, W / 2, H / 2, H * .78); vig.addColorStop(0, 'rgba(20,18,10,0)'); vig.addColorStop(1, 'rgba(20,18,10,.42)'); }
   ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
-  if (S.aim) { ctx.strokeStyle = 'rgba(255,220,120,.7)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.strokeRect(6, 6, W - 12, H - 12); ctx.setLineDash([]); }
-  const msg = S.msg;
-  if (msg.l > 0) {
-    ctx.globalAlpha = Math.min(1, msg.l); ctx.fillStyle = '#141810d8'; ctx.fillRect(24, 24, W - 48, 44);
-    ctx.fillStyle = '#ece6d2'; ctx.font = '600 18px Saira,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(msg.t, W / 2, 52); ctx.globalAlpha = 1;
-  }
+  ctx.restore();
+  if (S.aim) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = 'rgba(255,220,120,.8)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.strokeRect(4, 4, cw - 8, ch - 8); ctx.setLineDash([]); }
 }

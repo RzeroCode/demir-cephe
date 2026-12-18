@@ -7,6 +7,7 @@ export const S = {
   fx: [],
   paused: true,
   aim: false,
+  cam: { x: 300, y: 450, z: 1 }, // kamera: bakılan nokta ve yakınlık (CSS pikseli / harita birimi)
   hudT: 0,
   msg: { t: '', l: 0 }
 };

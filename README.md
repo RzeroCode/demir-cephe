@@ -30,7 +30,7 @@ js/factions.js    ordular: renkler, birlik adları, çarpanlar, özel yetenekler
 js/maps.js        haritalar: arazi, birlik dizilişleri, takviyeler
 js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
 js/game.js        oyun mantığı: yapay zekâ, atış, yetenekler, ele geçirme
-js/render.js      birlik sprite'ları, efektler, uçaklar
+js/render.js      kamera, birlik sprite'ları, efektler, uçaklar
 js/ui.js          menüler, üst bilgi, butonlar, dokunma girişi
 ```
 

@@ -2,7 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2218">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
 <title>Demir Cephe</title>
 <meta name="claude:search" content="Demir Cephe is a small real-time tactics game set in the Second World War, made for phone screens. You pick a side (Soviet Red Army, US Army, British Army or German Wehrmacht), each with its own tanks, heavy tanks or tank destroyers, machine-gun teams, guns and a special ability such as air strikes or smoke, then fight on one of seven historical battlefields like Prokhorovka, Stalingrad, El Alamein, Normandy, Arnhem, Bastogne and Berlin. You tap units to select, tap the map to move and tap enemies to attack while pushing north to capture an objective flag. It looks like a painted top-down map with fields, hedgerows, rivers, ruins, snow and desert in a dark olive frame, similar to classic WWII RTS games without base building.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,27 +15,23 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><h1>Demir Cephe</h1><div id="stats"></div></header>
-<div class="bar">
-<button id="bAll">Hepsini seç</button>
-<button id="bClr">Seçimi bırak</button>
-<button id="bPause">Duraklat</button>
-<button id="bMenu">Menü</button>
-<button id="bAb" hidden>Özel yetenek</button>
+<div id="top">
+<div id="hud"><div id="stats"></div>
+<div id="cap"><span id="capl">Hedef</span><div id="capt"><div id="capf"></div></div><span id="capn">%0</span></div></div>
+<button id="bPause" aria-label="Duraklat"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
 </div>
-<div id="cap"><span id="capl">Hedef</span><div id="capt"><div id="capf"></div></div><span id="capn">%0</span></div>
-<div id="wrap"><canvas id="c"></canvas>
-<div id="ov"><div id="box"><h2>Demir Cephe</h2><p>Yükleniyor…</p></div></div>
-</div>
+<div id="wrap"><canvas id="c"></canvas><div id="toast" role="status" hidden></div></div>
+<div id="bot">
 <div id="info"></div>
-<section id="how">
-<div style="--c:#566a3b"><b>Kızıl Ordu</b>T-34 hızlıdır, Katyuşa dört roketlik salvo atar, piyade dayanıklıdır. Özel yetenek: <i>Urra! hücumu</i>.</div>
-<div style="--c:#6b7442"><b>ABD Ordusu</b>Sherman ve piyade daha seri ateş eder, ağır tank yerine hızlı tank avcıları vardır. Özel yetenek: <i>Hava saldırısı</i>.</div>
-<div style="--c:#7d8457"><b>Britanya Ordusu</b>Piyadenin menzili uzundur, topçusu isabetlidir, Churchill çok zırhlıdır. Özel yetenek: <i>Sis perdesi</i>.</div>
-<div style="--c:#b49d5e"><b>Wehrmacht</b>Tankları zırhlı, uzun menzilli ve hareket halinde de isabetlidir. Özel yetenek: <i>Stuka saldırısı</i>.</div>
-<div><b>Birlikler</b>Tank piyadeyi ezer; tanksavar ve tank avcısı tankı deler. Makineli tüfek piyadeyi biçer ama zırha işlemez. Topçu uzağa atar, yakına ateş edemez.</div>
-<div><b>Arazi</b>Orman, çit ve binalar korur ama araçları yavaşlatır. Tepedeki birliğin menzili %20 artar. Karda herkes yavaşlar; mayın tarlalarına girme, geçitleri kullan.</div>
-</section>
+<div class="bar">
+<button data-g="all">Hepsi</button>
+<button data-g="inf">Piyade</button>
+<button data-g="arm">Zırhlı</button>
+<button data-g="art">Topçu</button>
+<button id="bAb">Özel yetenek</button>
+</div>
+</div>
+<div id="ov"><div id="box"><h2>Demir Cephe</h2><p>Yükleniyor…</p></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
