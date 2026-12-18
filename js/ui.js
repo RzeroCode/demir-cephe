@@ -6,6 +6,7 @@ import { MAPS } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
 import { cv, resize, toMap, panCam, zoomCam } from './render.js';
+import { snd, unlock, power, muted, toggleMute } from './sound.js';
 
 const $ = i => document.getElementById(i);
 const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), tst = $('toast');
@@ -13,6 +14,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const GR = { inf: ['inf', 'mg'], arm: ['tank', 'hvy', 'td'], art: ['art', 'at'] };
 const group = k => S.G.U.filter(u => u.s === 'p' && (k === 'all' || GR[k].includes(u.t)));
 const isSel = g => g.length > 0 && g.length === S.sel.size && g.every(u => S.sel.has(u.id));
+const sndL = () => 'Ses: ' + (muted() ? 'kapalı' : 'açık');
 const uname = u => S.MP.nm?.[u.f]?.[u.t] || F[u.f].u[u.t];
 
 /* üst bilgi */
@@ -57,7 +59,7 @@ function blank(m) {
 
 export function menu() {
   blank(S.G?.m || 'pro');
-  box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><h2>Tarafını seç</h2><div class="armies">' +
+  box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><div class="top"><h2>Tarafını seç</h2><button data-a="snd">' + sndL() + '</button></div><div class="armies">' +
     Object.entries(F).map(([k, f]) => `<button class="army" data-f="${k}" style="--c:${f.c[0]}"><b>${esc(f.n)}</b>` +
       f.tr.map(t => `<span>${esc(t)}</span>`).join('') + `<em>${esc(f.ab.n)}</em></button>`).join('') + '</div>';
   ov.className = 'full'; ov.hidden = false; box.scrollTop = 0; S.hudT = 0;
@@ -105,6 +107,8 @@ export function endScreen() {
 box.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const { a, f, m } = b.dataset;
+  if (a === 'snd') { toggleMute(); b.textContent = sndL(); }
+  snd('click');
   if (a === 'play') return play(m, f);
   if (f) return maps(f, m);
   if (a === 'go') { S.paused = false; ov.hidden = true; }
@@ -113,11 +117,15 @@ box.addEventListener('click', e => {
   else if (a === 'help') help();
 });
 
+/* ses: ilk dokunuşta açılır, sekme arka plana geçince susar */
+document.addEventListener('click', unlock, true);
+document.addEventListener('visibilitychange', () => power(!document.hidden));
+
 /* butonlar */
 bP.onclick = () => {
   if (S.G.st !== 'play' || !ov.hidden) return;
-  S.paused = true; S.aim = false; S.hudT = 0;
-  show('Oyun duraklatıldı', `Hedef: ${S.MP.obj}.`, [['Devam et', 'go', 1], ['Baştan başla', 'again'], ['Menü', 'menu']]);
+  S.paused = true; S.aim = false; S.hudT = 0; snd('click');
+  show('Oyun duraklatıldı', `Hedef: ${S.MP.obj}.`, [['Devam et', 'go', 1], ['Baştan başla', 'again'], [sndL(), 'snd'], ['Menü', 'menu']]);
 };
 bAb.onclick = () => {
   if (S.G.st !== 'play' || S.paused) return;
@@ -132,7 +140,7 @@ bAb.onclick = () => {
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
   const g = group(b.dataset.g), on = isSel(g);
   S.sel.clear(); if (!on) g.forEach(u => S.sel.add(u.id));
-  S.hudT = 0;
+  S.hudT = 0; snd('sel');
 });
 
 /* dokunma: tek parmak sürükleme kaydırır, iki parmak yakınlaştırır, kısa dokunuş emir verir */
@@ -168,12 +176,12 @@ function tap(e) {
 
   let best = null, bd = 22 / S.cam.z; // en az 44 piksellik dokunma alanı
   for (const u of G.U) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd) { bd = d; best = u; } }
-  if (best && best.s === 'p') { S.sel.has(best.id) ? S.sel.delete(best.id) : S.sel.add(best.id); S.hudT = 0; return; }
+  if (best && best.s === 'p') { S.sel.has(best.id) ? S.sel.delete(best.id) : S.sel.add(best.id); S.hudT = 0; snd('sel'); return; }
 
   const sel = G.U.filter(u => S.sel.has(u.id));
   if (!sel.length) return;
   if (best && best.s === 'e') {
-    sel.forEach(u => u.tg = best.id);
+    sel.forEach(u => u.tg = best.id); snd('atk');
     S.fx.push({ k: 'p', x: best.x, y: best.y, vx: 0, vy: 0, l: .4, m: .4, c: '#e2583a', r: 14 });
     return;
   }
@@ -184,5 +192,6 @@ function tap(e) {
     u.tx = Math.max(10, Math.min(W - 10, x + ((i % cols) - (cols - 1) / 2) * 24));
     u.ty = Math.max(10, Math.min(H - 10, y + (Math.floor(i / cols) - (rows - 1) / 2) * 24));
   });
+  snd('move');
   S.fx.push({ k: 'p', x, y, vx: 0, vy: 0, l: .4, m: .4, c: '#f2e6b8', r: 6 });
 }

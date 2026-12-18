@@ -13,6 +13,7 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 - Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
+- Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı.
 - Veri koddan ayrı: birlik değerleri `units.js`, ordular `factions.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu üç dosyaya veri eklemektir.
 - Koordinat sistemi 600 × 900. Oyuncu güneyden (aşağıdan) kuzeye saldırır, düşman savunur.
 - Arazi her harita yüklendiğinde bir kez `terrain.js` içinde çizilir (`bake`); kalıcı izler (krater, palet) ayrı bir katmanda. Her karede sadece bu hazır katman çizilir, bunu bozma.
@@ -35,7 +36,6 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 - Sis (fog of war), birlik seviyesi/deneyim, mühimmat ve ikmal.
 - Haritaya özel tarihi senaryolar ve birden fazla hedef.
 - Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Kursk, Midway, Monte Cassino).
-- Ses efektleri (Web Audio ile sentezle, ses dosyası ekleme).
 
 ## Önizleme
 

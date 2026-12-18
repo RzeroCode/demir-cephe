@@ -47,6 +47,7 @@ h1{font-size:28px;color:var(--kh)}
 #box p{margin:0 0 8px;font-size:14px;color:var(--mut)}
 #box p b{color:var(--ink)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.top h2{margin:0!important}
 .top button{font-size:13px;padding:0 10px}
 .armies{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .army{display:flex;flex-direction:column;gap:5px;padding:8px 10px;text-align:left;border-top:5px solid var(--c);background:#1f2519}
