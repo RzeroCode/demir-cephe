@@ -6,9 +6,9 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
 
-- 5 ordu, 43 savaş: Kızıl Ordu, ABD ve Wehrmacht 10'ar, Britanya 8, Japonya 5. `only` alanı olan cepheyi tek ordu oynar.
+- 5 ordu, 53 savaş: Kızıl Ordu ve Wehrmacht 12'şer, Japonya 11, ABD 10, Britanya 8. `only` alanı olan cepheyi tek ordu oynar.
 - İtalya oynanmaz (kullanıcının kararı): yalnızca Kuzey Afrika'da Almanların yanında en çok üç birliği olur ve ansiklopedide sayfası vardır. `tools/check.mjs` denetler.
-- Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad ve Volokolamsk, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein, Monte Cassino ve Sinyavino, Guadalcanal, Iwo Jima, Singapur ve Kohima'da savunan taraf); çifte hedef (`flag2`: Bagration, Tobruk, Leningrad); süreli taarruz (`lim`: Remagen, Singapur); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin, Japonya'da Mançurya).
+- Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad, Volokolamsk ve Ponıri, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein, Monte Cassino ve Sinyavino, Guadalcanal, Iwo Jima, Singapur ve Kohima'da savunan taraf, Okinava ve Peleliu); çifte hedef (`flag2`: Bagration, Tobruk, Leningrad, Slim Nehri); süreli taarruz (`lim`: Remagen, Singapur, Sittang); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin ve Korsun, Japonya'da Mançurya).
 - Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
@@ -16,8 +16,8 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %84-100, orta %63-86, zor %37-63, çok zor %15-42 (en zoru Almanya'nın Stalingrad'ı). Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi.
-- 19 Aralık'ta eklenen cephe, Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %85-97, orta %63-86, zor %38-62, çok zor %26-45. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
+- 19 Aralık'ta eklenen cephe (son on tanesi dahil), Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
 ## Çalıştırma ve doğrulama
@@ -60,7 +60,8 @@ Açık konular:
 - Savunan tarafın mevzi bonusu `DEF` içinde (%35 can, %20 hasar); savunma görevinde oyuncunundur. Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
 - Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D`, `xs` ve `xd` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
-- Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Kızıl Ordu, ABD ve Wehrmacht eşit.
+- Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Kızıl Ordu ve Wehrmacht eşit, hiçbir ordu 8'in altında değil (`tools/check.mjs` denetler).
+- Savunma cephesinde düşman topçusunun geliş zamanı belirleyicidir: baştan varsa bot hiç kazanamaz, hiç yoksa bekleyen oyuncu kazanır. Topçuyu ikinci dalgaya koyup sonra birlik sayısıyla ayarla.
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
 ## Sonraki fikirler (öncelik sırasız)

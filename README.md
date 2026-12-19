@@ -3,7 +3,7 @@
 Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır; cephesine göre hedefi ele geçir ya da savun.
 
 - **5 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht, Japon Ordusu. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var. Kuzey Afrika'da Almanların yanında birkaç İtalyan birliği de savaşır.
-- **43 tarihi savaş:** Kızıl Ordu, ABD ve Wehrmacht 10'ar, Britanya 8, Japonya 5 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Guadalcanal'a.
+- **53 tarihi savaş:** Kızıl Ordu ve Wehrmacht 12'şer, Japonya 11, ABD 10, Britanya 8 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Guadalcanal'a.
 - **6 görev türü:** taarruz, savunma, çifte hedef, süreli taarruz, konvoy ve kuşatmadan çıkış. Hangi cephede hangisinin oynanacağını tarih belirler.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 

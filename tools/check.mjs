@@ -74,7 +74,7 @@ const run = (m, f, go) => { const G = S.G = newGame(m, f); S.MP = MAPS[m]; S.fx 
   assert(useAb('p', 300, 500) !== false && G.ab.p === F.jp.ab.cd && G.U.length === n + 2, 'sızma birlik getirmedi');
 }
 const cnt = f => fronts(f).length;
-assert(cnt('su') === cnt('us') && cnt('us') === cnt('de'), 'cephe sayıları dengesiz');
+assert(cnt('su') === cnt('de') && armies.every(f => cnt(f) >= 8), 'cephe sayıları dengesiz');
 for (const f of armies) assert(fronts(f).some(([, p]) => p.hold), `${f}: savunma cephesi yok`);
 for (const f of armies) assert(fronts(f).some(([, p]) => p.z[f] === 1), `${f}: kolay cephesi yok`);
 console.log('TAMAM');
