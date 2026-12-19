@@ -101,7 +101,8 @@ function run(m, f, N) {
       const G = S.G = newGame(m, f); S.MP = mp; S.fx = []; S.sel.clear();
       for (let i = 0; i < 9600 && G.st === 'play'; i++) {
         if (i % (b === 'şerit' ? 100 : 30) === 0) {
-          const P = G.U.filter(u => u.s === 'p' && u.t !== 'trk'), E = G.U.filter(u => u.s === 'e');
+          const wait = mp.exit && !mp.exit.trk && !G.out; // çıkışta bekleyen yardım birliği, ilk birlik çıkana kadar yerinde kalır
+          const P = G.U.filter(u => u.s === 'p' && u.t !== 'trk' && !(wait && u.py < 300)), E = G.U.filter(u => u.s === 'e');
           bot(G, P, E, m);
           const e = b === 'şerit' ? E.find(u => u.t === 'at') || E[0] : near(near(mp.flag, P), E);
           if (mp.hold && b === 'hücum') ;

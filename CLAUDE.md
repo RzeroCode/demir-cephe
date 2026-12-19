@@ -62,6 +62,7 @@ Açık konular:
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Kızıl Ordu ve Wehrmacht eşit, hiçbir ordu 8'in altında değil (`tools/check.mjs` denetler).
 - Savunma cephesinde düşman topçusunun geliş zamanı belirleyicidir: baştan varsa bot hiç kazanamaz, hiç yoksa bekleyen oyuncu kazanır. Topçuyu ikinci dalgaya koyup sonra birlik sayısıyla ayarla.
+- Oyuncunun birliğini bayrağın ya da çıkışın 170 birim yakınında başlatma: düşman onu bayrağa girmiş sayar, hepsi baştan hücuma geçer (Korsun'daki Panther bu yüzden uzakta bekler; bot onu ilk birlik çıkana kadar oynatmaz).
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
 ## Sonraki fikirler (öncelik sırasız)
