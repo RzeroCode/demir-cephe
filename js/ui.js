@@ -6,7 +6,7 @@ import { MAPS, LVL, fronts, task } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
 import { PEDIA, roster } from './pedia.js';
-import { cv, portrait, resize, toMap, panCam, zoomCam } from './render.js';
+import { cv, portrait, badge, resize, toMap, panCam, zoomCam } from './render.js';
 import { snd, unlock, power, muted, toggleMute } from './sound.js';
 import { music } from './music.js';
 
@@ -89,14 +89,17 @@ function help() {
 function pedia(f, name) {
   if (!F[f].ally) music(army = f);
   const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t, u.n);
-  const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(l)}</button>`;
-  box.innerHTML = '<div class="top"><h2>Ansiklopedi</h2><button data-a="menu">Geri</button></div>' +
-    '<div class="tabs">' + Object.entries(F).map(([k, x]) => tab(`data-f="${k}"`, k === f, x.n)).join('') + '</div>' +
-    '<div class="chips units">' + list.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, q.n)).join('') + '</div>' +
+  const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${l}</button>`;
+  // üstte ordu sekmeleri; seçilen ordunun birlikleri sekmeye bağlı kutuda, sınıfına göre ayrılmış
+  box.innerHTML = `<div class="top"><h2><small>Ansiklopedi</small>${esc(F[f].n)}</h2><button data-a="menu">Geri</button></div>` +
+    `<div class="tabs" style="--c:${F[f].c[0]}">` + Object.entries(F).map(([k, x]) => tab(`data-f="${k}" aria-label="${esc(x.n)}"`, k === f, `<canvas width="72" height="48" aria-hidden="true"></canvas>${esc(x.sh)}`)).join('') + '</div><div class="roster">' +
+    [['Piyade', GR.inf], ['Zırhlı araçlar', GR.arm], ['Toplar ve kamyon', [...GR.art, 'trk']]].map(([h, ts]) => [h, list.filter(q => ts.includes(q.t))]).filter(([, l]) => l.length).map(([h, l]) =>
+      `<h4>${l.some(q => q.t === 'trk') || h[0] !== 'T' ? h : 'Toplar'}</h4><div class="units">` + l.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, esc(q.n))).join('') + '</div>').join('') + '</div>' +
     `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
     `<p class="txt">${esc(p.d)}</p>` +
     `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · ${st.dmg ? `hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış` : 'silahsız'} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
-  portrait(box.querySelector('canvas'), f, u.t, u.n);
+  box.querySelectorAll('.tabs canvas').forEach((c, i) => badge(c, Object.values(F)[i].em));
+  portrait(box.querySelector('.unit canvas'), f, u.t, u.n);
   box.querySelector(name ? '.units .on' : '.tabs .on').focus({ preventScroll: true });
 }
 

@@ -33,7 +33,7 @@ Açık konular:
 - Bağımlılık yönü: `main → ui → game → terrain → state`; `sound.js` yalnızca `state`'e bağlıdır, `music.js` de `sound.js`'e. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
-- Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler. Yuki no Şingun 1900 baskısındandır; bugün bir notası farklı söylenir, baskıya bağlı kalındı.
+- Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler. Japonya'nın marşı Battotai'dir (kullanıcının seçimi; Yuki no Şingun'un ezgisi anlaşılmıyordu). `solo` ezgiyi öne çıkarır.
 - Müttefik birlik: ordunun `al` alanı (ör. Wehrmacht'ta `it`) ve dizilişteki model adı yeter; birliği `game.js` içindeki `mk` kurar. `ally: 1` olan ordu menüde görünmez.
 - Yetenek kullanılamıyorsa `useAb` `false` döner, bekleme süresi başlamaz (Sızma bayrağın 110 birim yakınında ve geçilmez yerde kullanılamaz).
 - Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
@@ -66,6 +66,7 @@ Açık konular:
 ## Sonraki fikirler (öncelik sırasız)
 
 - Sefer: cepheler tarih sırasıyla bağlanır, sağ kalan birlik tecrübe kazanıp sonrakine geçer (kullanıcı sıraya koydu).
+- Japonya'nın özel gücü: kullanıcı Sızma'yı beğenmedi ama şimdilik kalmasını istedi. Yerine tarihe uygun, daha eğlenceli ve onlara özgü bir güç. Araştırılmış aday: Tip 89 bomba atar yaylımı (her takımda üç tane vardı): hedefe yakın her piyade mangası birkaç bomba atar, manga sayısı arttıkça ateş yoğunlaşır. Iwo Jima'da Kuribayaşi yasakladığı için banzai hücumu her cepheye uymaz.
 - Mühimmat ve ikmal.
 - Kullanıcı istemedi, önerme: yıldız ve kayıt, kuvvet seçimi, sis ve gece.
 

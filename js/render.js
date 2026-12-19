@@ -141,6 +141,12 @@ function unit(u) {
 }
 
 // Ansiklopedi resmi: birliği oyundaki çizimiyle verilen tuvale çizer.
+export function badge(c, e) { // ansiklopedi sekmesindeki ordu amblemi
+  const g = ctx; ctx = c.getContext('2d');
+  ctx.translate(c.width / 2, c.height / 2); emblem(e, c.height / 8);
+  ctx = g;
+}
+
 export function portrait(c, f, t, n) {
   const g = ctx; ctx = c.getContext('2d');
   ctx.scale(c.width / 64, c.width / 64);

@@ -3,11 +3,11 @@
 // mv: hareket halindeyken atış isabeti (varsayılan araç .6, piyade .8).
 // ex: sayı üstünlüğü; her cephede dizilişe eklenen birlikler (A: saldırırken, D: savunurken).
 // W: oyuncuya WT. saniyede güneyden gelen ikinci kademe [tür, x].
-// em: amblem. Birliklerin görünüşü looks.js içinde. tr: menüde yazan iki cümle.
+// sh: ansiklopedi sekmesindeki kısa ad. em: amblem. Birliklerin görünüşü looks.js içinde. tr: menüde yazan iki cümle.
 // al: aynı safta az sayıda birliği olan müttefik; birliği maps.js dizilişinde model adıyla yazılır. ally: oynanmaz, yalnızca ansiklopedide sayfası var.
 export const F = {
   su: {
-    n: 'Kızıl Ordu', c: ['#566a3b', '#252f19'], em: 'red',
+    n: 'Kızıl Ordu', sh: 'Sovyet', c: ['#566a3b', '#252f19'], em: 'red',
     u: { inf: 'Piyade mangası', mg: 'Maxim takımı', tank: 'T-34/76', hvy: 'KV-1', art: 'Katyuşa', at: 'ZiS-3 topu' },
     k: {
       'T-34/76': { hp: 130, spd: 35, rng: 112, dmg: 19, rof: 2.3, gl: 17 },
@@ -29,7 +29,7 @@ export const F = {
     ab: { k: 'urra', n: 'Urra! hücumu', cd: 60, d: '12 saniye boyunca piyade daha hızlı koşar ve daha az hasar alır.' }
   },
   us: {
-    n: 'ABD Ordusu', c: ['#6b7442', '#2f3520'], em: 'white',
+    n: 'ABD Ordusu', sh: 'ABD', c: ['#6b7442', '#2f3520'], em: 'white',
     u: { inf: 'Piyade mangası', mg: 'Browning takımı', tank: 'M4 Sherman', td: 'M10 tank avcısı', art: '105 mm obüs', at: '57 mm tanksavar' },
     k: {
       'M4 Sherman': { hp: 130, spd: 30, rng: 115, dmg: 20, rof: 1.9, gl: 15 },
@@ -49,7 +49,7 @@ export const F = {
     ab: { k: 'air', n: 'Hava saldırısı', cd: 80, aim: 1, d: 'P-47 uçakları seçtiğin noktanın üzerinden geçerek beş bomba bırakır.' }
   },
   uk: {
-    n: 'Britanya Ordusu', c: ['#6d7350', '#2e3120'], em: 'roundel',
+    n: 'Britanya Ordusu', sh: 'Britanya', c: ['#6d7350', '#2e3120'], em: 'roundel',
     u: { inf: 'Piyade mangası', mg: 'Vickers takımı', tank: 'Cromwell', hvy: 'Churchill', art: '25 librelik top', at: '6 librelik tanksavar' },
     k: {
       'Cromwell': { hp: 125, spd: 39, rng: 115, dmg: 20, rof: 2, gl: 16 },
@@ -66,7 +66,7 @@ export const F = {
     ab: { k: 'smoke', n: 'Sis perdesi', cd: 50, aim: 1, d: 'Seçtiğin bölgeye 25 saniyelik sis atar; sisin içindeki birlikler çok daha az hasar alır.' }
   },
   de: {
-    n: 'Wehrmacht', c: ['#b49d5e', '#4a412c'], em: 'cross',
+    n: 'Wehrmacht', sh: 'Almanya', c: ['#b49d5e', '#4a412c'], em: 'cross',
     u: { inf: 'Grenadier mangası', mg: 'MG 42 takımı', tank: 'Panzer IV', hvy: 'Tiger I', td: 'StuG III', art: 'leFH 18 obüsü', at: 'Pak 40 tanksavarı' },
     k: {
       'Panzer III': { hp: 108, spd: 29, rng: 112, dmg: 15, rof: 1.8, gl: 14 },
@@ -87,7 +87,7 @@ export const F = {
     ab: { k: 'stuka', n: 'Stuka saldırısı', cd: 75, aim: 1, d: 'Pike uçağı seçtiğin noktaya tek bir ağır bomba atar; tanklara karşı çok etkilidir.' }
   },
   jp: {
-    n: 'Japon Ordusu', c: ['#8c6a3a', '#33240f'], em: 'disc',
+    n: 'Japon Ordusu', sh: 'Japonya', c: ['#8c6a3a', '#33240f'], em: 'disc',
     u: { inf: 'Piyade mangası', mg: 'Tip 92 takımı', tank: 'Tip 97 Chi-Ha', art: 'Tip 91 obüsü', at: 'Tip 1 tanksavarı' },
     k: {
       'Tip 97 Chi-Ha': { hp: 108, spd: 29, rng: 102, dmg: 16, rof: 2, gl: 13 },
@@ -102,7 +102,7 @@ export const F = {
     ab: { k: 'sneak', n: 'Sızma', cd: 75, aim: 1, d: 'İki piyade mangası seçtiğin noktaya gizlice ulaşır. Bayrağın yakınına sızamaz.' }
   },
   it: {
-    n: 'İtalya', c: ['#8b8a5a', '#3a3a22'], em: 'tri', ally: 1,
+    n: 'İtalya', sh: 'İtalya', c: ['#8b8a5a', '#3a3a22'], em: 'tri', ally: 1,
     u: { inf: 'Bersaglieri mangası', tank: 'M13/40', td: 'Semovente 75/18' },
     k: {
       'Bersaglieri mangası': { hp: 41, spd: 26, rng: 74 },
