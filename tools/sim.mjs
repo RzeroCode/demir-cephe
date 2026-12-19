@@ -106,6 +106,7 @@ function run(m, f, N) {
           const e = b === 'şerit' ? E.find(u => u.t === 'at') || E[0] : near(near(mp.flag, P), E);
           if (mp.hold && b === 'hücum') ;
           else if (G.ab.p <= 0 && mp.hold && f === 'uk') { if (e && d2(e, mp.flag) < 200) useAb('p', mp.flag.x, mp.flag.y - 30); } // sis kendi mevzisine
+          else if (f === 'jp') { if (G.ab.p <= 0 && e && P.some(p => d2(p, e) < 260)) useAb('p', e.x, e.y + 50); } // düşmanın arkasına değil yanına sızar
           else if (G.ab.p <= 0 && e && (b === 'şerit' || P.some(p => d2(p, e) < 260))) useAb('p', e.x, e.y);
         }
         update(.05);

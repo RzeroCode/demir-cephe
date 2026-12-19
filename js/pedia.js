@@ -24,6 +24,8 @@ export const PEDIA = {
     '105 mm obüs': { y: '1941', s: 'M2A1 · menzil yaklaşık 11 km · 2,3 ton', d: 'ABD tümenlerinin ana topçu silahı. Gelişmiş telsiz ağı ve hesap yöntemleri sayesinde ayrı bataryaların mermileri aynı hedefe aynı anda düşürülebiliyordu.' },
     '57 mm tanksavar': { y: '1942', s: 'M1 · 57 mm · yaklaşık 1,2 ton', d: 'İngiliz 6 librelik topunun ABD’de üretilen türü. Normandiya’da orta tanklara karşı iş gördü, fakat Tiger ve Panther’in ön zırhına karşı çoğu zaman yetersiz kaldı.' },
     'Ranger mangası': { y: '6 Haziran 1944', s: 'M1 Garand, BAR, bangalor torpidosu', d: 'Özel eğitimli hücum birlikleri. Omaha Sahili’nde tıkanan ilerleyişi yeniden başlatanlar arasındaydılar; bir bölümü de Pointe du Hoc’un dik kayalıklarına halat ve merdivenlerle tırmandı.' },
+    'M3 Stuart': { y: '1941', s: '37 mm top · 4 kişi · yaklaşık 58 km/sa', d: 'Küçük toplu ama hızlı ve güvenilir bir hafif tanktı. Kuzey Afrika’da İngiliz mürettebat ona “Honey” adını taktı. Aralık 1941’de Filipinler’de Japon tanklarıyla çarpışan ilk Amerikan tankı oldu.' },
+    'Deniz piyadesi mangası': { y: '1942–1945', s: 'Springfield ve M1 Garand tüfekleri, BAR', d: '1. Deniz Piyade Tümeni Ağustos 1942’de Guadalcanal’a çıktı ve havaalanını aylarca savundu. Deniz piyadeleri Pasifik’te adadan adaya ilerledi; Şubat 1945’te Iwo Jima’ya çıktılar.' },
     'GMC kamyonu': { y: '1941–1945', s: 'CCKW · 2,5 ton · 6 tekerlekten çekiş', d: 'ABD ordusunun temel yük kamyonuydu; yarım milyondan fazla üretildi. Cepheye yakıt, cephane ve yiyecek taşıdı, 1944 yazında Fransa’daki “Red Ball Express” ikmal hattının belkemiği oldu.' },
     'M18 Hellcat': { y: '1944', s: '76 mm top · 5 kişi · 80 km/sa’in üzerinde', d: 'Savaşın en hızlı paletli zırhlı aracı. Zırhı çok inceydi; vurup yer değiştirerek hayatta kalıyordu. 705. Tank Avcısı Taburu’nun Hellcat’leri Bastogne savunmasında savaştı.' }
   },
@@ -52,6 +54,20 @@ export const PEDIA = {
     '88 mm Flak': { y: '1933', s: '88 mm · dakikada 15–20 atış', d: 'Uçaksavar olarak tasarlandı, fakat yere paralel ateşte çok etkili bir tanksavara dönüştü. Çölün açık arazisinde İngiliz tanklarını, karşılık veremeyecekleri mesafeden vurabiliyordu.' },
     'Tiger II': { y: '1944', s: '88 mm uzun top · 5 kişi · yaklaşık 70 ton', d: 'Savaşta görev yapan en ağır tanklardan biri; 500’den az üretildi. Ardennes Taarruzu’nda yakıtı biten ya da arızalanan birçoğu mürettebatı tarafından terk edildi.' },
     'Volkssturm mangası': { y: '1944–1945', s: 'Panzerfaust ve toplama tüfekler', d: 'Ekim 1944’te kurulan bu milis gücüne 16–60 yaş arasındaki erkekler zorla alındı. Çoğu yaşlı ya da çocuktu; neredeyse eğitimsiz ve yetersiz silahla Berlin’de savaşa sürüldüler.' }
+  },
+  jp: {
+    'Piyade mangası': { y: '1937–1945', s: 'Arisaka tüfeği, Tip 96 ve Tip 99 hafif makineli tüfekleri', d: 'Uzun yürüyüşlere, gece baskınlarına ve ormanda sızmaya alışkındı. Mangalar küçük ve taşınabilir Tip 89 bomba atarını yaygın olarak kullandı.' },
+    'Tip 92 takımı': { y: '1932', s: '7,7 mm · şeritle beslenir · dakikada yaklaşık 450 atış', d: 'Japon ordusunun temel ağır makineli tüfeğiydi. Mermiler 30’luk metal şeritlerle sürülürdü. Yavaş ve kesik sesi yüzünden Müttefik askerleri ona “ağaçkakan” dedi.' },
+    'Tip 97 Chi-Ha': { y: '1938', s: '57 mm top · 4 kişi · yaklaşık 15 ton', d: 'En çok üretilen Japon orta tankı. Kısa topu piyadeyi desteklemek için düşünülmüştü; ince zırhı ve zayıf delme gücüyle Sherman karşısında yetersiz kaldı.' },
+    'Shinhoto Chi-Ha': { y: '1942', s: '47 mm top · yeni taret', d: 'Chi-Ha’nın gövdesine daha büyük bir taret ve uzun namlulu 47 mm’lik top takıldı. “Shinhoto” yeni taret demektir. Iwo Jima’da tanklar gizlenip sabit top gibi kullanıldı.' },
+    'Tip 95 Ha-Go': { y: '1936', s: '37 mm top · 3 kişi · 7,4 ton', d: 'Hafif ve güvenilir bir tanktı. 1941–1942’de Malaya’nın dar yollarında, tankı olmayan İngiliz birliklerine karşı çok işe yaradı. Zırhı ancak tüfek mermisini durduruyordu.' },
+    'Tip 91 obüsü': { y: '1931', s: '105 mm · menzil yaklaşık 10,8 km', d: 'Tümen topçusunun hafif ve taşınması kolay obüsüydü. Japon ordusunun isteği üzerine Fransız Schneider firması tasarladı.' },
+    'Tip 1 tanksavarı': { y: '1942', s: '47 mm · alçak kundak', d: 'Alçak olduğu için iyi gizleniyordu. En çok Filipinler’de ve Okinawa’da kullanıldı; yakın mesafeden Sherman’ı yandan delebiliyordu.' }
+  },
+  it: {
+    'Bersaglieri mangası': { y: 'Kuzey Afrika, 1941–1943', s: 'Carcano tüfeği, Breda 30 hafif makineli tüfeği', d: '1836’da kurulan hafif piyade sınıfı. Miğferindeki siyah tüylerle ve koşar adım geçişiyle tanınır. Afrika’da Alman birlikleriyle yan yana savaştı, Kasserine Geçidi’ndeki taarruza da katıldı.' },
+    'M13/40': { y: '1940', s: '47 mm top · 4 kişi · 14 ton', d: 'Ariete Tümeni’nin çöldeki temel tankıydı. 1941’de İngiliz tanklarıyla boy ölçüşebiliyordu, ama zayıf motoru ve perçinli zırhı onu kısa sürede geride bıraktı.' },
+    'Semovente 75/18': { y: '1942', s: '75 mm obüs · 3 kişi · taretsiz', d: 'M13/40’ın gövdesine kısa bir obüs yerleştirilerek yapıldı. Alçak gövdesi ve güçlü mermisiyle İtalya’nın Afrika’daki en etkili zırhlı aracı sayılır.' }
   }
 };
 

@@ -2,8 +2,8 @@
 
 Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır; cephesine göre hedefi ele geçir ya da savun.
 
-- **4 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var.
-- **30 tarihi savaş:** Kızıl Ordu, ABD ve Wehrmacht 8'er, Britanya 6 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Berlin'e.
+- **5 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht, Japon Ordusu. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var. Kuzey Afrika'da Almanların yanında birkaç İtalyan birliği de savaşır.
+- **43 tarihi savaş:** Kızıl Ordu, ABD ve Wehrmacht 10'ar, Britanya 8, Japonya 5 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Guadalcanal'a.
 - **6 görev türü:** taarruz, savunma, çifte hedef, süreli taarruz, konvoy ve kuşatmadan çıkış. Hangi cephede hangisinin oynanacağını tarih belirler.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 
@@ -49,6 +49,8 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 
 **Yeni model** (ör. haritaya özel bir tank): `js/maps.js` içinde `nm` ile adını ver, `factions.js` (`k`), `looks.js` ve `pedia.js`'e aynı adla ekle. `node tools/check.mjs` eksikleri bulur, `tools/units.html` bütün çizimleri yan yana gösterir.
 
+**Müttefik birlik:** ordunun `al` alanı müttefikini gösterir (Wehrmacht için `it`). Dizilişte o müttefikin modelinin adını yazman yeter: `['tank', 390, 350, 'M13/40']`. `ally: 1` olan ordu oynanmaz, yalnızca ansiklopedide görünür.
+
 **Yeni harita:** `js/maps.js` içindeki `MAPS` nesnesine yeni bir anahtar ekle. En kısa yol, var olan bir haritayı kopyalayıp değiştirmek. Zorunlu alanlar:
 
 | Alan | Anlamı |
@@ -66,6 +68,7 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 | `lim` | süreli taarruz: bayrağı bu kadar saniyede al |
 | `flag2` | çifte hedef: `{ x, y, n }` ikinci bayrak, ikisi de alınır |
 | `exit` | `{ n }`: en az n birlik `flag` noktasından çıkar; `{ n, trk: 1 }`: en az n konvoy kamyonu (`trk`) oraya ulaşır |
+| `palm`, `pine`, `hs`, `strip` | isteğe bağlı görünüş: palmiyeli ya da çam ormanı, ev biçimi, pist ya da kort `[x, y, w, h, renk]`; donmuş nehir için `river` içinde `ice: 1` |
 | `waves`, `wi` | `wave` yerine sırayla gelen ayrı dalgalar ve aralarındaki saniye; birlik `[tür, x, y, model]`, `y` yazılırsa yandan ya da arkadan gelebilir |
 | `only` | isteğe bağlı: cepheyi yalnızca bu ordu oynar |
 | `xs`, `xd` | isteğe bağlı: oyuncu belli bir orduysa saldırana (`xs`) ya da savunana (`xd`) eklenen birlikler |

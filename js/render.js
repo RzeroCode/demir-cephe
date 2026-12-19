@@ -40,6 +40,10 @@ export function emblem(e, s) {
   if (e === 'cross') {
     ctx.fillStyle = '#f2efe4'; ctx.fillRect(-3.4, -1.4, 6.8, 2.8); ctx.fillRect(-1.4, -3.4, 2.8, 6.8);
     ctx.fillStyle = '#151515'; ctx.fillRect(-2.6, -.7, 5.2, 1.4); ctx.fillRect(-.7, -2.6, 1.4, 5.2);
+  } else if (e === 'tri') {
+    ['#3f7d3c', '#f2efe4', '#b8322c'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-3.3 + i * 2.2, -2.2, 2.2, 4.4); });
+  } else if (e === 'disc') {
+    ctx.fillStyle = '#f2efe4'; ctx.fillRect(-3.6, -2.5, 7.2, 5); ctx.fillStyle = '#b8221f'; ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, 7); ctx.fill();
   } else if (e === 'roundel') {
     [['#1f3f8a', 3.3], ['#f2efe4', 2.2], ['#c8282c', 1.1]].forEach(([c, r]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); });
   } else {

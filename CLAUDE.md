@@ -6,8 +6,9 @@ Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı takt
 
 Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
 
-- 4 ordu, 30 savaş: Kızıl Ordu, ABD ve Wehrmacht 8'er, Britanya 6. `only` alanı olan cepheyi tek ordu oynar.
-- Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad ve Volokolamsk, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein ve Monte Cassino); çifte hedef (`flag2`: Bagration, Tobruk); süreli taarruz (`lim`: Remagen); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin).
+- 5 ordu, 43 savaş: Kızıl Ordu, ABD ve Wehrmacht 10'ar, Britanya 8, Japonya 5. `only` alanı olan cepheyi tek ordu oynar.
+- İtalya oynanmaz (kullanıcının kararı): yalnızca Kuzey Afrika'da Almanların yanında en çok üç birliği olur ve ansiklopedide sayfası vardır. `tools/check.mjs` denetler.
+- Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad ve Volokolamsk, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein, Monte Cassino ve Sinyavino, Guadalcanal, Iwo Jima, Singapur ve Kohima'da savunan taraf); çifte hedef (`flag2`: Bagration, Tobruk, Leningrad); süreli taarruz (`lim`: Remagen, Singapur); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin, Japonya'da Mançurya).
 - Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
@@ -15,8 +16,8 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %86-100, orta %67-86, zor %43-56, çok zor %27-36. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri bunun için eklendi, onları henüz denemedi.
-- Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %84-100, orta %63-86, zor %37-63, çok zor %15-42 (en zoru Almanya'nın Stalingrad'ı). Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi.
+- 19 Aralık'ta eklenen cephe, Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
 ## Çalıştırma ve doğrulama
@@ -32,7 +33,9 @@ Açık konular:
 - Bağımlılık yönü: `main → ui → game → terrain → state`; `sound.js` yalnızca `state`'e bağlıdır, `music.js` de `sound.js`'e. `game.js` **DOM'a dokunmaz**; oyun bitince `S.G.st = 'end'` olur, ekranı `ui.js` gösterir.
 - Paylaşılan durum `js/state.js` içindeki `S` nesnesinde. `S.G` düz JSON kalmalı (Claude artifact önizlemesi `snapshot` ile saklıyor); içine fonksiyon, Set ya da döngüsel referans koyma.
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
-- Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler.
+- Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler. Yuki no Şingun 1900 baskısındandır; bugün bir notası farklı söylenir, baskıya bağlı kalındı.
+- Müttefik birlik: ordunun `al` alanı (ör. Wehrmacht'ta `it`) ve dizilişteki model adı yeter; birliği `game.js` içindeki `mk` kurar. `ally: 1` olan ordu menüde görünmez.
+- Yetenek kullanılamıyorsa `useAb` `false` döner, bekleme süresi başlamaz (Sızma bayrağın 110 birim yakınında ve geçilmez yerde kullanılamaz).
 - Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
 - Birliğin kimliği adıdır (`u.n`, ör. `Panther`): değer, çizim ve ansiklopedi bu adla bulunur. Değeri `ST(u.f, u.t, u.n)` ile oku. İki araç aynı değerde ya da görünüşte olamaz; `tools/check.mjs` denetler. Çizim değiştirince `tools/units.html`'e bak.
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
@@ -52,17 +55,17 @@ Açık konular:
 
 - Düşman yapay zekâsı `game.js` içindeki `think()`: oyuncu gibi `tg`, `tx`, `ty` verir. Komşusunu uyarır, ateşi toplar, kendisini döven topçuya yürür, bayrağa girene yüklenir, takviyeler bitince genel taarruza geçer. Oyuncu savunuyorsa baştan taarruzdadır: yarısı bayrağa, yarısı yakınındaki birliğe yürür. Pasif kalmasın; `tools/check.mjs` denetler.
 - Takviye sayısı `z` kadardır (en çok 3); ilki oyuncu bayrağa yaklaşınca hemen gelir. `waves` yazılan cephede dalgalar tek tek bellidir. Bayrak 20 saniyede alınır.
+- Seçimi 30-60 oyunluk taramayla yapma: çok sayıda seçenek arasından şanslı çıkanı seçersin. Adayı 150 oyunla yeniden ölç.
 - `sim.mjs` taarruzda dört, savunmada üç bot oynatır; savunmada `hücum` hiç emir vermez ve hiçbir cephede kazanmamalı. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.
 - Savunan tarafın mevzi bonusu `DEF` içinde (%35 can, %20 hasar); savunma görevinde oyuncunundur. Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
 - Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D`, `xs` ve `xd` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
-- Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
+- Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Kızıl Ordu, ABD ve Wehrmacht eşit.
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
 ## Sonraki fikirler (öncelik sırasız)
 
 - Sefer: cepheler tarih sırasıyla bağlanır, sağ kalan birlik tecrübe kazanıp sonrakine geçer (kullanıcı sıraya koydu).
-- Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Midway, Leningrad, Kasserine) (kullanıcı sıraya koydu).
 - Mühimmat ve ikmal.
 - Kullanıcı istemedi, önerme: yıldız ve kayıt, kuvvet seçimi, sis ve gece.
 

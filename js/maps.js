@@ -4,8 +4,9 @@
 // Birlik türleri: inf, mg, tank, hvy, td, art, at. Orduda olmayan tür units.js/typ ile karşılanır.
 // s: haritadaki iki ordu, nm: haritaya özel birlik adları, wave: takviye [tür, x], wt: takviye saniyesi.
 // Arazi: river {p, w, br: köprü x'leri, deep}, roads, forests [x,y,r], hill, hedges [x1,y1,x2,y2],
-// houses [x,y,w,h,(stil)], mines [x,y,w,h], hs: bina stili (roof | snow | ruin | bunker), slow: genel hız çarpanı,
-// bank: kıyı rengi, only: verilirse cepheyi yalnızca bu ordu oynar,
+// houses [x,y,w,h,(stil)], mines [x,y,w,h], hs: bina stili (roof | hut | snow | ruin | bunker), slow: genel hız çarpanı,
+// bank: kıyı rengi, ice (river içinde): donmuş nehir, palm: palmiyeli orman, strip: pist ya da kort [x, y, w, h, renk],
+//  only: verilirse cepheyi yalnızca bu ordu oynar,
 // xs, xd: oyuncu belli bir orduysa saldırana (xs) ya da savunana (xd) eklenen birlikler { ordu: [tür, x, y] }.
 // Görev: hiçbiri yoksa bayrağı al. hold: bayrağı bu kadar saniye savun (düşman A ile değil D ile kuzeyden saldırır, mevzi bonusu oyuncunun),
 // lim: bayrağı bu kadar saniyede al, flag2 {x, y, n}: ikinci bayrak, ikisi de alınır,
@@ -25,6 +26,13 @@ function bocage() {
   });
   return h;
 }
+
+// Sıra sıra dikilmiş ağaçlar (kauçuk plantasyonu).
+const grove = (x0, x1, y0, y1) => {
+  const t = [];
+  for (let x = x0; x <= x1; x += 44) for (let y = y0; y <= y1; y += 44) t.push([x, y, 15]);
+  return t;
+};
 
 // Sokak ızgarasındaki bloklara rastgele (tohumlu) binalar yerleştirir.
 function blocks(seed, xs, ys, skip) {
@@ -88,7 +96,7 @@ export const MAPS = {
     nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
     A: [['tank', 130, 805], ['tank', 200, 800], ['tank', 300, 790], ['tank', 400, 800], ['tank', 470, 805], ['inf', 150, 850], ['inf', 240, 855], ['inf', 360, 855], ['inf', 450, 850], ['mg', 300, 845], ['art', 250, 885], ['art', 350, 885]],
     xs: { uk: [['tank', 260, 820], ['tank', 340, 820], ['hvy', 230, 830], ['hvy', 370, 830], ['inf', 200, 880], ['inf', 400, 880], ['art', 300, 888], ['mg', 200, 820], ['tank', 430, 810], ['art', 120, 886], ['tank', 60, 850], ['inf', 450, 770], ['art', 490, 880], ['hvy', 235, 775], ['tank', 95, 820], ['inf', 95, 785], ['art', 520, 880], ['hvy', 500, 825], ['mg', 375, 765], ['tank', 275, 855]] },
-    D: [['at', 230, 425], ['at', 380, 425], ['tank', 255, 262], ['tank', 350, 280], ['inf', 432, 368], ['mg', 330, 215], ['art', 300, 50], ['tank', 390, 350], ['mg', 230, 360], ['tank', 215, 240], ['tank', 320, 345]],
+    D: [['at', 230, 425], ['at', 380, 425], ['tank', 255, 262], ['tank', 350, 280], ['inf', 432, 368, 'Bersaglieri mangası'], ['mg', 330, 215], ['art', 300, 50], ['tank', 390, 350, 'M13/40'], ['mg', 230, 360], ['tank', 215, 240], ['tank', 320, 345]],
     wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 95
   },
 
@@ -296,7 +304,7 @@ export const MAPS = {
     houses: [[170, 400, 26, 18], [420, 410, 26, 18], [255, 240, 26, 18], [335, 236, 26, 18], [210, 130, 26, 18], [375, 126, 26, 18]],
     flag: { x: 300, y: 180 }, flag2: { x: 430, y: 395, n: 'Sidi Rezegh' }, labels: [['Ed Duda', 300, 30], ['← Tobruk', 70, 190], ['Sidi Rezegh', 500, 480]], nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
     A: [['tank', 130, 800], ['tank', 200, 790], ['tank', 270, 800], ['tank', 340, 800], ['tank', 410, 790], ['tank', 470, 800], ['inf', 170, 850], ['inf', 250, 855], ['inf', 350, 855], ['inf', 430, 850], ['mg', 300, 845], ['art', 250, 885], ['art', 350, 885], ['tank', 300, 770], ['tank', 240, 770], ['inf', 300, 870], ['art', 300, 888], ['tank', 300, 820], ['art', 200, 885], ['tank', 150, 845]],
-    D: [['at', 300, 400], ['tank', 220, 300], ['tank', 385, 300], ['inf', 183, 409], ['mg', 433, 419], ['inf', 268, 249], ['inf', 348, 245], ['art', 300, 50], ['tank', 360, 405]],
+    D: [['at', 300, 400], ['tank', 220, 300], ['tank', 385, 300, 'M13/40'], ['inf', 183, 409, 'Bersaglieri mangası'], ['mg', 433, 419], ['inf', 268, 249], ['inf', 348, 245], ['art', 300, 50], ['tank', 360, 405]],
     xd: { uk: [['inf', 160, 185], ['mg', 405, 150], ['inf', 340, 160], ['td', 205, 265], ['inf', 415, 230], ['inf', 370, 145], ['td', 305, 215], ['inf', 270, 200]] },
     wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 95
   },
@@ -328,6 +336,112 @@ export const MAPS = {
     A: [['tank', 150, 800], ['tank', 225, 790, 'Sherman Firefly'], ['tank', 375, 790, 'Sherman Firefly'], ['tank', 450, 800], ['hvy', 300, 800], ['inf', 160, 848], ['inf', 240, 855], ['inf', 360, 855], ['inf', 440, 848], ['art', 250, 886], ['art', 350, 886], ['tank', 265, 815], ['tank', 335, 815]],
     D: [['at', 240, 350], ['at', 365, 350], ['inf', 180, 445], ['inf', 425, 435], ['mg', 300, 400], ['tank', 250, 260], ['tank', 350, 260], ['art', 300, 45], ['inf', 300, 300], ['td', 205, 215]],
     wave: [['hvy', 300], ['inf', 250], ['inf', 350]], wt: 100
+  },
+
+  /* Pasifik ve Asya */
+  sin: {
+    n: 'Singapur', y: 'Şubat 1942', obj: 'Bukit Timah', s: ['jp', 'uk'], only: 'jp', z: { jp: 1 }, lim: 150, seed: 137, palm: 1,
+    b: 'Adaya giden set havaya uçurulmuştu; Japonlar Johor Boğazı’nı botlarla geçip Bukit Timah’a yürüdü. Kent 15 Şubat’ta teslim oldu. Cephanen azalıyor, acele et. Karşında tank yok.',
+    g: '#7f9c4c', fc: ['#8aa756', '#74913f', '#94b05f', '#6c883b', '#86a251'], rot: .2,
+    river: { p: [[0, 715], [150, 700], [300, 712], [450, 698], [600, 710]], w: 50, br: [] },
+    roads: [[[300, 665], [300, 0]], [[0, 345], [300, 320], [600, 345]], [[300, 900], [300, 760]]],
+    forests: [...grove(60, 236, 400, 620), ...grove(364, 560, 400, 620), [70, 230, 44], [530, 225, 44], [80, 70, 46], [525, 70, 46], [70, 800, 40], [535, 800, 40]],
+    hill: { x: 300, y: 205, r: 105 }, hedges: [],
+    houses: [[225, 110, 30, 24], [345, 106, 32, 24], [190, 170, 28, 22], [385, 172, 28, 22], [250, 60, 28, 22], [325, 56, 28, 22], [225, 345, 28, 20], [350, 350, 28, 20]],
+    flag: { x: 300, y: 195 }, labels: [['Bukit Timah', 300, 92], ['Johor Boğazı', 110, 766]], nm: {},
+    A: [['tank', 230, 800], ['tank', 370, 800], ['tank', 180, 810, 'Tip 95 Ha-Go'], ['tank', 420, 810, 'Tip 95 Ha-Go'], ['inf', 130, 840], ['inf', 200, 850], ['inf', 260, 842], ['inf', 340, 842], ['inf', 400, 850], ['inf', 470, 840], ['mg', 300, 858], ['art', 250, 886], ['art', 350, 886]],
+    D: [['mg', 300, 430], ['inf', 235, 355], ['inf', 365, 360], ['inf', 150, 300], ['inf', 450, 300], ['mg', 300, 280], ['inf', 300, 180], ['art', 300, 50],
+      ['inf', 180, 420], ['inf', 420, 420], ['mg', 235, 280], ['mg', 365, 280], ['inf', 300, 360], ['mg', 300, 390]],
+    wave: [['inf', 250], ['inf', 350], ['mg', 300]], wt: 90
+  },
+
+  gua: {
+    n: 'Guadalcanal', y: 'Ekim 1942', obj: 'Henderson Havaalanı', s: ['jp', 'us'], only: 'jp', z: { jp: 4 }, seed: 127, palm: 1, hs: 'hut',
+    b: 'Japon birlikleri, ABD’nin elindeki havaalanını geri almak için günlerce ormanda yürüyüp güneyden, gece saldırdı; hattı yaramadı. Tankın yok. Ağaçların arasından yaklaş, açıklıkta makineli tüfekler bekliyor.',
+    g: '#75934a', fc: ['#809d52', '#6b8843', '#89a65a', '#637f3d', '#7a974d'], rot: .4, river: null,
+    roads: [[[300, 900], [290, 560], [300, 235], [300, 0]], [[0, 250], [300, 235], [600, 255]]], strip: [[80, 118, 440, 46, '#a99a6c']],
+    forests: [[75, 750, 62], [190, 815, 46], [410, 805, 50], [530, 735, 62], [105, 610, 52], [485, 600, 54], [215, 690, 36], [385, 685, 36], [60, 465, 46], [545, 455, 46], [170, 530, 30], [430, 515, 30], [65, 330, 30], [540, 335, 30], [75, 50, 38], [530, 50, 38]],
+    hill: { x: 300, y: 430, r: 95 }, hedges: [],
+    houses: [[140, 66, 26, 20], [215, 60, 28, 20], [360, 62, 28, 20], [440, 68, 26, 20], [195, 186, 26, 18], [385, 188, 26, 18], [120, 196, 26, 18], [465, 200, 26, 18]],
+    flag: { x: 300, y: 215 }, labels: [['Henderson Havaalanı', 300, 112], ['Kanlı Sırt', 300, 540]], nm: { us: { inf: 'Deniz piyadesi mangası' } },
+    A: [['inf', 110, 820], ['inf', 160, 840], ['inf', 210, 828], ['inf', 260, 840], ['inf', 300, 822], ['inf', 340, 840], ['inf', 390, 828], ['inf', 440, 840], ['inf', 490, 820], ['mg', 240, 862], ['mg', 300, 856], ['mg', 360, 862], ['art', 230, 886], ['art', 370, 886]],
+    D: [['mg', 250, 440], ['mg', 350, 440], ['inf', 300, 455], ['inf', 200, 330], ['inf', 400, 330], ['mg', 300, 300], ['inf', 300, 205], ['art', 300, 60], ['inf', 400, 260]],
+    wave: [['inf', 250], ['inf', 350], ['inf', 300]], wt: 100
+  },
+
+  iwo: {
+    n: 'Iwo Jima', y: 'Şubat 1945', obj: 'Suribachi Dağı', s: ['us', 'jp'], only: 'us', z: { us: 4 }, seed: 131, slow: .9, hs: 'bunker', rc: ['#4d4842', '#8d857a'], bank: '#3d3935',
+    b: 'Volkanik kül araçları yavaşlatıyor, adanın altı tünellerle örülü. Deniz piyadeleri 23 Şubat’ta Suribachi’nin tepesine bayrak dikti, ama adadaki savaş bir aydan uzun sürdü. Mayınların iki yanından ilerle.',
+    g: '#77716a', fc: ['#827b72', '#6d675f', '#8b8479', '#645f58', '#7b756b'], rot: .3,
+    river: { p: [[0, 918], [200, 910], [400, 918], [600, 910]], w: 60, br: [] },
+    roads: [[[60, 800], [130, 500], [300, 235], [300, 0]], [[540, 800], [470, 500], [300, 235]]],
+    forests: [[70, 110, 28], [535, 120, 28], [60, 330, 22]], hill: { x: 300, y: 190, r: 130 }, hedges: [],
+    mines: [[180, 570, 240, 46]],
+    houses: [[170, 440, 28, 20], [400, 440, 28, 20], [250, 340, 26, 18], [330, 336, 26, 18], [130, 310, 26, 18], [445, 310, 26, 18], [286, 262, 28, 18], [225, 140, 26, 18], [350, 140, 26, 18]],
+    flag: { x: 300, y: 190 }, labels: [['Suribachi', 300, 100], ['Mayın tarlası', 300, 598]], nm: { us: { inf: 'Deniz piyadesi mangası' } },
+    A: [['tank', 200, 800], ['tank', 280, 790], ['tank', 360, 800], ['tank', 430, 800], ['inf', 110, 830], ['inf', 170, 838], ['inf', 230, 832], ['inf', 290, 838], ['inf', 350, 832], ['inf', 410, 838], ['inf', 480, 830], ['mg', 250, 848], ['mg', 390, 848], ['art', 220, 866], ['art', 330, 866]],
+    D: [['mg', 184, 450], ['mg', 414, 450], ['at', 263, 349], ['inf', 343, 345], ['inf', 143, 319], ['inf', 458, 319], ['mg', 300, 271], ['inf', 240, 200], ['inf', 360, 200], ['at', 400, 260], ['art', 300, 50],
+      ['inf', 300, 320], ['at', 200, 262], ['inf', 200, 400], ['inf', 400, 400], ['mg', 250, 290], ['art', 240, 50], ['tank', 330, 290, 'Tip 95 Ha-Go'], ['inf', 330, 400]],
+    wave: [['inf', 250], ['inf', 350], ['tank', 300]], wt: 110
+  },
+
+  koh: {
+    n: 'Kohima', y: 'Nisan 1944', obj: 'Garrison Tepesi', s: ['jp', 'uk'], only: 'jp', z: { jp: 3 }, seed: 139,
+    b: 'Imphal yolunu tutan bu dağ kasabasında iki taraf, bir tenis kortunun iki ucundan birbirine el bombası attı. Tankın yok, dağ toplarının yarısı da geride kaldı. Piyadeyi ormandan yürüt.',
+    g: '#6f8a4a', fc: ['#7b9654', '#647e41', '#86a05e', '#5c753b', '#75904e'], rot: .4, river: null,
+    roads: [[[300, 900], [300, 650], [170, 550], [410, 440], [330, 345], [440, 240], [420, 0]]], strip: [[258, 292, 64, 34, '#b98a58']],
+    forests: [[80, 780, 58], [520, 775, 58], [190, 690, 42], [420, 680, 44], [75, 600, 50], [530, 580, 52], [280, 590, 30], [80, 420, 48], [535, 400, 46], [230, 470, 28], [90, 240, 46], [530, 215, 42], [100, 70, 48], [300, 60, 34], [530, 60, 44]],
+    hill: { x: 300, y: 235, r: 135 }, hedges: [[130, 510, 225, 510], [320, 500, 450, 500], [170, 385, 255, 385], [355, 395, 455, 395]],
+    houses: [[340, 286, 32, 22], [225, 180, 30, 22], [350, 168, 28, 22], [275, 130, 32, 24], [215, 250, 28, 20], [400, 130, 26, 20]],
+    flag: { x: 300, y: 225 }, labels: [['Garrison Tepesi', 300, 112], ['Tenis kortu', 190, 316]], nm: {},
+    A: [['inf', 110, 825], ['inf', 160, 840], ['inf', 210, 830], ['inf', 260, 840], ['inf', 340, 840], ['inf', 390, 830], ['inf', 440, 840], ['inf', 490, 825], ['inf', 300, 828], ['mg', 230, 858], ['mg', 300, 850], ['mg', 370, 858], ['art', 240, 886], ['art', 360, 886]],
+    D: [['mg', 300, 345], ['inf', 235, 375], ['inf', 375, 380], ['mg', 356, 297], ['inf', 240, 190], ['art', 300, 100], ['inf', 300, 420]],
+    wave: [['inf', 250], ['inf', 350], ['mg', 300]], wt: 80
+  },
+
+  man: {
+    n: 'Mançurya', y: 'Ağustos 1945', obj: 'Mudanciang', s: ['su', 'jp'], only: 'su', z: { su: 2 }, seed: 149, pine: 1,
+    b: 'Savaşın son büyük taarruzlarından biri. Japonlar Mudan Nehri’ndeki üç köprüyü de havaya uçurdu; kent 16 Ağustos’ta düştü. Gizlenmiş tanksavarlar çok tank yaktı: önce onları topçuyla sustur, sonra nehri geç.',
+    g: '#93a15a', fc: ['#9fac64', '#87954f', '#aab870', '#7d8b48', '#98a55e'], rot: .3,
+    river: { p: [[0, 480], [150, 466], [300, 484], [450, 468], [600, 482]], w: 40, br: [] },
+    roads: [[[170, 900], [170, 520]], [[170, 430], [300, 200], [300, 0]], [[430, 900], [430, 520]], [[430, 430], [300, 200]], [[0, 200], [600, 200]]],
+    forests: [[65, 760, 52], [300, 740, 46], [540, 765, 50], [70, 600, 46], [300, 590, 34], [535, 600, 46], [60, 350, 44], [545, 345, 44], [80, 70, 48], [530, 70, 48]], hill: null, hedges: [],
+    houses: [[215, 130, 32, 24], [350, 126, 32, 24], [150, 150, 30, 22], [425, 152, 30, 22], [225, 225, 30, 22], [348, 228, 30, 22], [160, 226, 28, 20], [420, 226, 28, 20], [255, 66, 30, 22], [325, 62, 30, 22]],
+    flag: { x: 300, y: 185 }, labels: [['Mudanciang', 300, 46], ['Mudan Nehri', 300, 536]], nm: { su: { tank: 'T-34/85' } },
+    A: [['tank', 400, 800], ['inf', 150, 845], ['inf', 230, 855], ['inf', 370, 855], ['inf', 450, 845], ['mg', 300, 850], ['art', 260, 886], ['art', 340, 886]],
+    D: [['at', 170, 410], ['at', 430, 410], ['mg', 200, 400], ['mg', 400, 400], ['inf', 240, 330], ['inf', 360, 330], ['inf', 235, 235], ['inf', 360, 238], ['art', 300, 50],
+      ['inf', 170, 330], ['inf', 430, 330], ['at', 300, 420], ['mg', 300, 330], ['art', 240, 50], ['inf', 100, 400], ['inf', 500, 400], ['at', 240, 290], ['art', 360, 50], ['inf', 300, 290]],
+    wave: [['inf', 250], ['inf', 350], ['inf', 300]], wt: 95
+  },
+
+  /* Leningrad ve Tunus */
+  len: {
+    n: 'Leningrad', y: 'Ocak 1943', obj: '5 No’lu Yerleşim', s: ['su', 'de'], only: 'su', z: { su: 3 }, seed: 151, slow: .85, pine: 1, hs: 'snow', bank: '#b9c3c6', rc: ['#8f897e', '#b7b2a8'],
+    b: 'İskra Harekâtı’nda iki Sovyet cephesi birbirine doğru ilerledi ve 18 Ocak’ta kuşatmada dar bir koridor açtı. Donmuş Neva’yı istihkâmcıların geçitlerinden aş, iki hedefi de al. Bölgede Tiger var.',
+    g: '#e3e7e6', fc: ['#eef0ef', '#dde2e1', '#e8ebe9', '#d6dcdb', '#f3f4f3'], rot: .3,
+    river: { p: [[0, 690], [150, 678], [300, 692], [450, 680], [600, 694]], w: 70, br: [180, 420], ice: 1 },
+    roads: [[[180, 900], [180, 560], [115, 440], [115, 0]], [[420, 900], [420, 420], [330, 190], [330, 0]], [[115, 440], [330, 300]]],
+    forests: [[300, 560, 34], [545, 560, 46], [240, 420, 32], [520, 400, 42], [210, 250, 38], [530, 230, 44], [215, 90, 36], [490, 80, 46], [40, 250, 34]], hill: null, hedges: [],
+    houses: [[60, 392, 28, 22], [140, 388, 28, 22], [64, 462, 28, 22], [146, 466, 28, 22], [272, 140, 28, 22], [366, 142, 28, 22], [276, 214, 28, 22], [372, 216, 28, 22], [300, 90, 26, 20]],
+    flag: { x: 330, y: 185 }, flag2: { x: 115, y: 435, n: 'Şlisselburg' }, labels: [['Neva', 300, 696], ['Şlisselburg', 90, 525], ['5 No’lu Yerleşim', 330, 76]], nm: {},
+    A: [['tank', 180, 800], ['tank', 300, 790], ['tank', 420, 800], ['inf', 150, 845], ['inf', 230, 855], ['inf', 370, 855], ['inf', 450, 845], ['inf', 300, 830], ['mg', 300, 850], ['art', 260, 886], ['art', 340, 886], ['tank', 240, 790]],
+    D: [['mg', 180, 590], ['mg', 420, 590], ['inf', 115, 420], ['at', 160, 440], ['inf', 80, 470], ['at', 400, 440], ['inf', 300, 350], ['inf', 290, 190], ['hvy', 330, 260], ['art', 330, 40], ['inf', 60, 420]],
+    wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 120
+  },
+
+  kas: {
+    n: 'Kasserine Geçidi', y: 'Şubat 1943', obj: 'Kasserine', s: ['de', 'us'], only: 'de', z: { de: 2 }, seed: 157, rc: ['#9c8a5e', '#c9b887'],
+    b: 'Rommel, Tunus’taki bu geçidi 20 Şubat’ta aldı; İtalyan Bersaglieri’ler de saldırının önündeydi. ABD ordusu Almanlarla ilk büyük karşılaşmasında ağır kayıp verdi. Mayınlardaki iki geçitten gir.',
+    g: '#bba970', fc: ['#c7b57b', '#b09e66', '#d0bf86', '#a8965f', '#beac74'], rot: .4,
+    river: { p: [[0, 470], [150, 486], [300, 466], [450, 484], [600, 470]], w: 16, br: [210, 400] },
+    roads: [[[210, 900], [210, 440], [300, 300], [300, 0]], [[400, 900], [400, 440], [300, 300]]],
+    forests: [[50, 390, 36], [552, 400, 38], [70, 240, 40], [530, 240, 40], [60, 80, 44], [540, 80, 44], [80, 740, 34], [520, 745, 34]], hill: { x: 300, y: 200, r: 110 }, hedges: [],
+    mines: [[0, 590, 172, 44], [248, 590, 114, 44], [438, 590, 162, 44]],
+    houses: [[235, 120, 30, 22], [345, 118, 30, 22], [220, 190, 28, 20], [360, 194, 28, 20], [265, 60, 28, 20]],
+    flag: { x: 300, y: 185 }, labels: [['Kasserine', 300, 36], ['Mayın tarlası', 85, 620], ['Mayın tarlası', 515, 620]], nm: { us: { tank: 'M3 Stuart' }, de: { tank: 'Panzer III' } },
+    A: [['tank', 170, 800], ['tank', 250, 790], ['tank', 350, 790, 'Panzer IV'], ['tank', 430, 800, 'Panzer IV'], ['td', 300, 810, 'Semovente 75/18'], ['inf', 130, 845], ['inf', 200, 852], ['inf', 400, 852], ['inf', 470, 845], ['inf', 260, 845, 'Bersaglieri mangası'], ['inf', 340, 845, 'Bersaglieri mangası'], ['mg', 300, 862], ['art', 250, 886], ['art', 350, 886]],
+    D: [['mg', 210, 430], ['mg', 400, 430], ['inf', 250, 380], ['inf', 350, 380], ['tank', 240, 300], ['tank', 370, 300], ['tank', 300, 260, 'M4 Sherman'], ['inf', 230, 200], ['inf', 370, 205], ['art', 300, 50]],
+    wave: [['tank', 260], ['tank', 340, null, 'M4 Sherman'], ['inf', 300]], wt: 95
   }
 };
 
@@ -338,11 +452,11 @@ function turn(m) {
     river: m.river && { ...m.river, p: m.river.p.map(([x, y]) => [X(x), Y(y)]).reverse(), br: m.river.br.map(X) },
     roads: m.roads.map(r => r.map(([x, y]) => [X(x), Y(y)])), forests: m.forests.map(([x, y, r]) => [X(x), Y(y), r]),
     hill: m.hill && { ...m.hill, x: X(m.hill.x), y: Y(m.hill.y) }, hedges: m.hedges.map(([a, b, c, d]) => [X(a), Y(b), X(c), Y(d)]),
-    houses: m.houses.map(rect), mines: m.mines?.map(rect), flag: { x: X(m.flag.x), y: Y(m.flag.y) } };
+    houses: m.houses.map(rect), mines: m.mines?.map(rect), strip: m.strip?.map(rect), flag: { x: X(m.flag.x), y: Y(m.flag.y) } };
 }
 
 /* aynı arazide geçen başka görevler: savunma, konvoy, kuşatmadan çıkış */
-const { sta, mos, ala, arn, bas, cas, ber } = MAPS;
+const { sta, mos, ala, arn, bas, cas, ber, gua, iwo, sin, koh, man, len } = MAPS;
 Object.assign(MAPS, {
   pav: {
     ...turn(sta), only: 'su', z: { su: 2 }, hold: 180, xs: {},
@@ -350,7 +464,10 @@ Object.assign(MAPS, {
     labels: [['9 Ocak Meydanı', 300, 555], ['Volga ↓', 545, 885]],
     A: [['inf', 285, 722], ['inf', 230, 690], ['inf', 370, 690], ['inf', 170, 640], ['inf', 430, 640], ['mg', 262, 700], ['mg', 340, 700], ['at', 215, 645], ['at', 385, 645], ['tank', 300, 800], ['art', 300, 870], ['inf', 300, 690], ['mg', 300, 668], ['at', 300, 650], ['tank', 250, 800], ['tank', 350, 800]],
     D: [['inf', 160, 150], ['inf', 250, 150], ['inf', 350, 150], ['inf', 440, 150], ['mg', 300, 110], ['tank', 300, 60], ['tank', 180, 80], ['inf', 120, 130]],
-    waves: [[['inf', 200], ['inf', 400], ['tank', 300], ['inf', 300]], [['tank', 200], ['tank', 400], ['inf', 300], ['mg', 250]], [['inf', 200], ['inf', 300], ['inf', 400], ['td', 300], ['tank', 200]], [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400], ['inf', 300]]], wt: 40, wi: 32
+    waves: [[['inf', 200], ['inf', 400], ['tank', 300], ['inf', 300], ['tank', 180]],
+      [['tank', 200], ['tank', 400], ['inf', 300], ['mg', 250], ['tank', 300]],
+      [['inf', 200], ['inf', 300], ['inf', 400], ['td', 300], ['tank', 200], ['tank', 400]],
+      [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400], ['inf', 300], ['tank', 300]]], wt: 40, wi: 32
   },
 
   vol: {
@@ -359,7 +476,10 @@ Object.assign(MAPS, {
     labels: [['Volokolamsk yolu', 300, 40], ['Moskova ↓', 300, 885]],
     A: [['inf', 270, 700], ['inf', 330, 700], ['inf', 165, 565], ['inf', 435, 560], ['inf', 225, 650], ['mg', 250, 665], ['mg', 350, 665], ['tank', 210, 745], ['tank', 390, 745], ['hvy', 300, 640], ['art', 300, 860]],
     D: [['tank', 260, 100], ['tank', 340, 100], ['inf', 220, 150], ['inf', 300, 150], ['inf', 380, 150], ['inf', 460, 140], ['mg', 260, 130], ['art', 300, 30], ['tank', 420, 90], ['inf', 140, 140]],
-    waves: [[['tank', 250], ['tank', 350], ['inf', 300]], [['tank', 100], ['inf', 200], ['inf', 400], ['tank', 500]], [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400]], [['tank', 200], ['tank', 400], ['inf', 250], ['inf', 350]]], wt: 45, wi: 32
+    waves: [[['tank', 250], ['tank', 350], ['inf', 300]],
+      [['tank', 100], ['inf', 200], ['inf', 400], ['tank', 500], ['tank', 300]],
+      [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400]],
+      [['tank', 200], ['tank', 400], ['inf', 250], ['inf', 350], ['tank', 300]]], wt: 45, wi: 32
   },
 
   hal: {
@@ -368,7 +488,7 @@ Object.assign(MAPS, {
     labels: [['Alam Halfa Sırtı', 300, 812], ['Mayın tarlası', 100, 333], ['Mayın tarlası', 480, 333]],
     nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III' } },
     A: [['tank', 215, 760], ['tank', 385, 760], ['tank', 300, 780], ['inf', 240, 650], ['inf', 360, 650], ['inf', 180, 690], ['inf', 420, 690], ['mg', 275, 640], ['mg', 330, 640], ['at', 220, 620], ['at', 380, 620], ['at', 300, 610], ['art', 250, 870], ['art', 350, 870]],
-    D: [['tank', 220, 100], ['tank', 300, 110], ['tank', 380, 100], ['tank', 300, 70, 'Panzer IV'], ['inf', 220, 165], ['inf', 300, 165], ['inf', 380, 165], ['art', 300, 25], ['tank', 150, 110], ['inf', 420, 160], ['tank', 240, 70, 'Panzer IV'], ['mg', 340, 150]],
+    D: [['tank', 220, 100], ['tank', 300, 110], ['tank', 380, 100], ['tank', 300, 70, 'Panzer IV'], ['inf', 220, 165], ['inf', 300, 165], ['inf', 380, 165], ['art', 300, 25], ['tank', 150, 110, 'M13/40'], ['inf', 420, 160, 'Bersaglieri mangası'], ['td', 240, 70, 'Semovente 75/18'], ['mg', 340, 150]],
     waves: [[['tank', 220], ['inf', 260], ['inf', 360], ['tank', 330]], [['tank', 330], ['tank', 220, null, 'Panzer IV'], ['inf', 340], ['inf', 200]], [['tank', 220, null, 'Panzer IV'], ['tank', 330, null, 'Panzer IV'], ['inf', 280], ['tank', 280], ['inf', 320]]], wt: 50, wi: 38
   },
 
@@ -376,9 +496,12 @@ Object.assign(MAPS, {
     ...turn(ala), only: 'de', z: { de: 4 }, hold: 180, xs: {},
     b: 'İngiliz 8. Ordusu büyük bir topçu ateşinin ardından mayın tarlalarında geçit açarak yükleniyor. Sayıca çok azsın: 88’likler uzaktan vurur, geçitleri onlarla kapat.',
     labels: [['Kidney Sırtı', 300, 812], ['Mayın tarlası', 100, 333], ['Mayın tarlası', 480, 333]],
-    A: [['at', 250, 620], ['at', 350, 620], ['tank', 220, 700], ['tank', 380, 700], ['tank', 300, 760], ['inf', 200, 650], ['inf', 300, 640], ['inf', 400, 650], ['mg', 265, 655], ['mg', 335, 655], ['td', 300, 690], ['art', 300, 860], ['at', 300, 610], ['tank', 250, 740], ['art', 350, 860]],
+    A: [['at', 250, 620], ['at', 350, 620], ['tank', 220, 700], ['tank', 380, 700, 'M13/40'], ['tank', 300, 760], ['inf', 200, 650], ['inf', 300, 640], ['inf', 400, 650, 'Bersaglieri mangası'], ['mg', 265, 655], ['mg', 335, 655], ['td', 300, 690, 'Semovente 75/18'], ['art', 300, 860], ['at', 300, 610], ['tank', 250, 740], ['art', 350, 860]],
     D: [['tank', 200, 100], ['tank', 270, 110], ['tank', 340, 100], ['tank', 410, 110], ['hvy', 300, 140], ['inf', 220, 170], ['inf', 300, 170], ['inf', 380, 170], ['mg', 260, 150], ['art', 260, 25], ['art', 340, 25], ['inf', 160, 165], ['tank', 470, 100], ['art', 300, 25], ['tank', 130, 110], ['hvy', 240, 140]],
-    waves: [[['tank', 220], ['tank', 330], ['inf', 200], ['inf', 340]], [['hvy', 220], ['inf', 320], ['tank', 330], ['inf', 230]], [['tank', 210], ['tank', 320], ['inf', 280], ['tank', 340]], [['hvy', 330], ['tank', 220], ['inf', 200], ['inf', 340], ['tank', 280]]], wt: 45, wi: 32
+    waves: [[['tank', 220], ['tank', 330], ['inf', 200], ['inf', 340]],
+      [['hvy', 220], ['inf', 320], ['tank', 330], ['inf', 230]],
+      [['tank', 210], ['tank', 320], ['inf', 280], ['tank', 340]],
+      [['hvy', 330], ['tank', 220], ['inf', 200], ['inf', 340], ['tank', 280], ['tank', 200]]], wt: 45, wi: 32
   },
 
   frs: {
@@ -424,6 +547,68 @@ Object.assign(MAPS, {
     A: [['hvy', 300, 790], ['tank', 240, 800], ['tank', 360, 800], ['td', 300, 825], ['inf', 150, 830], ['inf', 210, 845], ['inf', 270, 850], ['inf', 330, 850], ['inf', 390, 845], ['inf', 450, 830], ['mg', 240, 830], ['mg', 360, 830], ['art', 300, 880]],
     D: [['at', 300, 500], ['mg', 240, 490], ['mg', 360, 490], ['inf', 150, 430], ['inf', 450, 420], ['tank', 300, 350], ['inf', 300, 250], ['inf', 230, 300], ['at', 380, 250], ['tank', 220, 200], ['inf', 370, 300]],
     waves: [[['inf', 200, 890], ['inf', 400, 890], ['tank', 300, 890]], [['tank', 8, 400], ['inf', 8, 440], ['inf', 8, 360]], [['tank', 592, 400], ['inf', 592, 440], ['inf', 592, 360]], [['tank', 250, 890], ['tank', 350, 890], ['inf', 300, 890]]], wt: 60, wi: 35
+  },
+
+  hen: {
+    ...turn(gua), only: 'us', z: { us: 2 }, hold: 180,
+    b: 'Deniz piyadeleri Guadalcanal’daki havaalanını ağustostan beri elinde tutuyor. Japon piyadesi güneydeki ormandan, gece saldırıyor; arkana da sızabilir. Sırttaki makineli tüfekleri koru.',
+    labels: [['Henderson Havaalanı', 300, 806], ['Kanlı Sırt', 300, 372]],
+    A: [['mg', 260, 520], ['mg', 340, 520], ['inf', 300, 500], ['inf', 215, 590], ['inf', 385, 590], ['mg', 300, 620], ['inf', 250, 680], ['inf', 350, 680], ['art', 260, 850], ['art', 340, 850]],
+    D: [['inf', 120, 100], ['inf', 200, 90], ['inf', 280, 100], ['inf', 360, 90], ['inf', 440, 100], ['mg', 300, 60]],
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400], ['inf', 120], ['inf', 480]], [['inf', 150], ['inf', 250], ['inf', 350], ['mg', 300], ['inf', 120], ['inf', 480]],
+      [['inf', 150], ['inf', 250], ['inf', 350], ['inf', 450], ['inf', 120]], [['inf', 150], ['inf', 225], ['inf', 300], ['inf', 375], ['inf', 450], ['inf', 120], ['inf', 480]]], wt: 40, wi: 32
+  },
+
+  kur: {
+    ...turn(iwo), only: 'jp', z: { jp: 4 }, hold: 180,
+    b: 'General Kuribayaşi toplu hücumları yasakladı; askerlerini tünellere ve sığınaklara yerleştirdi. Karşında çok daha kalabalık bir kuvvet var. Sığınaklardan çıkma, tankları tanksavarlara bırak.',
+    labels: [['Suribachi', 300, 806], ['Mayın tarlası', 300, 312]],
+    A: [['mg', 200, 455], ['mg', 400, 455], ['at', 256, 560], ['at', 344, 560], ['inf', 143, 580], ['inf', 457, 580], ['inf', 240, 650], ['inf', 360, 650], ['mg', 300, 630], ['inf', 300, 700], ['at', 300, 600], ['tank', 230, 720, 'Shinhoto Chi-Ha'], ['tank', 370, 720, 'Tip 95 Ha-Go'], ['art', 250, 840], ['art', 350, 840]],
+    D: [['tank', 200, 110], ['tank', 300, 100], ['tank', 400, 110], ['inf', 130, 130], ['inf', 220, 140], ['inf', 300, 140], ['inf', 380, 140], ['inf', 470, 130], ['mg', 260, 120], ['art', 300, 40]],
+    waves: [[['tank', 250], ['inf', 180], ['inf', 340], ['inf', 120], ['tank', 217], ['inf', 314], ['tank', 411], ['inf', 128], ['tank', 225]],
+      [['tank', 200], ['tank', 400], ['inf', 130], ['inf', 460], ['inf', 160], ['tank', 257], ['inf', 354], ['tank', 451], ['inf', 168], ['tank', 265], ['inf', 320]],
+      [['inf', 130], ['inf', 220], ['inf', 380], ['inf', 470], ['inf', 200], ['tank', 297], ['inf', 394], ['tank', 491], ['inf', 208], ['mg', 200]],
+      [['tank', 160], ['tank', 300], ['tank', 440], ['inf', 230], ['inf', 370], ['inf', 240], ['tank', 337], ['inf', 434], ['tank', 151], ['inf', 248], ['inf', 200]]], wt: 45, wi: 32
+  },
+
+  tim: {
+    ...turn(sin), only: 'uk', z: { uk: 3 }, hold: 180, lim: undefined,
+    b: 'Johor Boğazı’nı geçen Japon birlikleri Bukit Timah’a yükleniyor; burası düşerse kentin yiyecek ve yakıt depoları da gider. Tankın yok: piyadeyi ağaçların arasında tut, tankları topçuyla durdur.',
+    labels: [['Bukit Timah', 300, 820], ['Johor Boğazı', 490, 140]],
+    A: [['inf', 235, 540], ['inf', 365, 540], ['inf', 160, 580], ['inf', 440, 580], ['inf', 270, 620], ['inf', 330, 620], ['mg', 260, 580], ['mg', 340, 580], ['mg', 300, 660], ['art', 230, 830], ['art', 300, 840], ['art', 370, 830], ['mg', 300, 540], ['inf', 380, 640]],
+    D: [['inf', 130, 90], ['inf', 210, 80], ['inf', 300, 90], ['inf', 390, 80], ['inf', 470, 90], ['mg', 300, 60], ['tank', 300, 40, 'Tip 95 Ha-Go']],
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['tank', 300, null, 'Tip 95 Ha-Go'], ['inf', 220], ['inf', 380]], [['inf', 150], ['inf', 250], ['inf', 350], ['inf', 450]], [['tank', 250], ['tank', 350, null, 'Tip 95 Ha-Go'], ['inf', 200], ['inf', 400]]], wt: 45, wi: 32
+  },
+
+  gar: {
+    ...turn(koh), only: 'uk', z: { uk: 2 }, hold: 210,
+    b: 'Yaklaşık 2.500 kişilik garnizon, bir Japon tümenine karşı bu sırtı iki hafta tuttu. Cephe tenis kortunun iki ucuna kadar daraldı. Siperleri bırakma, topçuyu arkada koru; yanlardan da gelecekler.',
+    labels: [['Garrison Tepesi', 455, 768], ['Tenis kortu', 418, 597]],
+    A: [['inf', 240, 540], ['inf', 360, 530], ['mg', 300, 550], ['mg', 244, 600], ['mg', 350, 590], ['inf', 190, 620], ['inf', 410, 620], ['inf', 280, 640], ['inf', 330, 640], ['art', 260, 800], ['art', 340, 800], ['inf', 300, 600]],
+    D: [['inf', 120, 100], ['inf', 190, 90], ['inf', 260, 100], ['inf', 340, 100], ['inf', 410, 90], ['inf', 480, 100], ['mg', 300, 70], ['art', 300, 30]],
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['inf', 8, 500], ['inf', 8, 560], ['mg', 8, 530]], [['inf', 150], ['inf', 250], ['inf', 350], ['inf', 450]], [['inf', 592, 500], ['inf', 592, 560], ['mg', 592, 530]], [['inf', 150], ['inf', 225], ['inf', 300], ['inf', 375], ['inf', 450]]], wt: 40, wi: 32
+  },
+
+  mud: {
+    ...man, only: 'jp', z: { jp: 3 }, exit: { n: 6 }, flag: { x: 300, y: 50 }, obj: 'Kuzey çıkışı', river: { ...man.river, br: [170, 430], deep: 1 },
+    b: '15 Ağustos’ta 5. Ordu’ya çekilme emri geldi; geride kalan artçılar Sovyetleri oyaladı ve ordunun çoğu kurtuldu. İki köprüden birini aç, durmadan kuzeye yürü. Tankın yok, oyalanma.',
+    labels: [['Mudanciang', 430, 120], ['Mudan Nehri', 300, 536]], roads: [[[170, 900], [170, 420], [300, 200], [300, 0]], [[430, 900], [430, 420], [300, 200]], [[0, 200], [600, 200]]],
+    A: [['inf', 110, 800], ['inf', 160, 790], ['inf', 210, 800], ['inf', 260, 790], ['inf', 340, 790], ['inf', 390, 800], ['inf', 440, 790], ['inf', 490, 800], ['inf', 300, 800], ['mg', 230, 825], ['mg', 370, 825], ['art', 270, 850], ['art', 330, 850],
+      ['inf', 180, 770], ['inf', 420, 770], ['inf', 240, 770], ['inf', 360, 770], ['mg', 300, 825], ['mg', 260, 825]],
+    D: [['mg', 170, 400], ['mg', 430, 410], ['inf', 140, 380], ['inf', 460, 380], ['inf', 300, 340], ['tank', 300, 260], ['inf', 240, 180], ['inf', 360, 180], ['inf', 300, 120]],
+    waves: [[['tank', 200, 890], ['inf', 300, 890], ['tank', 400, 890]], [['tank', 8, 330], ['inf', 8, 290]], [['tank', 592, 330], ['inf', 592, 290]], [['tank', 250, 890], ['tank', 350, 890]]], wt: 62, wi: 38
+  },
+
+  sny: {
+    ...turn(len), n: 'Sinyavino', obj: 'Sinyavino Tepeleri', only: 'de', z: { de: 3 }, hold: 180, flag2: undefined, river: null, hill: { x: 270, y: 700, r: 125 },
+    b: 'Sovyetler koridoru açtı ve güneye dönüp Sinyavino Tepeleri’ne yüklendi, ama o kış sırtı alamadı. Çevredeki düzlüğe tepeden bakıyorsun: Tiger’ı uzaktan ateş ettir, piyadeyi makineli tüfekle biç.',
+    labels: [['Sinyavino Tepeleri', 270, 886]],
+    A: [['inf', 200, 620], ['inf', 340, 620], ['inf', 270, 600], ['inf', 420, 640], ['inf', 140, 650], ['mg', 235, 610], ['mg', 310, 610], ['at', 200, 560], ['at', 350, 560], ['hvy', 270, 660], ['tank', 340, 720], ['art', 270, 850]],
+    D: [['tank', 180, 100], ['tank', 280, 90], ['tank', 380, 100], ['inf', 130, 130], ['inf', 210, 140], ['inf', 290, 135], ['inf', 370, 140], ['inf', 450, 130], ['mg', 250, 120], ['art', 300, 30]],
+    waves: [[['tank', 250], ['inf', 200], ['inf', 350], ['inf', 120], ['tank', 217], ['inf', 314], ['tank', 411]],
+      [['tank', 180], ['tank', 420], ['inf', 250], ['inf', 350], ['inf', 160], ['tank', 257], ['inf', 354], ['tank', 451]],
+      [['hvy', 300], ['inf', 200], ['inf', 300], ['inf', 400], ['inf', 200], ['tank', 297], ['inf', 394], ['mg', 300]],
+      [['tank', 200], ['tank', 300], ['tank', 400], ['inf', 250], ['inf', 350], ['inf', 240], ['tank', 337], ['inf', 434], ['inf', 150]]], wt: 45, wi: 32
   }
 });
 

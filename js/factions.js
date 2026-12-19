@@ -3,7 +3,8 @@
 // mv: hareket halindeyken atış isabeti (varsayılan araç .6, piyade .8).
 // ex: sayı üstünlüğü; her cephede dizilişe eklenen birlikler (A: saldırırken, D: savunurken).
 // W: oyuncuya WT. saniyede güneyden gelen ikinci kademe [tür, x].
-// em: amblem. Birliklerin görünüşü looks.js içinde.
+// em: amblem. Birliklerin görünüşü looks.js içinde. tr: menüde yazan iki cümle.
+// al: aynı safta az sayıda birliği olan müttefik; birliği maps.js dizilişinde model adıyla yazılır. ally: oynanmaz, yalnızca ansiklopedide sayfası var.
 export const F = {
   su: {
     n: 'Kızıl Ordu', c: ['#566a3b', '#252f19'], em: 'red',
@@ -24,7 +25,7 @@ export const F = {
       D: [['inf', 180, 95], ['inf', 420, 95]],
       W: [['tank', 260], ['tank', 340], ['inf', 200], ['inf', 300], ['inf', 400]], WT: 40
     },
-    tr: ['Sayıca üstündür; saldırırken ikinci kademe de yetişir.', 'T-34 tankları hızlıdır; 1944’ten sonra 85 mm’lik topla gelirler.', 'Katyuşa dört roketlik geniş bir salvo atar.', 'Piyade ve makineli tüfek takımları daha dayanıklıdır.'],
+    tr: 'Sayıca üstündür, saldırırken ikinci kademe de yetişir. T-34’ler hızlı, piyade dayanıklıdır.',
     ab: { k: 'urra', n: 'Urra! hücumu', cd: 60, d: '12 saniye boyunca piyade daha hızlı koşar ve daha az hasar alır.' }
   },
   us: {
@@ -40,9 +41,11 @@ export const F = {
       'Browning takımı': { spd: 18 },
       'Piyade mangası': { rng: 82, rof: .77 },
       'GMC kamyonu': {},
+      'M3 Stuart': { hp: 85, spd: 42, rng: 104, dmg: 12, rof: 1.5, gl: 13 },
+      'Deniz piyadesi mangası': { hp: 50, spd: 22, rng: 84, rof: .75 },
       'Ranger mangası': { hp: 48, spd: 23, rng: 82, rof: .72 }
     },
-    tr: ['Sherman ve piyade daha seri ateş eder.', 'Obüsler daha hızlı dolar.', 'Ağır tank yerine tank avcıları, 1944 yazından sonra uzun toplu Sherman’ları vardır.'],
+    tr: 'Sherman, piyade ve obüsler seri ateş eder. Ağır tankı yoktur, hızlı tank avcıları vardır.',
     ab: { k: 'air', n: 'Hava saldırısı', cd: 80, aim: 1, d: 'P-47 uçakları seçtiğin noktanın üzerinden geçerek beş bomba bırakır.' }
   },
   uk: {
@@ -59,7 +62,7 @@ export const F = {
       'Piyade mangası': { rng: 86 },
       'Paraşütçü mangası': { hp: 48, spd: 22, rng: 80, dmg: 5.5, rof: .8 }
     },
-    tr: ['Piyadenin tüfek menzili daha uzundur.', 'Topçu daha isabetli ve daha güçlüdür.', 'Cromwell çok hızlıdır; Churchill çok zırhlı ama yavaştır.'],
+    tr: 'Piyadesinin menzili uzun, topçusu isabetlidir. Cromwell çok hızlı, Churchill çok zırhlıdır.',
     ab: { k: 'smoke', n: 'Sis perdesi', cd: 50, aim: 1, d: 'Seçtiğin bölgeye 25 saniyelik sis atar; sisin içindeki birlikler çok daha az hasar alır.' }
   },
   de: {
@@ -79,8 +82,32 @@ export const F = {
       'Fallschirmjäger mangası': { hp: 48, rng: 80, dmg: 5.5, rof: .8 },
       'Volkssturm mangası': { hp: 28, rng: 65, dmg: 4, rof: 1.1 }
     },
-    mv: { tank: .9, hvy: .9 },
-    tr: ['Tiger ve Panther uzaktan vurur; StuG III tank avlar ama piyadeye karşı zayıftır.', 'Tank nişancıları hareket halindeyken de isabetli atar.', 'MG 42 çok seri ateş eder.'],
+    mv: { tank: .9, hvy: .9 }, al: 'it',
+    tr: 'Tiger ve Panther uzaktan vurur, tanklar yürürken de isabetli atar. MG 42 çok seri ateş eder.',
     ab: { k: 'stuka', n: 'Stuka saldırısı', cd: 75, aim: 1, d: 'Pike uçağı seçtiğin noktaya tek bir ağır bomba atar; tanklara karşı çok etkilidir.' }
+  },
+  jp: {
+    n: 'Japon Ordusu', c: ['#8c6a3a', '#33240f'], em: 'disc',
+    u: { inf: 'Piyade mangası', mg: 'Tip 92 takımı', tank: 'Tip 97 Chi-Ha', art: 'Tip 91 obüsü', at: 'Tip 1 tanksavarı' },
+    k: {
+      'Tip 97 Chi-Ha': { hp: 108, spd: 29, rng: 102, dmg: 16, rof: 2, gl: 13 },
+      'Shinhoto Chi-Ha': { hp: 112, spd: 29, rng: 118, dmg: 19, rof: 2, gl: 19 },
+      'Tip 95 Ha-Go': { hp: 76, spd: 37, rng: 100, dmg: 11, rof: 1.6, gl: 12 },
+      'Tip 1 tanksavarı': { hp: 42, rng: 138, dmg: 29, rof: 2.1, gl: 18 },
+      'Tip 91 obüsü': { dmg: 30, rof: 4.1, gl: 17 },
+      'Tip 92 takımı': { rng: 100, dmg: 3.7, rof: .27 },
+      'Piyade mangası': { hp: 44, spd: 24 }
+    },
+    tr: 'Piyadesi hızlı ve dayanıklıdır, düşman hattının ardına sızar. Tankları az ve ince zırhlıdır.',
+    ab: { k: 'sneak', n: 'Sızma', cd: 75, aim: 1, d: 'İki piyade mangası seçtiğin noktaya gizlice ulaşır. Bayrağın yakınına sızamaz.' }
+  },
+  it: {
+    n: 'İtalya', c: ['#8b8a5a', '#3a3a22'], em: 'tri', ally: 1,
+    u: { inf: 'Bersaglieri mangası', tank: 'M13/40', td: 'Semovente 75/18' },
+    k: {
+      'Bersaglieri mangası': { hp: 41, spd: 26, rng: 74 },
+      'M13/40': { hp: 102, spd: 25, rng: 106, dmg: 14, rof: 1.9, gl: 13 },
+      'Semovente 75/18': { hp: 106, spd: 26, rng: 122, dmg: 23, rof: 2.5, gl: 15 }
+    }
   }
 };

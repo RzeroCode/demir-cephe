@@ -60,11 +60,11 @@ function house(g, hs, rnd, [x, y, w, h, k]) {
     }
     return;
   }
-  const snow = st === 'snow';
-  g.fillStyle = snow ? '#6b5444' : '#8c4b38'; g.fillRect(x, y, w, h);
-  g.fillStyle = snow ? '#f2f4f4' : '#a95f45'; g.fillRect(x, y, w, h / 2);
+  const snow = st === 'snow', hut = st === 'hut';
+  g.fillStyle = snow ? '#6b5444' : hut ? '#7d6636' : '#8c4b38'; g.fillRect(x, y, w, h);
+  g.fillStyle = snow ? '#f2f4f4' : hut ? '#b49a58' : '#a95f45'; g.fillRect(x, y, w, h / 2);
   if (snow) { g.fillStyle = '#dde2e2'; g.fillRect(x, y + h / 2, w, h / 2 - 2); }
-  g.strokeStyle = snow ? '#8d8a86' : '#5c3024'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1);
+  g.strokeStyle = snow ? '#8d8a86' : hut ? '#4f4022' : '#5c3024'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1);
   g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke();
   g.fillStyle = '#6b5a4a'; g.fillRect(x + w * .7, y + 2, 4, 5);
 }
@@ -104,12 +104,19 @@ export function bake() {
     g.strokeStyle = 'rgba(60,50,35,.3)'; g.lineWidth = 1.5; g.setLineDash([7, 5]); g.stroke(); g.setLineDash([]);
   });
 
-  // nehir ve köprüler
+  // düz açıklıklar: pist, kort [x, y, w, h, renk]
+  (MP.strip || []).forEach(([x, y, w, h, c]) => {
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + 3, y + 3, w, h); g.fillStyle = c; g.fillRect(x, y, w, h);
+    g.strokeStyle = 'rgba(250,245,225,.55)'; g.lineWidth = 1.5; g.strokeRect(x + 4, y + 4, w - 8, h - 8);
+    g.setLineDash([12, 9]); g.beginPath(); g.moveTo(x + 8, y + h / 2); g.lineTo(x + w - 8, y + h / 2); g.stroke(); g.setLineDash([]);
+  });
+
+  // nehir ve köprüler (ice: donmuş)
   if (MP.river) {
     const R = MP.river; smooth(g, R.p);
     g.strokeStyle = MP.bank || (MP.hs === 'ruin' ? '#6f6a60' : '#5d7646'); g.lineWidth = R.w + 12; g.stroke();
-    g.strokeStyle = '#4a7698'; g.lineWidth = R.w; g.stroke();
-    g.strokeStyle = '#6f9dbd'; g.lineWidth = R.w * .5; g.stroke();
+    g.strokeStyle = R.ice ? '#b3c8d2' : '#4a7698'; g.lineWidth = R.w; g.stroke();
+    g.strokeStyle = R.ice ? '#d3e0e6' : '#6f9dbd'; g.lineWidth = R.w * .5; g.stroke();
     g.strokeStyle = 'rgba(220,235,245,.35)'; g.lineWidth = 1.5; g.setLineDash([10, 14]); g.stroke(); g.setLineDash([]);
     R.br.forEach(x => {
       const y = riverY(x), L = R.w + 28;
@@ -148,8 +155,8 @@ export function bake() {
   });
 
   // ormanlar
-  const tcol = MP.pine ? ['#2f4a3a', '#355443', '#29412f'] : ['#4f7040', '#5a7c46', '#46663a'],
-    thl = MP.pine ? 'rgba(255,255,255,.55)' : 'rgba(190,210,140,.25)';
+  const tcol = MP.palm ? ['#3f6b34', '#4a7a3a', '#35602e'] : MP.pine ? ['#2f4a3a', '#355443', '#29412f'] : ['#4f7040', '#5a7c46', '#46663a'],
+    thl = MP.hs === 'snow' ? 'rgba(255,255,255,.55)' : MP.pine ? 'rgba(150,190,150,.25)' : 'rgba(190,210,140,.25)';
   MP.forests.forEach(([fx, fy, fr]) => {
     g.fillStyle = 'rgba(30,45,20,.45)'; g.beginPath(); g.arc(fx + 4, fy + 5, fr, 0, 7); g.fill();
     g.fillStyle = MP.pine ? '#263d2f' : '#3a5530'; g.beginPath(); g.arc(fx, fy, fr, 0, 7); g.fill();
@@ -157,6 +164,11 @@ export function bake() {
       const a = rnd() * 7, d = Math.sqrt(rnd()) * fr * .95, x = fx + Math.cos(a) * d, y = fy + Math.sin(a) * d, r = 5 + rnd() * 6;
       g.fillStyle = '#1d3022'; g.beginPath(); g.arc(x + 2, y + 2, r, 0, 7); g.fill();
       g.fillStyle = tcol[i % 3]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      if (MP.palm && i % 3 === 0) { // palmiye: yıldız biçimli yapraklar
+        g.strokeStyle = '#8fb45a'; g.lineWidth = 1.6;
+        for (let k = 0; k < 7; k++) { const b = a + k * .9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * r * 1.15, y + Math.sin(b) * r * 1.15); g.stroke(); }
+        continue;
+      }
       g.fillStyle = thl; g.beginPath(); g.arc(x - r * .3, y - r * .3, r * .45, 0, 7); g.fill();
     }
   });

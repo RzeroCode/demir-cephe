@@ -1,12 +1,14 @@
 // Menü müziği: her ordunun marşı, bando düzeninde çalgısal. Ses dosyası yoktur; notadan bir kez hazırlanır, döngüyle çalar.
 // Nota kaynakları: Over There — 1917 baskısı (Feist); British Grenadiers — Kerr's Merry Melodies, no. 380;
-// Erika — Wikipedia'daki nota; Svyaşçennaya Voyna — piyano baskısı. Burada yalnızca ezgi var, düzenleme özgün.
+// Yuki no Şingun — 1900 baskısı (Wikimedia Commons, Yukino singun 1900.jpg); Erika — Wikipedia'daki nota; Svyaşçennaya Voyna — piyano baskısı. Burada yalnızca ezgi var, düzenleme özgün.
 import { raw, mono, osc, noise, filt, hold, snare, drum, playLoop } from './sound.js';
 
 const GA = 'G4:2 D4:2 G4:2 A4:2 B4:4 A4:2 B4:1 C5:1 D5:2 G4:2 B4:1 A4:1 G4:1 F#4:1 G4:6';
 const EA = 'B3:3 C4:1 D4:2 D4:2 D4:2 G4:2 G4:2 B4:2 B4:3 A4:1 G4:2 r:6 F#4:2 G4:2 A4:2 r:6 B4:3 A4:1 G4:2 r:6';
 const EC = 'G G G G D7 G G D7 D7 D7 D7 G G';
 const SN = 'G4:4 C5:4 G4:4 C5:2 D5:2 E5:3 C5:1 C5:4 E5:4 G5:6 F5:2 E5:2 D5:2 E5:6 D5:2 C5:2 B4:2 A4:4 C5:4 E5:2 F5:2 E5:3 C5:1 A4:4 r:2 A4:2 E5:6 D5:2 C5:2 B4:2 A4:4';
+const YU = 'Bb4:2 Bb4:4 Ab4:2 Bb4:2 C5:1 Bb4:1 G4:2 Eb4:2 Eb5:2 Eb5:2 F5:2 Eb5:2 C5:2 C5:2 Bb4:4 Bb4:4 G4:2 Eb4:2 F4:3 F4:1 F4:2 Bb4:2 F4:4 G4:2 Bb4:2 G4:2 F4:2 Eb4:4';
+const YC = 'Eb/Bb7 Eb Ab Ab/Eb Eb Bb Bb/Eb Bb7/Eb';
 const SC = 'C C G C/C/E7 Am Am E7';
 
 // q: dakikadaki dörtlük, u: dörtlükteki birim sayısı, b: ölçüdeki dörtlük, up: eksik ölçü (birim)
@@ -24,6 +26,9 @@ export const SONGS = {
   de: { q: 120, u: 2, b: 2, up: 0, hit: [5, 8, 11, 18, 21, 24, 30, 33, 36, 43, 46, 49],
     mel: `${EA} ${EA} D4:3 G4:1 F#4:2 F#4:2 F#4:2 F#4:2 E4:2 F#4:2 G4:2 r:6 F#4:3 G4:1 A4:2 A4:2 A4:2 A4:2 D5:3 C5:1 B4:2 r:6 ${EA}`,
     ch: `${EC} ${EC} D7 D7 D7 D7 G G D7 D7 D7 D7 G G ${EC}` },
+  jp: { q: 116, u: 2, b: 4, up: 0,
+    mel: `Eb5:2 Eb5:4 C5:2 Bb4:4 Bb4:4 Eb4:3 F4:1 G4:2 G4:2 F4:2 Eb4:2 C4:4 Eb4:4 F4:2 G4:2 Bb4:4 C5:2 Bb4:2 G4:2 Ab4:1 G4:1 F4:2 Eb4:2 F4:4 Bb4:4 ${YU} ${YU}`,
+    ch: `Ab/Eb Eb Eb Bb/Cm Eb Eb Eb Bb ${YC} ${YC}` },
   su: { q: 92, u: 4, b: 3, up: 2, heavy: 1,
     mel: 'E4:2 A4:6 C5:2 E5:2 F5:2 E5:3 C5:1 A4:4 r:2 E5:2 D5:6 C5:2 B4:2 A4:2 E4:4 r:6 E4:2 A4:6 C5:2 E5:2 F5:2 E5:3 C5:1 A4:4 r:2 A4:2 ' +
       `E5:6 D5:2 C5:2 B4:2 A4:4 r:4 ${SN} r:4 ${SN} r:6`,

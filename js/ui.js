@@ -70,8 +70,7 @@ export function menu() {
   music(army);
   blank(S.G?.m || 'pro');
   box.innerHTML = '<div class="top"><h1>Demir Cephe</h1><button data-a="help">Nasıl oynanır?</button></div><div class="top"><h2>Tarafını seç</h2><button data-a="pedia" data-f="su">Ansiklopedi</button><button data-a="snd">' + sndL() + '</button></div><div class="armies">' +
-    Object.entries(F).map(([k, f]) => `<button class="army" data-f="${k}" style="--c:${f.c[0]}"><b>${esc(f.n)}</b>` +
-      f.tr.map(t => `<span>${esc(t)}</span>`).join('') + `<em>${esc(f.ab.n)}</em></button>`).join('') + '</div>';
+    Object.entries(F).filter(([, f]) => !f.ally).map(([k, f]) => `<button class="army" data-f="${k}" style="--c:${f.c[0]}"><b>${esc(f.n)}</b><em>${esc(f.ab.n)}</em><span>${esc(f.tr)}</span></button>`).join('') + '</div>';
   ov.className = 'full'; ov.hidden = false; box.scrollTop = 0; S.hudT = 0;
 }
 
@@ -88,7 +87,7 @@ function help() {
 
 // Ansiklopedi: ordu, birlik ve seçilen birliğin tarihi bilgisi.
 function pedia(f, name) {
-  music(army = f);
+  if (!F[f].ally) music(army = f);
   const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t, u.n);
   const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(l)}</button>`;
   box.innerHTML = '<div class="top"><h2>Ansiklopedi</h2><button data-a="menu">Geri</button></div>' +
@@ -210,7 +209,7 @@ function tap(e) {
   if (G.st !== 'play' || S.paused) return;
   const r = cv.getBoundingClientRect(), [x, y] = toMap(e.clientX - r.left, e.clientY - r.top);
   if (x < 0 || x > W || y < 0 || y > H) return;
-  if (S.aim) { S.aim = false; useAb('p', x, y); S.hudT = 0; return; }
+  if (S.aim) { S.aim = useAb('p', x, y) === false; S.hudT = 0; return; }
 
   let best = null, bd = 22 / S.cam.z; // en az 44 piksellik dokunma alanı
   for (const u of G.U) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd && !(u.s === 'p' && u.t === 'trk')) { bd = d; best = u; } }

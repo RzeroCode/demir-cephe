@@ -14,15 +14,19 @@ const dug = mp => mp.hold ? 'p' : 'e'; // mevzideki taraf
 const flagD = (u, mp) => mp.exit?.trk ? Infinity : Math.min(...flags(mp).map(f => d2(u, f))); // konvoyun hedefi zaten dost elinde
 const byId = id => S.G.U.find(u => u.id === id);
 
+// Yeni birlik. e: dizilişteki [tür, x, y, model]; model müttefikin (F.al) birliğiyse o ordudan sayılır. o: farklı alanlar.
+function mk(G, s, f0, [t0, x, y, n0], o) {
+  const mp = MAPS[G.m], al = F[f0].al, f = al && F[al].k[n0] ? al : f0, t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp;
+  return { id: G.nid++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, px: x, py: y, tg: 0, cd: 1, ag: false, ...o };
+}
+
 export function newGame(m, pf) {
-  const mp = MAPS[m], ef = mp.s.find(s => s !== pf);
-  let id = 1;
-  const mk = (s, f, t0, x, y, n0) => {
-    const t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === dug(mp) ? DEF.hp : 1);
-    return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, px: x, py: y, tg: 0, cd: Math.random(), ag: false };
-  };
-  const U = [...mp.A, ...mp.xs?.[pf] || [], ...!mp.hold && F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...mp.xd?.[pf] || [], ...!mp.hold && F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
-  return { m, pf, ef, U, nid: id, t: 0, cap: flags(mp).map(() => 0), own: flags(mp).map(() => 0), out: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
+  const mp = MAPS[m], ef = mp.s.find(s => s !== pf), no = flags(mp).map(() => 0);
+  const G = { m, pf, ef, U: [], nid: 1, t: 0, cap: [...no], own: [...no], out: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
+  const add = (s, f, L) => L.forEach(e => { const u = mk(G, s, f, e, { cd: Math.random() }); if (s === dug(mp)) u.hp = u.mh *= DEF.hp; G.U.push(u); });
+  add('p', pf, [...mp.A, ...mp.xs?.[pf] || [], ...!mp.hold && F[pf].ex?.A || []]);
+  add('e', ef, [...mp.D, ...mp.xd?.[pf] || [], ...!mp.hold && F[ef].ex?.D || []]);
+  return G;
 }
 
 function nearestFoe(u, maxd, useMin) {
@@ -87,12 +91,22 @@ function fire(u, v) {
 }
 
 /* özel yetenekler */
+const blocked = (x, y) => inMine(x, y) || S.MP.river?.deep && inRiver(x, y);
+// Yetenek o noktada kullanılamazsa false döner, bekleme süresi başlamaz.
 export function useAb(side, x, y) {
   const G = S.G, f = side === 'p' ? G.pf : G.ef, ab = F[f].ab, me = side === 'p';
+  if (ab.k === 'sneak' && (flagD({ x, y }, S.MP) < 110 || blocked(x - 14, y) || blocked(x + 14, y))) {
+    if (me) toast('Buraya sızılamaz. Bayraktan uzakta, açık bir nokta seç.');
+    return false;
+  }
   G.ab[side] = ab.cd * (me ? 1 : 1.25);
   if (ab.k === 'urra') {
     G.ur[side] = 12; snd('urra');
     toast(me ? 'Urra! Piyade hücuma kalkıyor.' : 'Düşman piyadesi hücuma kalkıyor!');
+  } else if (ab.k === 'sneak') {
+    for (const dx of [-14, 14]) { G.U.push(mk(G, side, f, ['inf', Math.max(10, Math.min(W - 10, x + dx)), y], { ag: true })); boom(x + dx, y, 10, '#8a7a58'); puff(x + dx, y, '#6b655c', 1.2); }
+    snd('smoke', x, y);
+    toast(me ? 'Piyade düşman hattının ardına sızdı.' : 'Düşman piyadesi hattının ardına sızdı!');
   } else if (ab.k === 'smoke') {
     G.zones.push({ x, y, r: 75, l: 25 }); snd('smoke', x, y);
     toast(me ? 'Sis perdesi atıldı.' : 'Düşman sis perdesi attı.');
@@ -120,6 +134,7 @@ function aiAb(P, E) {
   if (!near.length) return;
   if (ab.k === 'urra') useAb('e');
   else if (ab.k === 'smoke') { const e = best(E.filter(e => P.some(p => d2(e, p) < RNG(p))), e => E.filter(v => d2(e, v) < 75).length); if (e) useAb('e', e.x, e.y); }
+  else if (ab.k === 'sneak') { const a = P.find(p => p.t === 'art') || near[0]; useAb('e', a.x + 30, Math.min(H - 12, a.y + 40)); } // topçunun arkasına
   else { const t = best(near, v => crowd(v, P, 40, M.bomb, ab.k === 'air' ? 42 : 110)); useAb('e', t.x, t.y); }
 }
 
@@ -147,12 +162,11 @@ function think() {
 
 // Yol mayına ya da derin suya giriyorsa en yakın geçide ya da köprüye yana kayar, sonra düz geçer.
 function route(u, c) {
-  const bad = (x, y) => inMine(x, y) || S.MP.river?.deep && inRiver(x, y);
   const D = d2(u, c), s = c.y < u.y ? -1 : 1, K = [15, 30, 45, 60, 75, 90];
-  if (!K.some(k => k < D && bad(u.x + (c.x - u.x) / D * k, u.y + (c.y - u.y) / D * k))) return [c.x, c.y];
+  if (!K.some(k => k < D && blocked(u.x + (c.x - u.x) / D * k, u.y + (c.y - u.y) / D * k))) return [c.x, c.y];
   for (let i = 0; i < 240; i++) {
     const x = u.x + (i % 2 ? -5 : 5) * Math.ceil(i / 2);
-    if (x > 8 && x < W - 8 && !K.some(k => bad(x, u.y + s * k))) return Math.abs(x - u.x) > 6 ? [x, u.y] : [x, u.y + s * 40];
+    if (x > 8 && x < W - 8 && !K.some(k => blocked(x, u.y + s * k))) return Math.abs(x - u.x) > 6 ? [x, u.y] : [x, u.y + s * 40];
   }
   return [u.x, u.y];
 }
@@ -180,10 +194,8 @@ export function update(dt) {
   if (G.wave < waves(G) && (G.t > G.wn || !G.wave && !MP.hold && G.U.some(u => u.s === 'p' && flagD(u, MP) < 170))) {
     const L = MP.waves?.[G.wave] || MP.wave, [, x0, y0] = L[0];
     G.wave++; G.wn = G.t + (MP.wi || 30); snd('alarm');
-    L.forEach(([t0, x, y, n0], i) => {
-      const t = typ(G.ef, t0, MP.nm), n = name(MP, G.ef, t, n0), hp = ST(G.ef, t, n).hp;
-      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: y ?? -20 - i * 10, hp, mh: hp, a: y > H / 2 ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y ?? 140, px: MP.flag.x + (i % 3 - 1) * 30, py: MP.flag.y + 20, tg: 0, cd: 1, ag: true, wv: 1 });
-    });
+    L.forEach(([t, x, y, n], i) => G.U.push(mk(G, 'e', G.ef, [t, x, y ?? -20 - i * 10, n],
+      { a: y > H / 2 ? -Math.PI / 2 : Math.PI / 2, ty: y ?? 140, px: MP.flag.x + (i % 3 - 1) * 30, py: MP.flag.y + 20, ag: true, wv: 1 })));
     toast(y0 ? `Düşman ${x0 < 50 || x0 > W - 50 ? 'yandan' : 'arkadan'} saldırıyor!` : MP.hold ? 'Düşman yeni bir dalgayla saldırıyor!' : F[G.ef].n + ' takviyesi kuzeyden geliyor!');
   }
 
@@ -191,10 +203,7 @@ export function update(dt) {
   const ex = F[G.pf].ex;
   if (ex?.W && !G.w2 && G.t > ex.WT) {
     G.w2 = 1; snd('urra');
-    ex.W.forEach(([t0, x]) => {
-      const t = typ(G.pf, t0, MP.nm), n = name(MP, G.pf, t), hp = ST(G.pf, t, n).hp, y = H - 10;
-      G.U.push({ id: G.nid++, s: 'p', f: G.pf, t, n, x, y, hp, mh: hp, a: -Math.PI / 2, tx: x, ty: y - 40, tg: 0, cd: 1, ag: false });
-    });
+    ex.W.forEach(([t, x]) => G.U.push(mk(G, 'p', G.pf, [t, x, H - 10], { ty: H - 50 })));
     toast('İkinci kademe geldi! Taze birlikler güneyde.');
   }
 

@@ -50,17 +50,18 @@ h1{font-size:28px;color:var(--kh)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .top h2{margin:0!important}
 .top button{font-size:13px;padding:0 10px}
-.armies{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.army{display:flex;flex-direction:column;gap:5px;padding:8px 10px;text-align:left;border-top:5px solid var(--c);background:#1f2519}
+.armies{display:grid;gap:8px}
+.army{display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;justify-content:space-between;gap:4px 8px;padding:8px 10px;text-align:left;border-left:6px solid var(--c);background:#1f2519}
 .army b{font:400 18px/1.1 "Saira Stencil One",Saira,sans-serif}
-.army span{font-weight:400;font-size:13px;color:var(--mut)}
-.army em{font-style:normal;font-size:13px;color:var(--kh);margin-top:auto}
+.army span{flex:1 0 100%;font-weight:400;font-size:13px;color:var(--mut)}
+.army em{font-style:normal;font-size:13px;color:var(--kh)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chips button{flex:1 1 auto;padding:0 10px;font-size:14px}
 .chips small{display:block;font-size:11px;font-weight:400}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .tabs button{padding:0 2px;font-size:min(13px,3.2vw)}
-.units button{padding:0 8px;font-size:13px}
+.units{display:grid;grid-template-columns:repeat(3,1fr)}
+.units button{padding:0 4px;font-size:12px}
 .unit{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .unit canvas{flex:none;width:96px;height:60px;border-radius:8px;border-left:4px solid var(--c);background:#8f9a66}
 #box .unit p{margin:2px 0 0;font-size:13px}
@@ -68,7 +69,8 @@ h1{font-size:28px;color:var(--kh)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btns button{flex:1 1 110px}
 
-@media (min-width:640px){.armies{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:700px){.tabs,.units{gap:4px;margin-bottom:5px}.unit{margin-bottom:4px}#box .txt{margin-bottom:4px}}
+@media (min-width:640px){.armies{grid-template-columns:repeat(5,1fr)}.tabs{grid-template-columns:repeat(6,1fr)}}
 
 /* yatay telefon: çubuklar yanlara geçer */
 @media (orientation:landscape) and (max-height:500px){
