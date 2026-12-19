@@ -4,7 +4,7 @@ import { F } from './factions.js';
 export const W = 600, H = 900;
 
 // Türlerin temel değerleri; her model farkını factions.js (k) içinde yazar.
-// rof: atışlar arası saniye, r: çarpışma yarıçapı, gl: namlu ucunun merkeze uzaklığı.
+// rof: atışlar arası saniye, r: çarpışma yarıçapı, gl: namlu ucunun merkeze uzaklığı, bl: topçu mermisinin patlama yarıçapı (varsayılan 30).
 export const T = {
   inf:  { hp: 40,  spd: 20, rng: 75,  dmg: 5,  rof: .9,  r: 10, gl: 8 },
   mg:   { hp: 35,  spd: 16, rng: 95,  dmg: 3,  rof: .22, r: 10, gl: 13 },

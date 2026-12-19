@@ -2,13 +2,14 @@
 
 Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Düz HTML, CSS ve ES modülleri; **derleme adımı, paket yöneticisi ve bağımlılık yok** (bunları ekleme). Dosya yapısı ve harita ekleme rehberi için `README.md`'ye bak.
 
-## Şu anki durum (19 Aralık 2026)
+## Şu anki durum (20 Aralık 2026)
 
 Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
 
 - 5 ordu, 53 savaş: Kızıl Ordu ve Wehrmacht 12'şer, Japonya 11, ABD 10, Britanya 8. `only` alanı olan cepheyi tek ordu oynar.
 - İtalya oynanmaz (kullanıcının kararı): yalnızca Kuzey Afrika'da Almanların yanında en çok üç birliği olur ve ansiklopedide sayfası vardır. `tools/check.mjs` denetler.
 - Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad, Volokolamsk ve Ponıri, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein, Monte Cassino ve Sinyavino, Guadalcanal, Iwo Jima, Singapur ve Kohima'da savunan taraf, Okinava ve Peleliu); çifte hedef (`flag2`: Bagration, Tobruk, Leningrad, Slim Nehri); süreli taarruz (`lim`: Remagen, Singapur, Sittang); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin ve Korsun, Japonya'da Mançurya).
+- Japonya'nın 14 modeli var; yedisi 20 Aralık'ta belgeli oldukları cephelere eklendi: Tip 89 I-Go ve Tip 98 havanı Bataan'da (havan Iwo Jima'da da), Tip 88 uçaksavar topu Iwo Jima ve Okinava'da, Tip 4 Ho-Ro Okinava'da, Tip 94 dağ topu Kohima'da, Tip 92 tabur topu Guadalcanal'da, Rikusentai Saipan'da. Ho-Ni yalnızca Luzon'da savaştı; Luzon cephesi yapılırsa eklenebilir.
 - Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
@@ -16,7 +17,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %85-97, orta %50-87, zor %38-62, çok zor %26-45. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %85-97, orta %50-87, zor %38-62, çok zor %25-45. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
 - 19 Aralık'ta eklenen cephe (son on tanesi dahil), Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
@@ -54,6 +55,7 @@ Açık konular:
 ## Denge notları
 
 - Düşman yapay zekâsı `game.js` içindeki `think()`: oyuncu gibi `tg`, `tx`, `ty` verir. Komşusunu uyarır, ateşi toplar, kendisini döven topçuya yürür, bayrağa girene yüklenir, takviyeler bitince genel taarruza geçer. Oyuncu savunuyorsa baştan taarruzdadır: yarısı bayrağa, yarısı yakınındaki birliğe yürür. Pasif kalmasın; `tools/check.mjs` denetler.
+- Tip 98 havanı bilerek isabetsizdir (`spr` 90): 46 iken Iwo Jima'da ABD hiç kazanamıyordu. Patlama yarıçapı `bl` ile yazılır (varsayılan 30).
 - Takviye sayısı `z` kadardır (en çok 3); ilki oyuncu bayrağa yaklaşınca hemen gelir. `waves` yazılan cephede dalgalar tek tek bellidir. Bayrak 20 saniyede alınır.
 - Seçimi 30-60 oyunluk taramayla yapma: çok sayıda seçenek arasından şanslı çıkanı seçersin. Adayı 150 oyunla yeniden ölç.
 - `sim.mjs` taarruzda dört, savunmada üç bot oynatır; savunmada `hücum` hiç emir vermez ve hiçbir cephede kazanmamalı. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.

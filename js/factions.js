@@ -96,7 +96,14 @@ export const F = {
       'Tip 1 tanksavarı': { hp: 42, rng: 138, dmg: 29, rof: 2.1, gl: 18 },
       'Tip 91 obüsü': { dmg: 30, rof: 4.1, gl: 17 },
       'Tip 92 takımı': { rng: 100, dmg: 3.7, rof: .27 },
-      'Piyade mangası': { hp: 44, spd: 24 }
+      'Piyade mangası': { hp: 44, spd: 24 },
+      'Tip 89 I-Go': { hp: 98, spd: 22, rng: 98, dmg: 17, rof: 2.2, gl: 11 },
+      'Tip 4 Ho-Ro': { hp: 95, spd: 20, rng: 220, dmg: 46, rof: 6.2, spr: 20, bl: 36, gl: 15 },
+      'Tip 88 uçaksavar topu': { hp: 52, rng: 158, dmg: 37, rof: 2.5, gl: 25 },
+      'Tip 98 havanı': { hp: 40, spd: 0, rng: 300, min: 110, dmg: 60, rof: 14, spr: 90, bl: 55, gl: 10 },
+      'Tip 94 dağ topu': { spd: 16, rng: 250, dmg: 26, rof: 3.2, spr: 16, gl: 14 },
+      'Tip 92 tabur topu': { hp: 34, spd: 18, rng: 220, min: 45, dmg: 22, rof: 2.6, spr: 14, gl: 10 },
+      'Rikusentai mangası': { hp: 47, spd: 22, rng: 80, rof: .85 }
     },
     tr: 'Piyadesi hızlı ve dayanıklıdır, düşman hattının ardına sızar. Tankları az ve ince zırhlıdır.',
     ab: { k: 'sneak', n: 'Sızma', cd: 75, aim: 1, d: 'İki piyade mangası seçtiğin noktaya gizlice ulaşır. Bayrağın yakınına sızamaz.' }

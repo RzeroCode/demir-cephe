@@ -357,21 +357,21 @@ export const MAPS = {
 
   gua: {
     n: 'Guadalcanal', y: 'Ekim 1942', obj: 'Henderson Havaalanı', s: ['jp', 'us'], only: 'jp', z: { jp: 4 }, seed: 127, palm: 1, hs: 'hut',
-    b: 'Japon birlikleri, ABD’nin elindeki havaalanını geri almak için günlerce ormanda yürüyüp güneyden, gece saldırdı; hattı yaramadı. Tankın yok. Ağaçların arasından yaklaş, açıklıkta makineli tüfekler bekliyor.',
+    b: 'Japon birlikleri, ABD’nin elindeki havaalanını geri almak için günlerce ormanda yürüyüp güneyden, gece saldırdı; hattı yaramadı. Tankın yok; hafif tabur toplarını piyadenin hemen arkasında tut. Ağaçların arasından yaklaş, açıklıkta makineli tüfekler bekliyor.',
     g: '#75934a', fc: ['#809d52', '#6b8843', '#89a65a', '#637f3d', '#7a974d'], rot: .4, river: null,
     roads: [[[300, 900], [290, 560], [300, 235], [300, 0]], [[0, 250], [300, 235], [600, 255]]], strip: [[80, 118, 440, 46, '#a99a6c']],
     forests: [[75, 750, 62], [190, 815, 46], [410, 805, 50], [530, 735, 62], [105, 610, 52], [485, 600, 54], [215, 690, 36], [385, 685, 36], [60, 465, 46], [545, 455, 46], [170, 530, 30], [430, 515, 30], [65, 330, 30], [540, 335, 30], [75, 50, 38], [530, 50, 38]],
     hill: { x: 300, y: 430, r: 95 }, hedges: [],
     houses: [[140, 66, 26, 20], [215, 60, 28, 20], [360, 62, 28, 20], [440, 68, 26, 20], [195, 186, 26, 18], [385, 188, 26, 18], [120, 196, 26, 18], [465, 200, 26, 18]],
-    flag: { x: 300, y: 215 }, labels: [['Henderson Havaalanı', 300, 112], ['Kanlı Sırt', 300, 540]], nm: { us: { inf: 'Deniz piyadesi mangası' } },
-    A: [['inf', 110, 820], ['inf', 160, 840], ['inf', 210, 828], ['inf', 260, 840], ['inf', 300, 822], ['inf', 340, 840], ['inf', 390, 828], ['inf', 440, 840], ['inf', 490, 820], ['mg', 240, 862], ['mg', 300, 856], ['mg', 360, 862], ['art', 230, 886], ['art', 370, 886]],
-    D: [['mg', 250, 440], ['mg', 350, 440], ['inf', 300, 455], ['inf', 200, 330], ['inf', 400, 330], ['mg', 300, 300], ['inf', 300, 205], ['art', 300, 60], ['inf', 400, 260]],
+    flag: { x: 300, y: 215 }, labels: [['Henderson Havaalanı', 300, 112], ['Kanlı Sırt', 300, 540]], nm: { us: { inf: 'Deniz piyadesi mangası' }, jp: { art: 'Tip 92 tabur topu' } },
+    A: [['inf', 110, 820], ['inf', 160, 840], ['inf', 210, 828], ['inf', 260, 840], ['inf', 300, 822], ['inf', 340, 840], ['inf', 390, 828], ['inf', 440, 840], ['inf', 490, 820], ['mg', 240, 862], ['mg', 300, 856], ['mg', 360, 862], ['art', 230, 886], ['art', 370, 886], ['art', 300, 886]],
+    D: [['mg', 250, 440], ['mg', 350, 440], ['inf', 300, 455], ['inf', 200, 330], ['inf', 400, 330], ['mg', 300, 300], ['inf', 300, 205], ['art', 300, 60], ['inf', 400, 260], ['inf', 230, 260]],
     wave: [['inf', 250], ['inf', 350], ['inf', 300]], wt: 100
   },
 
   iwo: {
     n: 'Iwo Jima', y: 'Şubat 1945', obj: 'Suribachi Dağı', s: ['us', 'jp'], only: 'us', z: { us: 4 }, seed: 131, slow: .9, hs: 'bunker', rc: ['#4d4842', '#8d857a'], bank: '#3d3935',
-    b: 'Volkanik kül araçları yavaşlatıyor, adanın altı tünellerle örülü. Deniz piyadeleri 23 Şubat’ta Suribachi’nin tepesine bayrak dikti, ama adadaki savaş bir aydan uzun sürdü. Mayınların iki yanından ilerle.',
+    b: 'Volkanik kül araçları yavaşlatıyor, adanın altı tünellerle örülü. Deniz piyadeleri 23 Şubat’ta Suribachi’nin tepesine bayrak dikti, ama adadaki savaş bir aydan uzun sürdü. Mayınların iki yanından ilerle, dev havanın altında toplu durma.',
     g: '#77716a', fc: ['#827b72', '#6d675f', '#8b8479', '#645f58', '#7b756b'], rot: .3,
     river: { p: [[0, 918], [200, 910], [400, 918], [600, 910]], w: 60, br: [] },
     roads: [[[60, 800], [130, 500], [300, 235], [300, 0]], [[540, 800], [470, 500], [300, 235]]],
@@ -379,9 +379,9 @@ export const MAPS = {
     mines: [[180, 570, 240, 46]],
     houses: [[170, 440, 28, 20], [400, 440, 28, 20], [250, 340, 26, 18], [330, 336, 26, 18], [130, 310, 26, 18], [445, 310, 26, 18], [286, 262, 28, 18], [225, 140, 26, 18], [350, 140, 26, 18]],
     flag: { x: 300, y: 190 }, labels: [['Suribachi', 300, 100], ['Mayın tarlası', 300, 598]], nm: { us: { inf: 'Deniz piyadesi mangası' } },
-    A: [['tank', 200, 800], ['tank', 280, 790], ['tank', 360, 800], ['tank', 430, 800], ['inf', 110, 830], ['inf', 170, 838], ['inf', 230, 832], ['inf', 290, 838], ['inf', 350, 832], ['inf', 410, 838], ['inf', 480, 830], ['mg', 250, 848], ['mg', 390, 848], ['art', 220, 866], ['art', 330, 866]],
-    D: [['mg', 184, 450], ['mg', 414, 450], ['at', 263, 349], ['inf', 343, 345], ['inf', 143, 319], ['inf', 458, 319], ['mg', 300, 271], ['inf', 240, 200], ['inf', 360, 200], ['at', 400, 260], ['art', 300, 50],
-      ['inf', 300, 320], ['at', 200, 262], ['inf', 200, 400], ['inf', 400, 400], ['mg', 250, 290], ['art', 240, 50], ['tank', 330, 290, 'Tip 95 Ha-Go'], ['inf', 330, 400]],
+    A: [['tank', 200, 800], ['tank', 280, 790], ['tank', 360, 800], ['tank', 430, 800], ['inf', 110, 830], ['inf', 170, 838], ['inf', 230, 832], ['inf', 290, 838], ['inf', 350, 832], ['inf', 410, 838], ['inf', 480, 830], ['mg', 250, 848], ['mg', 390, 848], ['art', 220, 866], ['art', 330, 866], ['tank', 320, 815], ['inf', 260, 815]],
+    D: [['mg', 184, 450], ['mg', 414, 450], ['at', 263, 349], ['inf', 343, 345], ['inf', 143, 319], ['inf', 458, 319], ['mg', 300, 271], ['inf', 240, 200], ['inf', 360, 200], ['at', 400, 260, 'Tip 88 uçaksavar topu'], ['art', 300, 50],
+      ['inf', 300, 320], ['at', 200, 262], ['inf', 200, 400], ['inf', 400, 400], ['mg', 250, 290], ['art', 240, 120, 'Tip 98 havanı'], ['tank', 330, 290, 'Tip 95 Ha-Go'], ['inf', 330, 400]],
     wave: [['inf', 250], ['inf', 350], ['tank', 300]], wt: 110
   },
 
@@ -393,7 +393,7 @@ export const MAPS = {
     forests: [[80, 780, 58], [520, 775, 58], [190, 690, 42], [420, 680, 44], [75, 600, 50], [530, 580, 52], [280, 590, 30], [80, 420, 48], [535, 400, 46], [230, 470, 28], [90, 240, 46], [530, 215, 42], [100, 70, 48], [300, 60, 34], [530, 60, 44]],
     hill: { x: 300, y: 235, r: 135 }, hedges: [[130, 510, 225, 510], [320, 500, 450, 500], [170, 385, 255, 385], [355, 395, 455, 395]],
     houses: [[340, 286, 32, 22], [225, 180, 30, 22], [350, 168, 28, 22], [275, 130, 32, 24], [215, 250, 28, 20], [400, 130, 26, 20]],
-    flag: { x: 300, y: 225 }, labels: [['Garrison Tepesi', 300, 112], ['Tenis kortu', 190, 316]], nm: {},
+    flag: { x: 300, y: 225 }, labels: [['Garrison Tepesi', 300, 112], ['Tenis kortu', 190, 316]], nm: { jp: { art: 'Tip 94 dağ topu' } },
     A: [['inf', 110, 825], ['inf', 160, 840], ['inf', 210, 830], ['inf', 260, 840], ['inf', 340, 840], ['inf', 390, 830], ['inf', 440, 840], ['inf', 490, 825], ['inf', 300, 828], ['mg', 230, 858], ['mg', 300, 850], ['mg', 370, 858], ['art', 240, 886], ['art', 360, 886]],
     D: [['mg', 300, 345], ['inf', 235, 375], ['inf', 375, 380], ['mg', 356, 297], ['inf', 240, 190], ['art', 300, 100], ['inf', 300, 420]],
     wave: [['inf', 250], ['inf', 350], ['mg', 300]], wt: 80
@@ -477,7 +477,7 @@ export const MAPS = {
 
   btn: {
     n: 'Bataan', y: 'Nisan 1942', obj: 'Samat Dağı', s: ['jp', 'us'], only: 'jp', z: { jp: 2 }, seed: 173, palm: 1, hs: 'hut',
-    b: 'Üç ay direnen, aç ve hasta düşen Amerikan ve Filipin birliklerine karşı son taarruz 3 Nisan’da başladı. Samat Dağı düştü, Bataan 9 Nisan’da teslim oldu. Topçun bol: hattı önce uzaktan döv.',
+    b: 'Üç ay direnen, aç ve hasta düşen Amerikan ve Filipin birliklerine karşı son taarruz 3 Nisan’da başladı. Samat Dağı düştü, Bataan 9 Nisan’da teslim oldu. Topçun bol, 320 mm’lik dev havan da sende: hattı önce uzaktan döv.',
     g: '#6f9048', fc: ['#7a9b52', '#64853e', '#85a55c', '#5c7b38', '#75964d'], rot: .4,
     river: { p: [[0, 600], [150, 584], [300, 604], [450, 588], [600, 600]], w: 18, br: [200, 410] },
     roads: [[[200, 900], [200, 560], [300, 330], [300, 0]], [[410, 900], [410, 560], [300, 330]]],
@@ -485,7 +485,7 @@ export const MAPS = {
     hill: { x: 300, y: 215, r: 135 }, hedges: [],
     houses: [[230, 110, 26, 18], [350, 106, 26, 18], [215, 290, 26, 18], [365, 290, 26, 18]],
     flag: { x: 300, y: 200 }, labels: [['Samat Dağı', 300, 92]], nm: { us: { tank: 'M3 Stuart' }, jp: { tank: 'Tip 95 Ha-Go' } },
-    A: [['tank', 230, 800], ['tank', 370, 800], ['inf', 120, 830], ['inf', 180, 842], ['inf', 240, 832], ['inf', 360, 832], ['inf', 420, 842], ['inf', 480, 830], ['mg', 270, 852], ['mg', 330, 852], ['art', 200, 884], ['art', 265, 886], ['art', 335, 886], ['art', 400, 884], ['inf', 300, 770], ['art', 240, 768], ['inf', 360, 768]],
+    A: [['tank', 230, 800], ['tank', 370, 800, 'Tip 89 I-Go'], ['inf', 120, 830], ['inf', 180, 842], ['inf', 240, 832], ['inf', 360, 832], ['inf', 420, 842], ['inf', 480, 830], ['mg', 270, 852], ['mg', 330, 852], ['art', 200, 884], ['art', 265, 886], ['art', 335, 886], ['art', 400, 884], ['inf', 300, 770], ['art', 240, 690, 'Tip 98 havanı'], ['inf', 360, 768], ['tank', 300, 800, 'Tip 89 I-Go'], ['tank', 450, 800, 'Tip 89 I-Go'], ['tank', 150, 800], ['inf', 300, 815]],
     D: [['mg', 240, 420], ['mg', 360, 420], ['inf', 300, 440], ['inf', 180, 440], ['inf', 420, 440], ['inf', 240, 300], ['inf', 375, 300], ['mg', 300, 290], ['tank', 250, 200], ['tank', 350, 200], ['art', 300, 60]],
     wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 105
   },
@@ -500,8 +500,8 @@ export const MAPS = {
     hill: null, hedges: [[120, 460, 250, 460], [350, 460, 480, 460]],
     houses: [[170, 200, 28, 20], [230, 160, 28, 20], [345, 160, 28, 20], [405, 200, 28, 20], [190, 290, 28, 20], [385, 290, 28, 20]],
     flag: { x: 300, y: 190 }, labels: [['Charan Kanoa', 490, 150]], nm: { us: { inf: 'Deniz piyadesi mangası' } },
-    A: [['tank', 150, 800], ['tank', 210, 790], ['tank', 390, 790], ['tank', 450, 800], ['tank', 300, 810, 'Shinhoto Chi-Ha'], ['tank', 250, 815, 'Tip 95 Ha-Go'], ['tank', 350, 815, 'Tip 95 Ha-Go'], ['inf', 120, 845], ['inf', 190, 852], ['inf', 260, 850], ['inf', 340, 850], ['inf', 410, 852], ['inf', 480, 845], ['mg', 300, 862], ['art', 230, 886], ['art', 370, 886]],
-    D: [['mg', 210, 440], ['mg', 390, 440], ['inf', 160, 430], ['inf', 300, 420], ['inf', 440, 430], ['tank', 230, 320], ['tank', 370, 320], ['inf', 250, 230], ['inf', 350, 230], ['art', 260, 90], ['art', 340, 90], ['inf', 230, 280]],
+    A: [['tank', 150, 800], ['tank', 210, 790], ['tank', 390, 790], ['tank', 450, 800], ['tank', 300, 810, 'Shinhoto Chi-Ha'], ['tank', 250, 815, 'Tip 95 Ha-Go'], ['tank', 350, 815, 'Tip 95 Ha-Go'], ['inf', 120, 845, 'Rikusentai mangası'], ['inf', 190, 852, 'Rikusentai mangası'], ['inf', 260, 850], ['inf', 340, 850], ['inf', 410, 852, 'Rikusentai mangası'], ['inf', 480, 845, 'Rikusentai mangası'], ['mg', 300, 862], ['art', 230, 886], ['art', 370, 886]],
+    D: [['mg', 210, 440], ['mg', 390, 440], ['inf', 160, 430], ['inf', 300, 420], ['inf', 440, 430], ['tank', 230, 320], ['tank', 370, 320], ['inf', 250, 230], ['inf', 350, 230], ['art', 260, 90], ['art', 340, 90], ['inf', 230, 280], ['inf', 370, 280]],
     wave: [['tank', 300], ['inf', 250], ['inf', 350]], wt: 90
   },
 
@@ -515,9 +515,9 @@ export const MAPS = {
     hill: { x: 300, y: 620, r: 130 }, hedges: [[180, 300, 290, 300], [330, 300, 420, 300]],
     houses: [[180, 560, 28, 20, 'bunker'], [392, 560, 28, 20, 'bunker'], [286, 540, 28, 20, 'bunker'], [225, 720, 30, 22], [345, 725, 30, 22], [285, 765, 30, 22]],
     flag: { x: 300, y: 650 }, labels: [['Kakazu Sırtı', 300, 705], ['Kakazu Vadisi', 310, 432]], nm: {},
-    A: [['mg', 194, 570], ['mg', 406, 570], ['inf', 300, 550], ['inf', 240, 590], ['inf', 360, 590], ['at', 130, 620], ['at', 470, 620], ['at', 300, 600], ['inf', 240, 680], ['inf', 360, 680], ['mg', 300, 640], ['art', 250, 820], ['art', 350, 820], ['inf', 210, 615], ['mg', 390, 615], ['at', 265, 575]],
+    A: [['mg', 194, 570], ['mg', 406, 570], ['inf', 300, 550], ['inf', 240, 590], ['inf', 360, 590], ['at', 130, 620], ['at', 470, 620], ['at', 300, 600, 'Tip 88 uçaksavar topu'], ['inf', 240, 680], ['inf', 360, 680], ['mg', 300, 640], ['art', 250, 820], ['art', 350, 790, 'Tip 4 Ho-Ro'], ['inf', 210, 615], ['mg', 390, 615], ['at', 265, 575], ['inf', 300, 700]],
     D: [['tank', 170, 80], ['tank', 450, 80], ['inf', 130, 120], ['inf', 220, 130], ['inf', 380, 130], ['inf', 470, 120], ['mg', 300, 110]],
-    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['tank', 592, 560], ['tank', 592, 610], ['tank', 592, 660], ['art', 300], ['inf', 200]], [['inf', 150], ['inf', 250], ['inf', 350], ['tank', 450], ['inf', 400], ['tank', 250]], [['tank', 170], ['tank', 450], ['inf', 250], ['inf', 350], ['inf', 400]]], wt: 45, wi: 32
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['tank', 592, 560], ['tank', 592, 610], ['tank', 592, 660], ['art', 300], ['inf', 200]], [['inf', 150], ['inf', 250], ['inf', 350], ['tank', 450], ['inf', 400], ['tank', 250], ['tank', 300]], [['tank', 170], ['tank', 450], ['inf', 250], ['inf', 350], ['inf', 400]]], wt: 45, wi: 32
   },
 
   pel: {
@@ -710,13 +710,13 @@ Object.assign(MAPS, {
 
   kur: {
     ...turn(iwo), only: 'jp', z: { jp: 4 }, hold: 180,
-    b: 'General Kuribayaşi toplu hücumları yasakladı; askerlerini tünellere ve sığınaklara yerleştirdi. Karşında çok daha kalabalık bir kuvvet var. Sığınaklardan çıkma, tankları tanksavarlara bırak.',
+    b: 'General Kuribayaşi toplu hücumları yasakladı; askerlerini tünellere ve sığınaklara yerleştirdi. Karşında çok daha kalabalık bir kuvvet var. Sığınaklardan çıkma; dev havan kalabalığı, uçaksavar topu tankları vursun.',
     labels: [['Suribachi', 300, 806], ['Mayın tarlası', 300, 312]],
-    A: [['mg', 200, 455], ['mg', 400, 455], ['at', 256, 560], ['at', 344, 560], ['inf', 143, 580], ['inf', 457, 580], ['inf', 240, 650], ['inf', 360, 650], ['mg', 300, 630], ['inf', 300, 700], ['at', 300, 600], ['tank', 230, 720, 'Shinhoto Chi-Ha'], ['tank', 370, 720, 'Tip 95 Ha-Go'], ['art', 250, 840], ['art', 350, 840]],
+    A: [['mg', 200, 455], ['mg', 400, 455], ['at', 256, 560], ['at', 344, 560], ['inf', 143, 580], ['inf', 457, 580], ['inf', 240, 650], ['inf', 360, 650], ['mg', 300, 630], ['inf', 300, 700], ['at', 300, 600, 'Tip 88 uçaksavar topu'], ['tank', 230, 720, 'Shinhoto Chi-Ha'], ['tank', 370, 720, 'Tip 95 Ha-Go'], ['art', 250, 840], ['art', 350, 780, 'Tip 98 havanı']],
     D: [['tank', 200, 110], ['tank', 300, 100], ['tank', 400, 110], ['inf', 130, 130], ['inf', 220, 140], ['inf', 300, 140], ['inf', 380, 140], ['inf', 470, 130], ['mg', 260, 120], ['art', 300, 40]],
     waves: [[['tank', 250], ['inf', 180], ['inf', 340], ['inf', 120], ['tank', 217], ['inf', 314], ['tank', 411], ['inf', 128], ['tank', 225]],
-      [['tank', 200], ['tank', 400], ['inf', 130], ['inf', 460], ['inf', 160], ['tank', 257], ['inf', 354], ['tank', 451], ['inf', 168], ['tank', 265], ['inf', 320]],
-      [['inf', 130], ['inf', 220], ['inf', 380], ['inf', 470], ['inf', 200], ['tank', 297], ['inf', 394], ['tank', 491], ['inf', 208], ['mg', 200]],
+      [['tank', 200], ['tank', 400], ['inf', 130], ['inf', 460], ['inf', 160], ['tank', 257], ['inf', 354], ['tank', 451], ['inf', 168], ['tank', 265], ['inf', 320], ['tank', 330]],
+      [['inf', 130], ['inf', 220], ['inf', 380], ['inf', 470], ['inf', 200], ['tank', 297], ['inf', 394], ['tank', 491], ['inf', 208], ['mg', 200], ['tank', 270]],
       [['tank', 160], ['tank', 300], ['tank', 440], ['inf', 230], ['inf', 370], ['inf', 240], ['tank', 337], ['inf', 434], ['tank', 151], ['inf', 248], ['inf', 200]]], wt: 45, wi: 32
   },
 
@@ -735,7 +735,7 @@ Object.assign(MAPS, {
     labels: [['Garrison Tepesi', 455, 768], ['Tenis kortu', 418, 597]],
     A: [['inf', 240, 540], ['inf', 360, 530], ['mg', 300, 550], ['mg', 244, 600], ['mg', 350, 590], ['inf', 190, 620], ['inf', 410, 620], ['inf', 280, 640], ['inf', 330, 640], ['art', 260, 800], ['art', 340, 800], ['inf', 300, 600]],
     D: [['inf', 120, 100], ['inf', 190, 90], ['inf', 260, 100], ['inf', 340, 100], ['inf', 410, 90], ['inf', 480, 100], ['mg', 300, 70], ['art', 300, 30]],
-    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['inf', 8, 500], ['inf', 8, 560], ['mg', 8, 530]], [['inf', 150], ['inf', 250], ['inf', 350], ['inf', 450]], [['inf', 592, 500], ['inf', 592, 560], ['mg', 592, 530]], [['inf', 150], ['inf', 225], ['inf', 300], ['inf', 375], ['inf', 450]]], wt: 40, wi: 32
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400]], [['inf', 8, 500], ['inf', 8, 560], ['mg', 8, 530], ['inf', 8, 590], ['mg', 8, 470]], [['inf', 150], ['inf', 250], ['inf', 350], ['inf', 450]], [['inf', 592, 500], ['inf', 592, 560], ['mg', 592, 530], ['inf', 592, 590], ['mg', 592, 470]], [['inf', 150], ['inf', 225], ['inf', 300], ['inf', 375], ['inf', 450]]], wt: 40, wi: 32
   },
 
   mud: {

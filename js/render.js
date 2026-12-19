@@ -88,6 +88,12 @@ function tank(f, L, gl) {
 // Tanksavar topu ve obüs
 function gun(f, L, gl) {
   const [c, d] = f.c;
+  if (L.base) { // ahşap tabana oturan dev havan; mermisi borunun üstüne geçer
+    ctx.fillStyle = '#7a5f3c'; ctx.strokeStyle = d; ctx.lineWidth = 1; ctx.fillRect(-11, -9, 16, 18); ctx.strokeRect(-11, -9, 16, 18);
+    for (const y of [-3, 3]) { ctx.beginPath(); ctx.moveTo(-11, y); ctx.lineTo(5, y); ctx.stroke(); }
+    ctx.fillStyle = c; half([[-7, 2.5], [-5, 5], [4, 5], [gl, 1]]); ctx.fill(); ctx.stroke();
+    return;
+  }
   ctx.strokeStyle = d; ctx.fillStyle = d; ctx.lineWidth = 2;
   if (L.ring) { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-1, 0, 10, 0, 7); ctx.stroke(); }
   if (L.cross) { ctx.fillRect(-14, -1.5, 26, 3); ctx.fillRect(-2.5, -12, 3, 24); ctx.beginPath(); ctx.arc(-1, 0, 5.5, 0, 7); ctx.fill(); }

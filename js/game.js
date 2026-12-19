@@ -77,7 +77,7 @@ function fire(u, v) {
     const rk = st.salvo > 1, sp = rk ? 70 : st.spr;
     for (let i = 0; i < st.salvo; i++) {
       snd(rk ? 'rocket' : 'how', gx, gy, i * .2);
-      S.fx.push({ k: 'sh', x0: gx, y0: gy, x1: v.x + (Math.random() - .5) * sp, y1: v.y + (Math.random() - .5) * sp, t: -i * .2, d: .4 + d2(u, v) / (rk ? 420 : 500), s: u.s, dmg: st.dmg * ed, rk });
+      S.fx.push({ k: 'sh', x0: gx, y0: gy, x1: v.x + (Math.random() - .5) * sp, y1: v.y + (Math.random() - .5) * sp, t: -i * .2, d: .4 + d2(u, v) / (rk ? 420 : 500), s: u.s, dmg: st.dmg * ed, rk, sp: st.bl, big: st.bl > 50 });
     }
     if (!rk) boom(gx, gy, 4, '#cfc6b0');
   } else {
@@ -151,7 +151,7 @@ function think() {
     if (!u.ag) continue;
     if (d < 240) for (const v of E) if (d2(u, v) < 150) v.ag = true; // çatışan birlik komşularını uyarır
     const t = best(P.filter(p => { const q = d2(u, p); return q <= rg && !(q < st.min); }),
-      v => u.t === 'art' ? crowd(v, P, 30, M.art, st.dmg) : Math.min(1, st.dmg * M[u.t][v.t] * cover(v) / v.hp) - d2(u, v) / 1e4);
+      v => u.t === 'art' ? crowd(v, P, st.bl || 30, M.art, st.dmg) : Math.min(1, st.dmg * M[u.t][v.t] * cover(v) / v.hp) - d2(u, v) / 1e4);
     u.tg = t ? t.id : 0;
     if (t) continue;
     // oyuncu savunurken kimi bayrağa, kimi yakınındaki birliğe yürür

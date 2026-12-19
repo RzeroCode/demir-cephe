@@ -2,7 +2,7 @@
 // Tank: trk [yarım boy, yarım en, palet eni], hull / tur gövde ve taretin yarısı [x, y] (öbür yarısı aynalanır),
 // gw: namlu kalınlığı, mb: namlu ağzı freni, cup: kapaklar [x, y, r], add: iki yandaki parçalar [x, y, en, boy],
 // sk: yan zırh (Schürzen), tsk: taret çevresinde zırh, open: üstü açık taret, camo: kamuflaj rengi, em: amblem [x, ölçek].
-// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, truck: kamyon (load: branda rengi; yoksa roketatar).
+// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, base: tabana oturan dev havan, truck: kamyon (load: branda rengi; yoksa roketatar).
 // Asker: h miğfer, b üniforma rengi, mk miğfer işareti. Makineli: gw namlu kalınlığı, whl tekerlekli ve kalkanlı.
 // Namlu ucu (gl) burada değil, units.js ve factions.js içindedir; atış alevi de oradan çıkar.
 const T34 = { trk: [13, 10, 4.5], hull: [[-12.5, 6], [6, 6], [13, 3.5]], add: [[-11, 8.5, 6, 2.4]] };
@@ -37,6 +37,9 @@ export const LOOK = {
   'Shinhoto Chi-Ha': { trk: [12, 8.6, 3.4], hull: [[-11.5, 5.4], [7, 5.4], [12, 3]], tur: [[-9, 3], [-7.5, 4.6], [2, 5], [5.5, 3.2]], gw: 1.9, cup: [[-2.5, -2.2, 1.9]], camo: '#5f6b39', em: [-5, .55] },
   'Tip 95 Ha-Go': { trk: [9.8, 7.6, 3], hull: [[-9.5, 4.6], [4, 5.8], [9.8, 2.8]], tur: [[-3.4, 2.6], [-1.5, 4], [1.5, 4], [3.6, 2.4]], gw: 1.6, cup: [[-.6, 1.4, 1.6]], em: [-7, .55] },
 
+  'Tip 89 I-Go': { trk: [12.4, 8.2, 3], hull: [[-12, 5], [9, 5], [12.4, 4]], tur: [[-3.5, 3], [-1.5, 4.4], [2.5, 4.4], [4.4, 3]], gw: 2.6, cup: [[-1.2, 1.2, 1.8]], add: [[-15.5, 1.5, 3.2, 3], [-6, 8, 9, 1.4]], camo: '#6f7443', em: [-8.6, .55] },
+  'Tip 4 Ho-Ro': { trk: [12, 8.8, 3.4], hull: [[-11.5, 5.4], [7, 5.4], [12, 3]], tur: [[-5, 6], [4, 6.4], [6, 5]], open: 1, gw: 4.4, camo: '#5f6b39', em: [-8.8, .6] }, // taretsiz, arkası açık
+
   'M13/40': { trk: [11.8, 8.6, 3.2], hull: [[-11.5, 5.2], [3, 6], [8, 5], [11.8, 4]], tur: [[-4.5, 4.2], [1, 4.8], [4.6, 3.4]], gw: 1.9, cup: [[-1.5, 0, 2]], add: [[5, 2.6, 4, 2]], em: [-8.6, .6] },
   'Semovente 75/18': { trk: [11.6, 8.6, 3.2], hull: [[-11.2, 5.2], [8, 5.6], [11.6, 4.2]], tur: [[-5, 5.4], [5, 5.8], [8, 4]], gw: 3.2, mb: 1, cup: [[-2, 2.8, 1.8]], em: [-8.4, .6] }, // taretsiz
 
@@ -51,6 +54,10 @@ export const LOOK = {
   '25 librelik top': { ring: 1, box: 1, shd: [[4, 0], [4, 5], [1, 5], [1, 0]], gw: 3, mb: 1 },
   'Tip 1 tanksavarı': { shd: [[4, 0], [2, 6], [0, 8], [1, 0]], gw: 1.8 },
   'Tip 91 obüsü': { shd: [[4, 0], [3, 6], [1, 6], [1, 0]], gw: 3.4 },
+  'Tip 88 uçaksavar topu': { cross: 1, shd: [[3, 0], [2, 3.4], [-4, 3.4], [-4, 0]], gw: 2.6 },
+  'Tip 98 havanı': { base: 1 },
+  'Tip 94 dağ topu': { shd: [[3, 0], [2, 5], [0, 5], [0, 0]], gw: 2.6 },
+  'Tip 92 tabur topu': { shd: [[3, 0], [3, 6], [1.5, 6], [1.5, 0]], gw: 3 },
   'leFH 18 obüsü': { shd: [[5, 0], [2, 8], [0, 8], [2, 0]], gw: 3.4, mb: 1 },
 
   'Maxim takımı': { gw: 3.2, whl: 1 },
@@ -61,6 +68,7 @@ export const LOOK = {
 
   'Deniz piyadesi mangası': { h: '#7d8a5c', b: '#4d5738' },
   'Bersaglieri mangası': { mk: '#1c1c18' }, // miğferindeki tüyler
+  'Rikusentai mangası': { h: '#5f6b45', b: '#3a4a35', mk: '#d9c25a' }, // miğferinde çıpa
   'Ranger mangası': { mk: '#e08a2c' },
   'Paraşütçü mangası': { h: '#8a3038', b: '#4d5232' },
   'Fallschirmjäger mangası': { h: '#7c8468', b: '#48503a' },
