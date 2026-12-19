@@ -1,14 +1,16 @@
-// Denge ölçümü: dört botu her cephede ve oynanabilir her taraf için N kez oynatır, ekran gerekmez.
+// Denge ölçümü: botları her cephede ve oynanabilir her taraf için N kez oynatır, ekran gerekmez.
 // Çalıştırma: node tools/sim.mjs [N=20] [harita,harita]   Çıktı: bot başına kazanma oranı ve kazanılan oyunların ortalama süresi.
 // odak: gerçek oyuncu gibi "Hepsi"ni seçip en yakın düşmana dokunur, bayrağın çevresi boşalınca bayrağa gider.
 // usta: toplu ve sabırlı ilerler, önce topçuya dövdürür, ateşi tek hedefte toplar (en güçlü oyuncu).
 // hücum: herkesi doğruca bayrağa gönderir. şerit: hedef seçmeden, yavaş yavaş ilerler (en zayıf oyuncu).
+// Savunma görevinde (hold) yalnızca üçü oynar. odak: yaklaşan en yakın düşmanın üstüne hep birlikte yürür, sonra mevziye döner.
+// usta: bayrağın çevresinde toplanır, ateşi bayrağa en yakın düşmana verir, dalga arasında topçuyu avlar. hücum: hiç emir vermez (bekleyen oyuncu; kolay olmayan cephede kazanmamalı).
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 
 const g = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : g, apply: () => g, set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => g }) };
-const { S } = await import('../js/state.js'), { MAPS } = await import('../js/maps.js'), { newGame, update, useAb, d2 } = await import('../js/game.js');
+const { S } = await import('../js/state.js'), { MAPS, flags } = await import('../js/maps.js'), { newGame, update, useAb, d2, RNG } = await import('../js/game.js'), { M } = await import('../js/units.js');
 
 const near = (a, L) => L.reduce((b, v) => !b || d2(a, v) < d2(a, b) ? v : b, null);
 const go = (u, x, y) => { u.tg = 0; u.tx = x + (u.id % 5 - 2) * 22; u.ty = y + (u.id % 3 - 1) * 22; };
@@ -24,9 +26,34 @@ const gate = (u, m, y) => {
   const x = xs.reduce((p, q) => Math.abs(q - u.x) < Math.abs(p - u.x) ? q : p, xs[0]);
   return x === undefined ? null : Math.abs(u.x - x) > 10 && u.y > b[1] + 12 ? [x, b[1] + 10] : [x, b[0] - 14];
 };
+// sıradaki hedef: alınmamış bayraklardan birliklere en yakını, yoksa çıkış noktası
+const aim = (G, P, m) => {
+  const L = flags(MAPS[m]).filter((_, i) => !G.own[i]), c = near(MAPS[m].flag, P);
+  return near(c, L) || MAPS[m].flag;
+};
+const HOLD = {
+  odak(G, P, E, m) {
+    const fl = MAPS[m].flag, v = near(fl, E), on = v && d2(v, fl) < 330;
+    for (const u of P) if (on) u.tg = v.id; else { u.tg = 0; u.tx = u.px ?? u.x; u.ty = u.py ?? u.y; }
+  },
+  usta(G, P, E, m) {
+    const fl = MAPS[m].flag, v = near(fl, E), hot = v && d2(v, fl) < 70;
+    const gun = !E.some(e => e.t !== 'art' && d2(e, fl) < 400) && near(fl, E.filter(e => e.t === 'art')); // dalga arasında yalnız kalan topçuya çıkış
+    for (const u of P) {
+      if (gun && u.t !== 'art') { u.tg = gun.id; continue; }
+      const ok = e => d2(u, e) < RNG(u) && !(u.t === 'art' && d2(u, e) < 75);
+      const t = v && ok(v) && M[u.t][v.t] > .1 ? v : E.filter(ok).reduce((b, e) => !b || M[u.t][e.t] / e.hp > M[u.t][b.t] / b.hp ? e : b, null);
+      const far = u.t !== 'art' && (u.px === undefined || Math.hypot(u.px - fl.x, u.py - fl.y) > 100); // uzaktakini bayrağın çevresine çeker
+      if (t) u.tg = t.id;
+      else if (hot && u.t !== 'art') u.tg = v.id;
+      else { u.tg = 0; u.tx = far ? fl.x + (u.id % 5 - 2) * 32 : u.px ?? u.x; u.ty = far ? fl.y - 20 - u.id % 3 * 25 : u.py ?? u.y; }
+    }
+  },
+  hücum() {}
+};
 const BOTS = {
   odak(G, P, E, m) {
-    const fl = MAPS[m].flag, lead = P.filter(u => u.t !== 'art'), c = near(fl, lead.length ? lead : P);
+    const fl = aim(G, P, m), lead = P.filter(u => u.t !== 'art'), c = near(fl, lead.length ? lead : P);
     const v = near(c, E), clear = !E.some(e => d2(e, fl) < 130);
     for (const u of P) {
       const t = clear || !v ? fl : v, q = u.t !== 'art' && gate(u, m, t.y);
@@ -36,7 +63,7 @@ const BOTS = {
     }
   },
   usta(G, P, E, m) {
-    const fl = MAPS[m].flag, A = P.filter(u => u.t === 'art'), L = P.filter(u => u.t !== 'art');
+    const fl = aim(G, P, m), A = P.filter(u => u.t === 'art'), L = P.filter(u => u.t !== 'art');
     if (!L.length || !E.length) return BOTS.odak(G, P, E, m);
     const c = { x: L.reduce((a, u) => a + u.x, 0) / L.length, y: L.reduce((a, u) => a + u.y, 0) / L.length };
     const v = near(c, E), hot = E.filter(e => L.some(u => d2(u, e) < 165));
@@ -53,7 +80,7 @@ const BOTS = {
     for (const u of A) u.tg = near(u, E).id;
   },
   hücum(G, P, E, m) {
-    const fl = MAPS[m].flag;
+    const fl = aim(G, P, m);
     for (const u of P) { const q = gate(u, m, fl.y); if (q) { u.tg = 0; u.tx = q[0]; u.ty = q[1]; } else go(u, fl.x, u.t === 'art' ? fl.y + 200 : fl.y); }
   },
   şerit(G, P, E, m) {
@@ -68,16 +95,18 @@ const BOTS = {
 
 function run(m, f, N) {
   const mp = MAPS[m], r = {};
-  for (const [b, bot] of Object.entries(BOTS)) {
+  for (const [b, bot] of Object.entries(mp.hold ? HOLD : BOTS)) {
     let win = 0, t = 0;
     for (let n = 0; n < N; n++) {
       const G = S.G = newGame(m, f); S.MP = mp; S.fx = []; S.sel.clear();
       for (let i = 0; i < 9600 && G.st === 'play'; i++) {
         if (i % (b === 'şerit' ? 100 : 30) === 0) {
-          const P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
+          const P = G.U.filter(u => u.s === 'p' && u.t !== 'trk'), E = G.U.filter(u => u.s === 'e');
           bot(G, P, E, m);
           const e = b === 'şerit' ? E.find(u => u.t === 'at') || E[0] : near(near(mp.flag, P), E);
-          if (G.ab.p <= 0 && e && (b === 'şerit' || P.some(p => d2(p, e) < 260))) useAb('p', e.x, e.y);
+          if (mp.hold && b === 'hücum') ;
+          else if (G.ab.p <= 0 && mp.hold && f === 'uk') { if (e && d2(e, mp.flag) < 200) useAb('p', mp.flag.x, mp.flag.y - 30); } // sis kendi mevzisine
+          else if (G.ab.p <= 0 && e && (b === 'şerit' || P.some(p => d2(p, e) < 260))) useAb('p', e.x, e.y);
         }
         update(.05);
       }

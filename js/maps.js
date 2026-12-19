@@ -7,6 +7,10 @@
 // houses [x,y,w,h,(stil)], mines [x,y,w,h], hs: bina stili (roof | snow | ruin | bunker), slow: genel hız çarpanı,
 // bank: kıyı rengi, only: verilirse cepheyi yalnızca bu ordu oynar,
 // xs, xd: oyuncu belli bir orduysa saldırana (xs) ya da savunana (xd) eklenen birlikler { ordu: [tür, x, y] }.
+// Görev: hiçbiri yoksa bayrağı al. hold: bayrağı bu kadar saniye savun (düşman A ile değil D ile kuzeyden saldırır, mevzi bonusu oyuncunun),
+// lim: bayrağı bu kadar saniyede al, flag2 {x, y, n}: ikinci bayrak, ikisi de alınır,
+// exit {n, trk}: en az n birlik flag noktasına ulaşıp haritadan çıkar; trk: 1 ise yalnızca konvoy kamyonları sayılır.
+// waves: her biri wave gibi, sırayla gelen dalgalar (wi: aralık, saniye). Dalgada [tür, x, y, model]; y yazılırsa oradan, yoksa (null) kuzeyden gelir.
 // z: oyuncunun ordusuna göre zorluk { ordu: 1-4 }; tarihte o taarruz ne kadar zorlandıysa o kadar. Takviye sayısını da belirler (en çok 3).
 
 function bocage() {
@@ -59,7 +63,7 @@ export const MAPS = {
   },
 
   sta: {
-    n: 'Stalingrad', y: 'Ekim 1942', obj: 'Pavlov’un Evi', s: ['su', 'de'], z: { su: 2, de: 4 }, seed: 41, hs: 'ruin', rc: URB,
+    n: 'Stalingrad', y: 'Ekim 1942', obj: 'Pavlov’un Evi', s: ['su', 'de'], only: 'de', z: { de: 4 }, seed: 41, hs: 'ruin', rc: URB,
     b: 'Bir avuç Sovyet askeri, 9 Ocak Meydanı’na bakan bu binayı yaklaşık iki ay savundu. Yıkıntılar araçları yavaşlatır; sokak savaşında piyade ve makineli tüfek belirleyicidir.',
     g: '#8e8777', fc: GREY, rot: .2, river: null,
     roads: [[[150, 0], [150, 900]], [[300, 0], [300, 900]], [[450, 0], [450, 900]], [[0, 300], [600, 300]], [[0, 520], [600, 520]], [[0, 720], [600, 720]]],
@@ -67,13 +71,13 @@ export const MAPS = {
     houses: [[258, 118, 84, 44], ...blocks(41, STREETS, [-14, 300, 520, 720], (x, y, w, h) => x + w > 205 && x < 395 && y + h > 100 && y < 400)],
     flag: { x: 300, y: 190 }, labels: [['9 Ocak Meydanı', 300, 355], ['Volga’ya →', 540, 20]], nm: {},
     A: [['tank', 225, 800], ['inf', 150, 840], ['inf', 220, 860], ['inf', 300, 850], ['inf', 380, 860], ['inf', 450, 840], ['mg', 260, 825], ['mg', 340, 825], ['art', 300, 885]],
-    xs: { de: [['td', 300, 800], ['tank', 65, 765]], su: [['inf', 275, 860], ['art', 335, 875], ['tank', 535, 775]] },
+    xs: { de: [['td', 300, 800], ['tank', 65, 765]] },
     D: [['inf', 300, 195], ['mg', 262, 180], ['mg', 345, 175], ['at', 300, 420], ['inf', 140, 420], ['inf', 200, 250], ['inf', 400, 240], ['td', 300, 80], ['art', 300, 35], ['mg', 300, 250], ['inf', 255, 400], ['at', 200, 440], ['inf', 390, 375], ['inf', 275, 220]],
     wave: [['inf', 250], ['inf', 350], ['tank', 300], ['mg', 300]], wt: 90
   },
 
   ala: {
-    n: 'El Alamein', y: 'Ekim 1942', obj: 'Kidney Sırtı', s: ['uk', 'de'], z: { uk: 1, de: 4 }, seed: 31, hs: 'bunker', rc: ['#a8915e', '#cbb27c'],
+    n: 'El Alamein', y: 'Ekim 1942', obj: 'Kidney Sırtı', s: ['uk', 'de'], only: 'uk', z: { uk: 1 }, seed: 31, hs: 'bunker', rc: ['#a8915e', '#cbb27c'],
     b: 'Montgomery’nin 8. Ordusu, Rommel’in mayınlarla örülü savunma hattını yarmaya çalıştı. Mayın tarlalarındaki açık geçitlerden ilerle; sırtı tutan taraf uzağı görür.',
     g: '#d3b97f', fc: ['#dcc38c', '#cfb47c', '#c8ad76', '#e0cb98', '#c4a870'], rot: .3, river: null,
     roads: [[[300, 900], [300, 0]], [[60, 900], [268, 610], [268, 520], [290, 300]]],
@@ -83,7 +87,7 @@ export const MAPS = {
     flag: { x: 300, y: 190 }, labels: [['Kidney Sırtı', 300, 322], ['Mayın tarlası', 120, 580], ['Mayın tarlası', 500, 580]],
     nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
     A: [['tank', 130, 805], ['tank', 200, 800], ['tank', 300, 790], ['tank', 400, 800], ['tank', 470, 805], ['inf', 150, 850], ['inf', 240, 855], ['inf', 360, 855], ['inf', 450, 850], ['mg', 300, 845], ['art', 250, 885], ['art', 350, 885]],
-    xs: { uk: [['tank', 260, 820], ['tank', 340, 820], ['hvy', 230, 830], ['hvy', 370, 830], ['inf', 200, 880], ['inf', 400, 880], ['art', 300, 888], ['mg', 200, 820], ['tank', 430, 810], ['art', 120, 886], ['tank', 60, 850], ['inf', 450, 770], ['art', 490, 880], ['hvy', 235, 775], ['tank', 95, 820], ['inf', 95, 785], ['art', 520, 880], ['hvy', 500, 825], ['mg', 375, 765], ['tank', 275, 855]], de: [['td', 190, 845], ['mg', 130, 775]] },
+    xs: { uk: [['tank', 260, 820], ['tank', 340, 820], ['hvy', 230, 830], ['hvy', 370, 830], ['inf', 200, 880], ['inf', 400, 880], ['art', 300, 888], ['mg', 200, 820], ['tank', 430, 810], ['art', 120, 886], ['tank', 60, 850], ['inf', 450, 770], ['art', 490, 880], ['hvy', 235, 775], ['tank', 95, 820], ['inf', 95, 785], ['art', 520, 880], ['hvy', 500, 825], ['mg', 375, 765], ['tank', 275, 855]] },
     D: [['at', 230, 425], ['at', 380, 425], ['tank', 255, 262], ['tank', 350, 280], ['inf', 432, 368], ['mg', 330, 215], ['art', 300, 50], ['tank', 390, 350], ['mg', 230, 360], ['tank', 215, 240], ['tank', 320, 345]],
     wave: [['tank', 260], ['tank', 340], ['inf', 300]], wt: 95
   },
@@ -103,7 +107,7 @@ export const MAPS = {
   },
 
   arn: {
-    n: 'Arnhem', y: 'Eylül 1944', obj: 'Arnhem Köprüsü', s: ['uk', 'de'], z: { uk: 4, de: 1 }, seed: 67,
+    n: 'Arnhem', y: 'Eylül 1944', obj: 'Arnhem Köprüsü', s: ['uk', 'de'], only: 'de', z: { de: 1 }, seed: 67,
     b: 'Market Garden Harekâtı’nda İngiliz paraşütçüler Ren üzerindeki köprünün kuzey ucunu dört gün tuttu. Tek geçit köprüdür; nehri yüzerek geçmek çok yavaştır.',
     g: '#86a05a', fc: ['#93ab64', '#86a05a', '#9cb06c', '#7f9a55', '#a3b572'], rot: .2,
     river: { p: [[0, 505], [150, 492], [300, 505], [450, 490], [600, 502]], w: 62, br: [300], deep: 1 },
@@ -112,13 +116,13 @@ export const MAPS = {
     houses: blocks(67, STREETS, [-14, 200, 395, 462], (x, y, w, h) => x + w > 235 && x < 365 && y + h > 360),
     flag: { x: 300, y: 425 }, labels: [['Ren Nehri', 110, 562], ['Arnhem', 300, 22]], nm: { uk: { inf: 'Paraşütçü mangası' } },
     A: [['tank', 250, 800], ['tank', 350, 800, 'Sherman Firefly'], ['inf', 140, 820], ['inf', 210, 840], ['inf', 300, 830], ['inf', 390, 840], ['inf', 460, 820], ['mg', 255, 862], ['mg', 345, 862], ['art', 260, 888], ['art', 340, 888]],
-    xs: { de: [['inf', 480, 835], ['tank', 60, 825], ['inf', 525, 790], ['mg', 165, 810], ['inf', 85, 805], ['mg', 130, 775], ['inf', 160, 865], ['tank', 70, 850], ['inf', 300, 865], ['art', 215, 885], ['td', 365, 830], ['mg', 530, 860]], uk: [['inf', 540, 845], ['mg', 230, 830], ['tank', 90, 835], ['art', 480, 886], ['inf', 100, 870], ['tank', 60, 850], ['inf', 450, 770], ['inf', 425, 790], ['inf', 290, 800], ['tank', 70, 780], ['inf', 480, 780], ['art', 395, 875], ['hvy', 185, 860]] },
+    xs: { de: [['inf', 480, 835], ['tank', 60, 825], ['inf', 525, 790], ['mg', 165, 810], ['inf', 85, 805], ['mg', 130, 775], ['inf', 160, 865], ['tank', 70, 850], ['inf', 300, 865], ['art', 215, 885], ['td', 365, 830], ['mg', 530, 860]] },
     D: [['at', 300, 447], ['mg', 250, 415], ['mg', 350, 410], ['inf', 180, 350], ['inf', 420, 340], ['tank', 300, 250], ['hvy', 225, 170], ['inf', 380, 180], ['art', 300, 40], ['tank', 370, 300], ['inf', 195, 285], ['inf', 225, 310], ['inf', 420, 220]],
     wave: [['tank', 270], ['td', 330], ['inf', 300]], wt: 95
   },
 
   bas: {
-    n: 'Bastogne', y: 'Aralık 1944', obj: 'Bastogne kavşağı', s: ['us', 'de'], z: { us: 2, de: 3 }, seed: 53, slow: .85, pine: 1, hs: 'snow', rc: ['#8f897e', '#b7b2a8'],
+    n: 'Bastogne', y: 'Aralık 1944', obj: 'Bastogne kavşağı', s: ['us', 'de'], only: 'de', z: { de: 3 }, seed: 53, slow: .85, pine: 1, hs: 'snow', rc: ['#8f897e', '#b7b2a8'],
     b: 'Ardennes Taarruzu’nda kuşatılan Bastogne, yedi yolun buluştuğu kavşağı elinde tuttu. Kar herkesi yavaşlatır; sık çam ormanları pusu için idealdir.',
     g: '#e3e7e6', fc: ['#eef0ef', '#dde2e1', '#e8ebe9', '#d6dcdb', '#f3f4f3'], rot: .4, river: null,
     roads: [[[300, 900], [300, 0]], [[0, 420], [300, 170]], [[600, 450], [300, 170]], [[70, 0], [300, 170]], [[560, 0], [300, 170]]],
@@ -126,13 +130,13 @@ export const MAPS = {
     houses: [[238, 128, 28, 22], [334, 124, 30, 24], [248, 198, 30, 22], [336, 200, 28, 22], [196, 162, 26, 22], [376, 162, 28, 22], [262, 90, 26, 20], [318, 84, 26, 20]],
     flag: { x: 300, y: 170 }, labels: [['Bastogne', 300, 22]], nm: { de: { hvy: 'Tiger II' }, us: { td: 'M18 Hellcat' } },
     A: [['hvy', 300, 800], ['tank', 230, 810], ['tank', 370, 810], ['inf', 150, 850], ['inf', 230, 860], ['inf', 370, 860], ['inf', 450, 850], ['mg', 300, 852], ['art', 260, 886], ['art', 340, 886]],
-    xs: { us: [['hvy', 350, 780], ['art', 300, 888], ['hvy', 250, 780], ['tank', 180, 820], ['tank', 420, 820], ['inf', 190, 875], ['inf', 410, 875], ['tank', 240, 840, 'M4A1(76) Sherman'], ['art', 70, 886], ['art', 120, 886], ['tank', 350, 840, 'M4A1(76) Sherman'], ['tank', 130, 800], ['tank', 470, 800], ['inf', 100, 840], ['tank', 60, 855], ['inf', 130, 770]], de: [['art', 90, 880], ['td', 440, 765]] },
+    xs: { de: [['art', 90, 880], ['td', 440, 765]] },
     D: [['tank', 260, 265], ['td', 350, 255], ['at', 300, 330], ['inf', 250, 175], ['inf', 350, 165], ['art', 300, 40], ['tank', 300, 235], ['mg', 250, 330], ['hvy', 225, 375], ['mg', 400, 285], ['inf', 275, 300], ['inf', 180, 290], ['tank', 380, 415]],
     wave: [['tank', 270], ['tank', 330], ['inf', 240], ['inf', 360]], wt: 100
   },
 
   ber: {
-    n: 'Berlin', y: 'Nisan 1945', obj: 'Reichstag', s: ['su', 'de'], z: { su: 2, de: 4 }, seed: 79, hs: 'ruin', rc: URB,
+    n: 'Berlin', y: 'Nisan 1945', obj: 'Reichstag', s: ['su', 'de'], only: 'su', z: { su: 2 }, seed: 79, hs: 'ruin', rc: URB,
     b: 'Kızıl Ordu, Spree’yi Moltke Köprüsü’nden geçerek Reichstag’a yürüdü. Yıkık sokaklarda her bina bir mevzidir ve köprüden başka geçit yoktur.',
     g: '#8a8476', fc: GREY, rot: .2,
     river: { p: [[0, 566], [200, 556], [400, 570], [600, 560]], w: 40, br: [300], deep: 1 },
@@ -144,7 +148,7 @@ export const MAPS = {
     flag: { x: 300, y: 200 }, labels: [['Reichstag', 300, 84], ['Spree', 80, 602], ['Moltke Köprüsü', 395, 612], ['Tiergarten', 75, 215]],
     nm: { su: { hvy: 'IS-2', tank: 'T-34/85' }, de: { inf: 'Volkssturm mangası' } },
     A: [['hvy', 300, 800], ['tank', 230, 810], ['tank', 370, 810], ['inf', 150, 850], ['inf', 230, 860], ['inf', 370, 860], ['inf', 450, 850], ['mg', 300, 852], ['art', 260, 886], ['art', 340, 886]],
-    xs: { su: [['tank', 405, 800], ['inf', 380, 785], ['art', 520, 885], ['tank', 465, 800], ['mg', 345, 785]], de: [['td', 300, 775], ['td', 120, 820], ['tank', 60, 835], ['tank', 325, 830], ['inf', 530, 770], ['art', 105, 880]] },
+    xs: { su: [['tank', 405, 800], ['inf', 380, 785], ['art', 520, 885], ['tank', 465, 800], ['mg', 345, 785]] },
     D: [['at', 300, 510], ['at', 215, 500], ['mg', 240, 490], ['mg', 360, 490], ['inf', 150, 430], ['inf', 450, 420], ['inf', 230, 240], ['inf', 370, 240], ['hvy', 300, 320], ['art', 300, 40], ['mg', 300, 250], ['tank', 240, 350], ['at', 390, 505], ['inf', 385, 215], ['tank', 195, 350], ['inf', 420, 440]],
     wave: [['inf', 260], ['inf', 340], ['td', 300]], wt: 95
   },
@@ -180,14 +184,14 @@ export const MAPS = {
   },
 
   bag: {
-    n: 'Bagration', y: 'Haziran 1944', obj: 'Minsk yolu', s: ['su', 'de'], only: 'su', z: { su: 1 }, seed: 43,
-    b: 'Belarus’taki bu dev taarruz, Alman Merkez Ordular Grubu’nu birkaç haftada çökertti; Minsk 3 Temmuz’da kurtarıldı. Ormanlar piyadeyi saklar, sığ Berezina her yerden geçilir.',
+    n: 'Bagration', y: 'Haziran–Temmuz 1944', obj: 'Minsk yolu', s: ['su', 'de'], only: 'su', z: { su: 1 }, seed: 43,
+    b: 'Belarus’taki bu dev taarruz, Alman Merkez Ordular Grubu’nu birkaç haftada çökertti; Borisov 1 Temmuz’da, Minsk 3 Temmuz’da kurtarıldı. Ormanlar piyadeyi saklar, sığ Berezina her yerden geçilir.',
     g: '#7f9650', fc: ['#8ba05a', '#758c4a', '#94a862', '#6f8647', '#86995a'], rot: .3,
     river: { p: [[0, 455], [130, 475], [280, 450], [430, 478], [600, 452]], w: 24, br: [300] },
     roads: [[[300, 900], [300, 0]], [[0, 260], [300, 235], [600, 270]]],
     forests: [[90, 720, 62], [510, 715, 62], [185, 610, 42], [420, 605, 42], [75, 560, 45], [530, 560, 45], [150, 345, 48], [455, 350, 48], [75, 130, 55], [525, 130, 55], [210, 250, 26], [400, 170, 28]], hill: null, hedges: [],
-    houses: [[240, 120, 28, 22], [334, 112, 28, 22], [252, 66, 28, 22], [330, 250, 28, 22]],
-    flag: { x: 300, y: 175 }, labels: [['Berezina', 80, 515], ['Minsk yolu', 300, 22]], nm: { su: { tank: 'T-34/85', hvy: 'IS-2', td: 'SU-85' }, de: { tank: 'Panther' } },
+    houses: [[240, 120, 28, 22], [334, 112, 28, 22], [252, 66, 28, 22], [330, 250, 28, 22], [398, 396, 26, 22], [462, 408, 28, 22], [405, 432, 26, 20]],
+    flag: { x: 300, y: 175 }, flag2: { x: 440, y: 418, n: 'Borisov' }, labels: [['Borisov', 520, 440], ['Berezina', 80, 515], ['Minsk yolu', 300, 22]], nm: { su: { tank: 'T-34/85', hvy: 'IS-2', td: 'SU-85' }, de: { tank: 'Panther' } },
     A: [['td', 220, 800], ['tank', 300, 785], ['td', 380, 800], ['hvy', 300, 825], ['inf', 130, 840], ['inf', 210, 855], ['inf', 390, 855], ['inf', 470, 840], ['mg', 250, 860], ['art', 260, 886], ['art', 340, 886], ['art', 400, 886]],
     xs: { su: [['tank', 465, 800]] },
     D: [['at', 300, 400], ['at', 210, 330], ['inf', 150, 345], ['inf', 455, 350], ['mg', 360, 390], ['tank', 300, 265], ['inf', 250, 170], ['inf', 360, 180], ['art', 300, 45], ['mg', 230, 300], ['hvy', 300, 215]],
@@ -269,8 +273,8 @@ export const MAPS = {
   },
 
   rem: {
-    n: 'Remagen', y: '7 Mart 1945', obj: 'Ludendorff Köprüsü', s: ['us', 'de'], only: 'us', z: { us: 1 }, seed: 103,
-    b: 'Almanların havaya uçuramadığı köprü, ABD birliklerine Ren’in doğusuna ilk geçidi açtı ve on gün sonra çöktü. Tek geçit köprüdür; önce karşı kıyıyı topçuyla döv.',
+    n: 'Remagen', y: '7 Mart 1945', obj: 'Ludendorff Köprüsü', s: ['us', 'de'], only: 'us', z: { us: 1 }, lim: 120, seed: 103,
+    b: 'Almanların havaya uçuramadığı köprü, ABD birliklerine Ren’in doğusuna ilk geçidi açtı ve on gün sonra çöktü. Patlayıcılar yeniden hazırlanmadan karşıya geç; oyalanacak vaktin yok.',
     g: '#83985a', fc: ['#8fa364', '#7a9052', '#99ab6d', '#728849', '#89a05e'], rot: .2,
     river: { p: [[0, 560], [150, 568], [300, 558], [450, 570], [600, 560]], w: 66, br: [300], deep: 1 },
     roads: [[[300, 900], [300, 0]], [[0, 455], [600, 455]], [[0, 690], [600, 690]]],
@@ -284,13 +288,13 @@ export const MAPS = {
   },
 
   tob: {
-    n: 'Tobruk', y: 'Kasım 1941', obj: 'Sidi Rezegh', s: ['uk', 'de'], only: 'uk', z: { uk: 2 }, seed: 107, hs: 'bunker', rc: ['#a8915e', '#cbb27c'],
-    b: 'Crusader Harekâtı, kuşatılmış Tobruk’u kurtarmak için başladı. Sidi Rezegh havaalanı defalarca el değiştirdi. Çöl dümdüzdür: 88’likleri topçu ve sisle aş.',
+    n: 'Tobruk', y: 'Kasım 1941', obj: 'Ed Duda', s: ['uk', 'de'], only: 'uk', z: { uk: 2 }, seed: 107, hs: 'bunker', rc: ['#a8915e', '#cbb27c'],
+    b: 'Crusader Harekâtı, kuşatılmış Tobruk’u kurtarmak için başladı. Defalarca el değiştiren Sidi Rezegh’i al, sonra kentten çıkan birliklerle Ed Duda’da buluş. 88’likleri topçu ve sisle aş.',
     g: '#d3b97f', fc: ['#dcc38c', '#cfb47c', '#c8ad76', '#e0cb98', '#c4a870'], rot: .3, river: null,
     roads: [[[200, 900], [280, 500], [300, 0]], [[0, 250], [600, 220]]],
     forests: [], hill: { x: 430, y: 420, r: 80 }, hedges: [],
     houses: [[170, 400, 26, 18], [420, 410, 26, 18], [255, 240, 26, 18], [335, 236, 26, 18], [210, 130, 26, 18], [375, 126, 26, 18]],
-    flag: { x: 300, y: 180 }, labels: [['Sidi Rezegh', 300, 30], ['Tobruk →', 530, 190]], nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
+    flag: { x: 300, y: 180 }, flag2: { x: 430, y: 395, n: 'Sidi Rezegh' }, labels: [['Ed Duda', 300, 30], ['← Tobruk', 70, 190], ['Sidi Rezegh', 500, 480]], nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III', at: '88 mm Flak' } },
     A: [['tank', 130, 800], ['tank', 200, 790], ['tank', 270, 800], ['tank', 340, 800], ['tank', 410, 790], ['tank', 470, 800], ['inf', 170, 850], ['inf', 250, 855], ['inf', 350, 855], ['inf', 430, 850], ['mg', 300, 845], ['art', 250, 885], ['art', 350, 885], ['tank', 300, 770], ['tank', 240, 770], ['inf', 300, 870], ['art', 300, 888], ['tank', 300, 820], ['art', 200, 885], ['tank', 150, 845]],
     D: [['at', 300, 400], ['tank', 220, 300], ['tank', 385, 300], ['inf', 183, 409], ['mg', 433, 419], ['inf', 268, 249], ['inf', 348, 245], ['art', 300, 50], ['tank', 360, 405]],
     xd: { uk: [['inf', 160, 185], ['mg', 405, 150], ['inf', 340, 160], ['td', 205, 265], ['inf', 415, 230], ['inf', 370, 145], ['td', 305, 215], ['inf', 270, 200]] },
@@ -326,6 +330,115 @@ export const MAPS = {
     wave: [['hvy', 300], ['inf', 250], ['inf', 350]], wt: 100
   }
 };
+
+// Aynı araziyi karşı taraftan gösterir (180° döner): savunulan kuzeydeki hedef oyuncunun önüne, güneye gelir.
+function turn(m) {
+  const X = x => 600 - x, Y = y => 900 - y, rect = ([x, y, w, h, ...k]) => [X(x + w), Y(y + h), w, h, ...k];
+  return { ...m,
+    river: m.river && { ...m.river, p: m.river.p.map(([x, y]) => [X(x), Y(y)]).reverse(), br: m.river.br.map(X) },
+    roads: m.roads.map(r => r.map(([x, y]) => [X(x), Y(y)])), forests: m.forests.map(([x, y, r]) => [X(x), Y(y), r]),
+    hill: m.hill && { ...m.hill, x: X(m.hill.x), y: Y(m.hill.y) }, hedges: m.hedges.map(([a, b, c, d]) => [X(a), Y(b), X(c), Y(d)]),
+    houses: m.houses.map(rect), mines: m.mines?.map(rect), flag: { x: X(m.flag.x), y: Y(m.flag.y) } };
+}
+
+/* aynı arazide geçen başka görevler: savunma, konvoy, kuşatmadan çıkış */
+const { sta, mos, ala, arn, bas, cas, ber } = MAPS;
+Object.assign(MAPS, {
+  pav: {
+    ...turn(sta), only: 'su', z: { su: 2 }, hold: 180, xs: {},
+    b: 'Bir avuç Sovyet askeri, 9 Ocak Meydanı’na bakan bu binayı yaklaşık iki ay savundu. Yıkıntılar araçları yavaşlatır; tanksavarı meydanı gören yerde tut, piyadeyi binalara sok.',
+    labels: [['9 Ocak Meydanı', 300, 555], ['Volga ↓', 545, 885]],
+    A: [['inf', 285, 722], ['inf', 230, 690], ['inf', 370, 690], ['inf', 170, 640], ['inf', 430, 640], ['mg', 262, 700], ['mg', 340, 700], ['at', 215, 645], ['at', 385, 645], ['tank', 300, 800], ['art', 300, 870], ['inf', 300, 690], ['mg', 300, 668], ['at', 300, 650], ['tank', 250, 800], ['tank', 350, 800]],
+    D: [['inf', 160, 150], ['inf', 250, 150], ['inf', 350, 150], ['inf', 440, 150], ['mg', 300, 110], ['tank', 300, 60], ['tank', 180, 80], ['inf', 120, 130]],
+    waves: [[['inf', 200], ['inf', 400], ['tank', 300], ['inf', 300]], [['tank', 200], ['tank', 400], ['inf', 300], ['mg', 250]], [['inf', 200], ['inf', 300], ['inf', 400], ['td', 300], ['tank', 200]], [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400], ['inf', 300]]], wt: 40, wi: 32
+  },
+
+  vol: {
+    ...turn(mos), n: 'Volokolamsk', y: 'Kasım 1941', obj: 'Moskova yolu', only: 'su', z: { su: 3 }, hold: 180, xs: {}, xd: {},
+    b: 'Alman ordusu Moskova’ya son hamlelerinden birini Volokolamsk yolundan yaptı. General Panfilov’un tümeni yolu günlerce savunup başkente zaman kazandırdı. Ormanlardaki piyade yandan vurur.',
+    labels: [['Volokolamsk yolu', 300, 40], ['Moskova ↓', 300, 885]],
+    A: [['inf', 270, 700], ['inf', 330, 700], ['inf', 165, 565], ['inf', 435, 560], ['inf', 225, 650], ['mg', 250, 665], ['mg', 350, 665], ['tank', 210, 745], ['tank', 390, 745], ['hvy', 300, 640], ['art', 300, 860]],
+    D: [['tank', 260, 100], ['tank', 340, 100], ['inf', 220, 150], ['inf', 300, 150], ['inf', 380, 150], ['inf', 460, 140], ['mg', 260, 130], ['art', 300, 30], ['tank', 420, 90], ['inf', 140, 140]],
+    waves: [[['tank', 250], ['tank', 350], ['inf', 300]], [['tank', 100], ['inf', 200], ['inf', 400], ['tank', 500]], [['tank', 250], ['tank', 350], ['inf', 200], ['inf', 400]], [['tank', 200], ['tank', 400], ['inf', 250], ['inf', 350]]], wt: 45, wi: 32
+  },
+
+  hal: {
+    ...turn(ala), n: 'Alam Halfa', y: 'Ağustos–Eylül 1942', obj: 'Alam Halfa Sırtı', only: 'uk', z: { uk: 1 }, hold: 180, xs: {},
+    b: 'Rommel, El Alamein hattını aşmak için son kez saldırdı. Montgomery tanklarını ileri sürmedi, sırttaki mevzilerde bekletti; Rommel birkaç gün sonra geri çekildi. Mayınlardaki geçitleri ateş altında tut.',
+    labels: [['Alam Halfa Sırtı', 300, 812], ['Mayın tarlası', 100, 333], ['Mayın tarlası', 480, 333]],
+    nm: { uk: { tank: 'Crusader' }, de: { tank: 'Panzer III' } },
+    A: [['tank', 215, 760], ['tank', 385, 760], ['tank', 300, 780], ['inf', 240, 650], ['inf', 360, 650], ['inf', 180, 690], ['inf', 420, 690], ['mg', 275, 640], ['mg', 330, 640], ['at', 220, 620], ['at', 380, 620], ['at', 300, 610], ['art', 250, 870], ['art', 350, 870]],
+    D: [['tank', 220, 100], ['tank', 300, 110], ['tank', 380, 100], ['tank', 300, 70, 'Panzer IV'], ['inf', 220, 165], ['inf', 300, 165], ['inf', 380, 165], ['art', 300, 25], ['tank', 150, 110], ['inf', 420, 160], ['tank', 240, 70, 'Panzer IV'], ['mg', 340, 150]],
+    waves: [[['tank', 220], ['inf', 260], ['inf', 360], ['tank', 330]], [['tank', 330], ['tank', 220, null, 'Panzer IV'], ['inf', 340], ['inf', 200]], [['tank', 220, null, 'Panzer IV'], ['tank', 330, null, 'Panzer IV'], ['inf', 280], ['tank', 280], ['inf', 320]]], wt: 50, wi: 38
+  },
+
+  kid: {
+    ...turn(ala), only: 'de', z: { de: 4 }, hold: 180, xs: {},
+    b: 'İngiliz 8. Ordusu büyük bir topçu ateşinin ardından mayın tarlalarında geçit açarak yükleniyor. Sayıca çok azsın: 88’likler uzaktan vurur, geçitleri onlarla kapat.',
+    labels: [['Kidney Sırtı', 300, 812], ['Mayın tarlası', 100, 333], ['Mayın tarlası', 480, 333]],
+    A: [['at', 250, 620], ['at', 350, 620], ['tank', 220, 700], ['tank', 380, 700], ['tank', 300, 760], ['inf', 200, 650], ['inf', 300, 640], ['inf', 400, 650], ['mg', 265, 655], ['mg', 335, 655], ['td', 300, 690], ['art', 300, 860], ['at', 300, 610], ['tank', 250, 740], ['art', 350, 860]],
+    D: [['tank', 200, 100], ['tank', 270, 110], ['tank', 340, 100], ['tank', 410, 110], ['hvy', 300, 140], ['inf', 220, 170], ['inf', 300, 170], ['inf', 380, 170], ['mg', 260, 150], ['art', 260, 25], ['art', 340, 25], ['inf', 160, 165], ['tank', 470, 100], ['art', 300, 25], ['tank', 130, 110], ['hvy', 240, 140]],
+    waves: [[['tank', 220], ['tank', 330], ['inf', 200], ['inf', 340]], [['hvy', 220], ['inf', 320], ['tank', 330], ['inf', 230]], [['tank', 210], ['tank', 320], ['inf', 280], ['tank', 340]], [['hvy', 330], ['tank', 220], ['inf', 200], ['inf', 340], ['tank', 280]]], wt: 45, wi: 32
+  },
+
+  frs: {
+    ...arn, only: 'uk', z: { uk: 4 }, hold: 180, xs: {},
+    b: 'Yarbay Frost’un paraşütçüleri Ren üzerindeki köprünün kuzey ucunu dört gün tuttu. Beklenen tanklar hiç yetişemedi. Düşman kentten de köprüden de gelecek; evlere gir, tanksavarları harcama.',
+    A: [['inf', 250, 385], ['inf', 350, 385], ['inf', 190, 350], ['inf', 410, 350], ['inf', 300, 360], ['inf', 240, 440], ['inf', 360, 440], ['mg', 270, 405], ['mg', 330, 405], ['at', 265, 340], ['at', 335, 340], ['at', 320, 450], ['at', 235, 430], ['inf', 150, 390], ['inf', 450, 390], ['mg', 300, 330], ['at', 365, 430], ['inf', 300, 395], ['inf', 220, 330], ['inf', 380, 330], ['mg', 300, 450]],
+    D: [['inf', 200, 70], ['inf', 280, 60], ['inf', 360, 70], ['inf', 440, 60], ['mg', 300, 40], ['tank', 300, 25]],
+    waves: [[['inf', 270, 890], ['inf', 330, 890], ['inf', 300, 870]], [['inf', 250], ['inf', 350], ['tank', 300], ['tank', 200]], [['inf', 200], ['inf', 400], ['tank', 300]], [['inf', 250], ['inf', 350], ['tank', 200], ['tank', 400]]], wt: 45, wi: 32
+  },
+
+  kus: {
+    ...turn(bas), n: 'Bastogne', only: 'us', z: { us: 2 }, hold: 210, xs: {},
+    b: '101. Hava İndirme Tümeni ve yanındaki birlikler kuşatılan kavşağı günlerce savundu. Teslim çağrısına General McAuliffe tek kelimeyle yanıt verdi: “Nuts!” Düşman her yönden gelebilir; topçunu kentin içinde tut.',
+    labels: [['Bastogne', 300, 885]],
+    A: [['inf', 240, 660], ['inf', 360, 660], ['inf', 170, 690], ['inf', 430, 690], ['inf', 300, 640], ['inf', 300, 800], ['mg', 265, 650], ['mg', 335, 650], ['at', 220, 640], ['at', 380, 640], ['td', 250, 760], ['td', 350, 760], ['tank', 300, 750], ['art', 260, 840], ['art', 340, 840]],
+    D: [['tank', 250, 90], ['tank', 350, 90], ['inf', 180, 150], ['inf', 260, 150], ['inf', 340, 150], ['inf', 420, 150], ['mg', 300, 120], ['inf', 110, 140], ['art', 300, 25]],
+    waves: [[['tank', 8, 600], ['inf', 8, 560], ['inf', 8, 640], ['inf', 8, 680]], [['td', 592, 600], ['inf', 592, 560], ['inf', 592, 640]], [['tank', 250], ['tank', 350], ['inf', 300]], [['inf', 250, 890], ['inf', 350, 890], ['tank', 300, 890]], [['hvy', 300], ['inf', 250], ['inf', 350], ['tank', 200]]], wt: 45, wi: 32
+  },
+
+  kor: {
+    ...bas, n: 'Bastogne Koridoru', y: '27 Aralık 1944', obj: 'Bastogne', only: 'us', z: { us: 3 }, exit: { n: 3, trk: 1 }, xs: {},
+    b: '4. Zırhlı Tümen 26 Aralık’ta güneyden dar bir koridor açıp kuşatmayı yardı. Kamyonlar kente ikmal götürüyor, ama yolun iki yanı hâlâ düşmanın elinde. Konvoy düşman yakındayken bekler; önünü aç.',
+    nm: { de: { inf: 'Fallschirmjäger mangası' }, us: { td: 'M18 Hellcat', trk: 'GMC kamyonu' } },
+    A: [['trk', 300, 790], ['trk', 300, 822], ['trk', 300, 854], ['trk', 300, 886], ['tank', 250, 740], ['tank', 350, 740], ['tank', 300, 720, 'M4A1(76) Sherman'], ['td', 400, 780], ['inf', 200, 770], ['inf', 260, 775], ['inf', 340, 775], ['inf', 150, 790], ['mg', 230, 800], ['art', 220, 870], ['art', 380, 870], ['inf', 270, 190], ['inf', 330, 190], ['mg', 300, 215]],
+    D: [['inf', 220, 560], ['inf', 390, 540], ['mg', 330, 500], ['at', 240, 470], ['inf', 160, 480], ['inf', 450, 480], ['tank', 400, 350], ['mg', 180, 380], ['inf', 300, 400], ['at', 350, 390]],
+    waves: [[['tank', 592, 420], ['inf', 592, 380], ['inf', 592, 460]], [['tank', 8, 400], ['inf', 8, 360]], [['td', 592, 600], ['inf', 592, 560]]], wt: 60, wi: 35
+  },
+
+  mnc: {
+    ...turn(cas), y: 'Mart 1944', only: 'de', z: { de: 2 }, hold: 180, xs: {}, xd: {},
+    b: '15 Mart’ta kent ağır bombardımanla yerle bir oldu, ama paraşütçüler yıkıntılarda tutundu ve üçüncü büyük saldırı da tepeyi alamadı. Yüksekten ateş üstünlüğü sende; yokuşu tırmananları biç.',
+    labels: [['Manastır', 300, 828], ['Cassino', 300, 300], ['Rapido', 545, 215]],
+    A: [['inf', 240, 640], ['inf', 360, 640], ['inf', 300, 600], ['inf', 180, 600], ['inf', 420, 600], ['mg', 265, 620], ['mg', 335, 620], ['mg', 300, 690], ['at', 300, 560], ['td', 250, 690], ['art', 300, 860], ['td', 350, 690], ['art', 250, 860], ['inf', 120, 620], ['inf', 480, 620]],
+    D: [['tank', 300, 80], ['inf', 140, 160], ['inf', 220, 160], ['inf', 300, 165], ['inf', 380, 160], ['inf', 460, 160], ['mg', 300, 130], ['art', 300, 25], ['tank', 220, 90], ['mg', 250, 130], ['art', 220, 25], ['inf', 340, 165]],
+    waves: [[['inf', 200], ['inf', 300], ['inf', 400], ['tank', 300]], [['inf', 200], ['inf', 300], ['inf', 400], ['tank', 300], ['inf', 450]], [['hvy', 300], ['inf', 200], ['inf', 400], ['tank', 250]], [['inf', 200], ['inf', 300], ['inf', 400], ['tank', 250], ['tank', 350]]], wt: 45, wi: 32
+  },
+
+  spr: {
+    ...ber, y: '1–2 Mayıs 1945', obj: 'Kuzey çıkışı', only: 'de', z: { de: 4 }, exit: { n: 6 }, xs: {},
+    b: 'Savaşın son gecelerinden birinde, kentte kuşatılan birlikler Weidendammer Köprüsü’nden kuzeye çıkmayı denedi; çoğu başaramadı. Köprüyü aç ve durmadan ilerle, arkadan da geliyorlar.',
+    flag: { x: 300, y: 50 }, houses: ber.houses.slice(1), forests: [],
+    labels: [['Spree', 80, 602], ['Weidendammer Köprüsü', 430, 612]], nm: { su: { hvy: 'IS-2', tank: 'T-34/85' } },
+    A: [['hvy', 300, 790], ['tank', 240, 800], ['tank', 360, 800], ['td', 300, 825], ['inf', 150, 830], ['inf', 210, 845], ['inf', 270, 850], ['inf', 330, 850], ['inf', 390, 845], ['inf', 450, 830], ['mg', 240, 830], ['mg', 360, 830], ['art', 300, 880]],
+    D: [['at', 300, 500], ['mg', 240, 490], ['mg', 360, 490], ['inf', 150, 430], ['inf', 450, 420], ['tank', 300, 350], ['inf', 300, 250], ['inf', 230, 300], ['at', 380, 250], ['tank', 220, 200], ['inf', 370, 300]],
+    waves: [[['inf', 200, 890], ['inf', 400, 890], ['tank', 300, 890]], [['tank', 8, 400], ['inf', 8, 440], ['inf', 8, 360]], [['tank', 592, 400], ['inf', 592, 440], ['inf', 592, 360]], [['tank', 250, 890], ['tank', 350, 890], ['inf', 300, 890]]], wt: 60, wi: 35
+  }
+});
+
+// Cephenin bayrakları.
+export const flags = m => m.flag2 ? [m.flag, m.flag2] : [m.flag];
+
+// Görevin adı ve oyuncuya ne yapması gerektiğini söyleyen cümle.
+const dk = s => `${Math.floor(s / 60)} dakika${s % 60 ? ` ${s % 60} saniye` : ''}`;
+export const task = m =>
+  m.hold ? ['Savunma', `${m.obj}: bayrağı ${dk(m.hold)} boyunca koru.`] :
+  m.exit?.trk ? ['Konvoy', `Konvoyun önünü aç: en az ${m.exit.n} kamyon ${m.obj} kavşağına ulaşsın.`] :
+  m.exit ? ['Kuşatmadan çıkış', `En az ${m.exit.n} birliği kuzeydeki çıkışa ulaştır.`] :
+  m.flag2 ? ['Çifte hedef', `İki bayrağı da al: ${m.flag2.n} ve ${m.obj}.`] :
+  m.lim ? ['Süreli taarruz', `${m.obj}: bayrağı ${dk(m.lim)} içinde al.`] :
+  ['Taarruz', `${m.obj}: bayrağın çevresini temizle ve tut.`];
 
 export const LVL = ['', 'Kolay', 'Orta', 'Zor', 'Çok zor'];
 

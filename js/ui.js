@@ -2,7 +2,7 @@
 import { S, toast } from './state.js';
 import { W, H, ST } from './units.js';
 import { F } from './factions.js';
-import { MAPS, LVL, fronts } from './maps.js';
+import { MAPS, LVL, fronts, task } from './maps.js';
 import { setMap } from './terrain.js';
 import { newGame, useAb } from './game.js';
 import { PEDIA, roster } from './pedia.js';
@@ -15,7 +15,7 @@ const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), tst = $('t
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dec = x => String(+x.toFixed(1)).replace('.', ',');
 const GR = { inf: ['inf', 'mg'], arm: ['tank', 'hvy', 'td'], art: ['art', 'at'] };
-const group = k => S.G.U.filter(u => u.s === 'p' && (k === 'all' || GR[k].includes(u.t)));
+const group = k => S.G.U.filter(u => u.s === 'p' && u.t !== 'trk' && (k === 'all' || GR[k].includes(u.t)));
 const isSel = g => g.length > 0 && g.length === S.sel.size && g.every(u => S.sel.has(u.id));
 const sndL = () => 'Ses: ' + (muted() ? 'kapalı' : 'açık');
 
@@ -25,9 +25,14 @@ export function hud() {
   tst.hidden = S.msg.l <= 0;
   if (tst.textContent !== S.msg.t) tst.textContent = S.msg.t;
   if (G.st === 'menu') return;
-  const P = G.U.filter(u => u.s === 'p').length, E = G.U.filter(u => u.s === 'e').length, s = Math.round(G.t);
-  $('stats').innerHTML = `${esc(F[G.pf].n)} <b>${P}</b> · ${esc(F[G.ef].n)} <b>${E}</b> · <b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>`;
-  $('capl').textContent = MP.obj; $('capf').style.width = G.cap * 100 + '%'; $('capn').textContent = '%' + Math.round(G.cap * 100);
+  const P = G.U.filter(u => u.s === 'p' && u.t !== 'trk').length, E = G.U.filter(u => u.s === 'e').length;
+  const end = MP.hold || MP.lim, s = end ? Math.max(0, Math.ceil(end - G.t)) : Math.round(G.t), X = MP.exit, two = MP.flag2;
+  $('stats').innerHTML = `${esc(F[G.pf].n)} <b>${P}</b> · ${esc(F[G.ef].n)} <b>${E}</b> · ${end ? 'Kalan ' : ''}<b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>`;
+  // çubuk: bayrağı alma payı (savunmada düşmanın payı, kırmızı), iki bayrakta ortalaması, çıkışta ulaşan birlik
+  const q = X ? G.out / X.n : G.cap.reduce((a, c) => a + c, 0) / G.cap.length;
+  $('capl').textContent = X ? (X.trk ? 'Ulaşan kamyon' : 'Çıkan birlik') : two ? `${two.n} ve ${MP.obj}` : MP.hold ? `${MP.obj}: düşman payı` : MP.obj;
+  $('capf').style.width = Math.min(1, q) * 100 + '%'; $('capf').classList.toggle('foe', !!MP.hold);
+  $('capn').textContent = X ? `${G.out}/${X.n}` : two ? `${G.own.filter(Boolean).length}/2` : '%' + Math.round(q * 100);
 
   const ab = F[G.pf].ab, cd = Math.ceil(G.ab.p);
   bAb.textContent = S.aim ? 'Hedefe dokun\nya da vazgeç' : ab.n + (cd > 0 ? `\n${cd} sn` : '\nhazır');
@@ -53,10 +58,11 @@ export function show(h, p, btns) {
 }
 
 function blank(m) {
-  S.G = { m, U: [], wr: [], zones: [], st: 'menu', t: 0, cap: 0, ur: { p: 0, e: 0 } };
+  S.G = { m, U: [], wr: [], zones: [], st: 'menu', t: 0, cap: [], ur: { p: 0, e: 0 } };
   S.paused = true; S.aim = false; S.sel.clear(); S.fx = []; S.msg.l = 0;
   setMap(m);
   document.body.classList.add('inmenu'); S.cam.x = W / 2; S.cam.y = 0; resize();
+  if (S.MP.hold) S.cam.y = S.MP.flag.y + 270; // güneydeki bayrak, alttaki panelin üstünde görünsün
 }
 
 let army = null; // son seçilen ordu: menü müziği onun marşı
@@ -74,6 +80,7 @@ function help() {
     ['Kontroller', 'Birliğe dokun ya da alttaki düğmelerle grup seç. Yürümek için haritaya, saldırmak için düşmana dokun. Seçili gruba yeniden basarsan seçim kalkar.'],
     ['Harita', 'Kaydırmak için tek parmağınla sürükle, yakınlaştırmak için iki parmağını aç.'],
     ['Birlikler', 'Tank piyadeyi ezer; tanksavar ve tank avcısı tankı deler. Makineli tüfek piyadeyi biçer ama zırha işlemez. Topçu uzağa atar, yakına ateş edemez.'],
+    ['Görevler', 'Çoğu cephede bayrağı alırsın. Savunmada bayrağı süre bitene kadar korur, konvoyda kamyonların yolunu açar, kuşatmada birliklerini kuzeye çıkarırsın.'],
     ['Arazi', 'Orman, çit ve binalar korur ama araçları yavaşlatır. Tepedeki birliğin menzili %20 artar. Karda herkes yavaşlar; mayın tarlalarına girme, geçitleri kullan.']
   ].map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('') + '<div class="btns"><button class="pri" data-a="menu">Geri</button></div>';
   box.scrollTop = 0;
@@ -89,7 +96,7 @@ function pedia(f, name) {
     '<div class="chips units">' + list.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, q.n)).join('') + '</div>' +
     `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
     `<p class="txt">${esc(p.d)}</p>` +
-    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
+    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · ${st.dmg ? `hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış` : 'silahsız'} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
   portrait(box.querySelector('canvas'), f, u.t, u.n);
   box.querySelector(name ? '.units .on' : '.tabs .on').focus({ preventScroll: true });
 }
@@ -100,8 +107,8 @@ function maps(f, sel) {
   const list = fronts(f), k = sel || list[0][0], m = MAPS[k], ab = F[f].ab;
   blank(k);
   box.innerHTML = `<h2>${esc(F[f].n)}: cephe seç</h2><div class="chips">` +
-    list.map(([q, x]) => `<button data-f="${f}" data-m="${q}" aria-pressed="${q === k}"${q === k ? ' class="on"' : ''}>${esc(x.n)}</button>`).join('') + '</div>' +
-    `<p><b>${esc(m.y)}.</b> ${esc(m.b)}</p><p><b>Karşı taraf:</b> ${esc(F[m.s.find(s => s !== f)].n)} · <b>Hedef:</b> ${esc(m.obj)} · <b>Zorluk:</b> ${esc(LVL[m.z[f]])}</p>` +
+    list.map(([q, x]) => `<button data-f="${f}" data-m="${q}" aria-pressed="${q === k}"${q === k ? ' class="on"' : ''}>${esc(x.n)}${task(x)[0] === 'Taarruz' ? '' : `<small>${esc(task(x)[0])}</small>`}</button>`).join('') + '</div>' +
+    `<p><b>${esc(m.y)}.</b> ${esc(m.b)}</p><p><b>Karşı taraf:</b> ${esc(F[m.s.find(s => s !== f)].n)} · <b>Zorluk:</b> ${esc(LVL[m.z[f]])}</p><p><b>${esc(task(m)[0])}:</b> ${esc(task(m)[1])}</p>` +
     `<p><b>${esc(ab.n)}:</b> ${esc(ab.d)}</p>` +
     `<div class="btns"><button data-a="menu">Geri</button><button class="pri" data-a="play" data-m="${k}" data-f="${f}">Savaşa başla</button></div>`;
   ov.className = 'sheet'; ov.hidden = false; box.scrollTop = 0;
@@ -112,17 +119,26 @@ function play(m, f) {
   music(null);
   S.G = newGame(m, f); setMap(m); S.sel.clear(); S.fx = []; S.aim = false; S.paused = false;
   ov.hidden = true;
-  document.body.classList.remove('inmenu'); S.cam.x = W / 2; S.cam.y = H; resize();
+  document.body.classList.remove('inmenu'); S.cam.x = W / 2; S.cam.y = S.MP.hold ? S.MP.flag.y : H; resize();
   if (matchMedia('(pointer:coarse)').matches && !document.fullscreenElement) document.documentElement.requestFullscreen?.()?.catch(() => {}); // iPhone desteklemez
-  toast(`Hedef: ${S.MP.obj}. Bayrağın çevresini temizle ve tut.`); S.hudT = 0;
+  toast(task(S.MP)[1]); S.hudT = 0;
 }
 
 export function endScreen() {
-  const G = S.G, s = Math.round(G.t), left = G.U.filter(u => u.s === 'p').length;
-  show(G.win ? 'Hedef ele geçirildi!' : 'Cephe çöktü',
-    G.win ? `${S.MP.obj} artık ${F[G.pf].n} elinde. Süre: ${Math.floor(s / 60)} dk ${s % 60} sn. Ayakta kalan birlik: ${left}.`
-      : 'Bütün birlikler kaybedildi. Topçuyu geride tut, tanksavar toplarını önce piyadeyle temizle ve özel yeteneği doğru anda kullan.',
-    [['Tekrar oyna', 'again', 1], ['Menü', 'menu']]);
+  const G = S.G, MP = S.MP, X = MP.exit, s = Math.round(G.t), left = G.U.filter(u => u.s === 'p' && u.t !== 'trk').length;
+  const time = `Süre: ${Math.floor(s / 60)} dk ${s % 60} sn. Ayakta kalan birlik: ${left}.`;
+  const [h, p] = G.win
+    ? MP.hold ? ['Hat tutuldu!', `${MP.obj} hâlâ ${F[G.pf].n} elinde. ${time}`]
+      : X?.trk ? ['Konvoy ulaştı!', `${MP.obj} ikmale kavuştu. ${time}`]
+      : X ? ['Kuşatma yarıldı!', `Birliklerin kuzeye çıkmayı başardı. Süre: ${Math.floor(s / 60)} dk ${s % 60} sn.`]
+      : ['Hedef ele geçirildi!', `${MP.flag2 ? `${MP.flag2.n} ve ${MP.obj}` : MP.obj} artık ${F[G.pf].n} elinde. ${time}`]
+    : G.own[0] && MP.hold ? ['Bayrak düştü', 'Düşman mevziyi ele geçirdi. Bayrağın yanında her zaman birkaç birlik bırak ve yaklaşan düşmana ateşi topla.']
+      : G.t >= MP.lim ? ['Süre doldu', 'Hedef zamanında alınamadı. Yan mevzilerle oyalanma; bayrağa giden yolu aç ve oraya yüklen.']
+      : X?.trk && left ? ['Konvoy dağıldı', 'Çok fazla kamyon kaybettin. Yolun iki yanını temizle ve birkaç birliği kamyonların yanında tut.']
+      : X && left ? ['Kuşatma kapandı', 'Çıkışa yetecek kadar birlik kalmadı. Köprüyü hızlı aç, sonra herkesi birlikte kuzeye yürüt.']
+      : ['Cephe çöktü', MP.hold ? 'Bütün birlikler kaybedildi. Siperlerden çıkma; düşmanı tanksavar ve makineli tüfeklerin önüne çek.'
+        : 'Bütün birlikler kaybedildi. Topçuyu geride tut, tanksavar toplarını önce piyadeyle temizle ve özel yeteneği doğru anda kullan.'];
+  show(h, p, [['Tekrar oyna', 'again', 1], ['Menü', 'menu']]);
 }
 
 box.addEventListener('click', e => {
@@ -147,7 +163,7 @@ document.addEventListener('visibilitychange', () => power(!document.hidden));
 bP.onclick = () => {
   if (S.G.st !== 'play' || !ov.hidden) return;
   S.paused = true; S.aim = false; S.hudT = 0; snd('click');
-  show('Oyun duraklatıldı', `Hedef: ${S.MP.obj}.`, [['Devam et', 'go', 1], ['Baştan başla', 'again'], [sndL(), 'snd'], ['Menü', 'menu']]);
+  show('Oyun duraklatıldı', task(S.MP)[1], [['Devam et', 'go', 1], ['Baştan başla', 'again'], [sndL(), 'snd'], ['Menü', 'menu']]);
 };
 bAb.onclick = () => {
   if (S.G.st !== 'play' || S.paused) return;
@@ -197,7 +213,7 @@ function tap(e) {
   if (S.aim) { S.aim = false; useAb('p', x, y); S.hudT = 0; return; }
 
   let best = null, bd = 22 / S.cam.z; // en az 44 piksellik dokunma alanı
-  for (const u of G.U) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd) { bd = d; best = u; } }
+  for (const u of G.U) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd && !(u.s === 'p' && u.t === 'trk')) { bd = d; best = u; } }
   if (best && best.s === 'p') { S.sel.has(best.id) ? S.sel.delete(best.id) : S.sel.add(best.id); S.hudT = 0; snd('sel'); return; }
 
   const sel = G.U.filter(u => S.sel.has(u.id));

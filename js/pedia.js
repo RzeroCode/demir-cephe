@@ -24,6 +24,7 @@ export const PEDIA = {
     '105 mm obüs': { y: '1941', s: 'M2A1 · menzil yaklaşık 11 km · 2,3 ton', d: 'ABD tümenlerinin ana topçu silahı. Gelişmiş telsiz ağı ve hesap yöntemleri sayesinde ayrı bataryaların mermileri aynı hedefe aynı anda düşürülebiliyordu.' },
     '57 mm tanksavar': { y: '1942', s: 'M1 · 57 mm · yaklaşık 1,2 ton', d: 'İngiliz 6 librelik topunun ABD’de üretilen türü. Normandiya’da orta tanklara karşı iş gördü, fakat Tiger ve Panther’in ön zırhına karşı çoğu zaman yetersiz kaldı.' },
     'Ranger mangası': { y: '6 Haziran 1944', s: 'M1 Garand, BAR, bangalor torpidosu', d: 'Özel eğitimli hücum birlikleri. Omaha Sahili’nde tıkanan ilerleyişi yeniden başlatanlar arasındaydılar; bir bölümü de Pointe du Hoc’un dik kayalıklarına halat ve merdivenlerle tırmandı.' },
+    'GMC kamyonu': { y: '1941–1945', s: 'CCKW · 2,5 ton · 6 tekerlekten çekiş', d: 'ABD ordusunun temel yük kamyonuydu; yarım milyondan fazla üretildi. Cepheye yakıt, cephane ve yiyecek taşıdı, 1944 yazında Fransa’daki “Red Ball Express” ikmal hattının belkemiği oldu.' },
     'M18 Hellcat': { y: '1944', s: '76 mm top · 5 kişi · 80 km/sa’in üzerinde', d: 'Savaşın en hızlı paletli zırhlı aracı. Zırhı çok inceydi; vurup yer değiştirerek hayatta kalıyordu. 705. Tank Avcısı Taburu’nun Hellcat’leri Bastogne savunmasında savaştı.' }
   },
   uk: {
@@ -61,7 +62,7 @@ export const roster = f => {
     const own = [m.A, m.D, ...Object.values(m.xs || {})].flat().filter(e => F[f].k[e[3]]).map(e => [e[0], e[3]]);
     for (const [n, t] of new Map([...Object.entries(m.nm[f] || {}), ...own].map(([t, n]) => [n, t]))) {
       const u = l.find(q => q.n === n);
-      if (u) u.m += ', ' + m.n; else l.push({ t, n, m: m.n });
+      if (u) { if (u.m && !u.m.split(', ').includes(m.n)) u.m += ', ' + m.n; } else l.push({ t, n, m: m.n });
     }
   }
   return l;

@@ -1,9 +1,10 @@
 # Demir Cephe
 
-Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır ve kuzeydeki hedefi ele geçir.
+Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Üs kurma yok: birliklerini seç, yürüt, saldır; cephesine göre hedefi ele geçir ya da savun.
 
 - **4 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var.
-- **19 tarihi cephe:** Kızıl Ordu, ABD ve Wehrmacht 7'şer, Britanya 5 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Berlin'e.
+- **30 tarihi savaş:** Kızıl Ordu, ABD ve Wehrmacht 8'er, Britanya 6 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Berlin'e.
+- **6 görev türü:** taarruz, savunma, çifte hedef, süreli taarruz, konvoy ve kuşatmadan çıkış. Hangi cephede hangisinin oynanacağını tarih belirler.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 
 ## Çalıştırma
@@ -42,7 +43,7 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 
 ## Sık yapılan değişiklikler
 
-**Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu). Cephenin zorluğu `maps.js` içindeki `z`, `xs` ve `xd` ile ayarlanır; `node tools/sim.mjs 30` dört ayrı botla ölçer.
+**Denge ayarı:** `js/units.js` içindeki `T` (temel değerler), `M` (kim kime ne kadar hasar verir) ve `DEF` (savunan tarafın bonusu). Cephenin zorluğu `maps.js` içindeki `z`, `xs` ve `xd` ile ayarlanır; `node tools/sim.mjs 30` dört ayrı botla ölçer. Savunma ve diğer görevlerde aynı iş `A`, `D` ve `waves` ile yapılır.
 
 **Tek bir modelin değerleri:** `js/factions.js` içinde ilgili ordunun `k` listesi. Örneğin `'Panther': { hp: 195, spd: 31 }`; yazılmayan değer `T`'den gelir. Anahtar, birliğin oyundaki adıdır.
 
@@ -61,9 +62,14 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 | `A`, `D` | saldıran ve savunan birlikler: `[tür, x, y]`; aynı türün ikinci modeli için sona adı yazılır: `['tank', 300, 785, 'M4A1(76) Sherman']` |
 | `z` | oyuncunun ordusuna göre zorluk, ör. `{ su: 3, de: 2 }` (1 kolay, 4 çok zor); takviye sayısını da belirler |
 | `wave`, `wt` | takviye birlikleri ve ilkinin en geç geliş saniyesi (oyuncu bayrağa yaklaşırsa hemen gelir) |
+| `hold` | savunma görevi: bayrağı bu kadar saniye koru. Düşman (`D`) kuzeyden saldırır, mevzi bonusu oyuncunundur |
+| `lim` | süreli taarruz: bayrağı bu kadar saniyede al |
+| `flag2` | çifte hedef: `{ x, y, n }` ikinci bayrak, ikisi de alınır |
+| `exit` | `{ n }`: en az n birlik `flag` noktasından çıkar; `{ n, trk: 1 }`: en az n konvoy kamyonu (`trk`) oraya ulaşır |
+| `waves`, `wi` | `wave` yerine sırayla gelen ayrı dalgalar ve aralarındaki saniye; birlik `[tür, x, y, model]`, `y` yazılırsa yandan ya da arkadan gelebilir |
 | `only` | isteğe bağlı: cepheyi yalnızca bu ordu oynar |
 | `xs`, `xd` | isteğe bağlı: oyuncu belli bir orduysa saldırana (`xs`) ya da savunana (`xd`) eklenen birlikler |
 
-Koordinat sistemi 600 × 900; oyuncu güneyden (aşağıdan) kuzeye saldırır.
+Koordinat sistemi 600 × 900; oyuncu hep güneydedir (aşağıda). Var olan bir arazide yeni görev için `maps.js` sonundaki örnekler gibi haritayı yay (`...bas`), savunmada `turn()` ile 180° döndür.
 
 **Yeni birlik türü:** `units.js` içinde `T` ve `M`'ye ekle, `factions.js` içinde orduların `u` listesine adını yaz, `render.js` içindeki `unit()` fonksiyonuna çizimini ekle.

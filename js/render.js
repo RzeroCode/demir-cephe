@@ -4,6 +4,7 @@ import { W, H, T, V, ST } from './units.js';
 import { F } from './factions.js';
 import { LOOK } from './looks.js';
 import { dc } from './terrain.js';
+import { flags } from './maps.js';
 
 export const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');
@@ -119,11 +120,12 @@ function unit(u) {
     ctx.fillStyle = d; barrel(0, st.gl, L); ctx.fillRect(1, -2.4, 4, 4.8);
     if (L.whl) { ctx.fillRect(0, -6.5, 5, 2); ctx.fillRect(0, 4.5, 5, 2); ctx.fillStyle = c; ctx.fillRect(5, -4.5, 2, 9); }
     soldier(-5, -5, c, d); soldier(-5, 5, c, d);
-  } else if (L.truck) { // Katyuşa kamyonu
+  } else if (L.truck) { // Katyuşa ya da brandalı konvoy kamyonu (load: branda rengi)
     ctx.fillStyle = d; ctx.fillRect(-12, -7, 4, 2.5); ctx.fillRect(-12, 4.5, 4, 2.5); ctx.fillRect(5, -7, 4, 2.5); ctx.fillRect(5, 4.5, 4, 2.5);
     ctx.fillStyle = c; ctx.fillRect(4, -5, 9, 10); ctx.fillStyle = 'rgba(30,40,50,.6)'; ctx.fillRect(10, -4, 2, 8);
-    ctx.fillStyle = d; ctx.fillRect(-13, -6, 16, 12); ctx.strokeStyle = c; ctx.lineWidth = 1.2;
-    for (const y of [-4, -1.3, 1.3, 4]) { ctx.beginPath(); ctx.moveTo(-12, y); ctx.lineTo(3, y); ctx.stroke(); }
+    ctx.fillStyle = L.load || d; ctx.fillRect(-13, -6, 16, 12); ctx.strokeStyle = L.load ? d : c; ctx.lineWidth = 1.2;
+    if (L.load) for (const x of [-12.4, -7.5, -2.5, 2.4]) { ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x, 6); ctx.stroke(); }
+    else for (const y of [-4, -1.3, 1.3, 4]) { ctx.beginPath(); ctx.moveTo(-12, y); ctx.lineTo(3, y); ctx.stroke(); }
   } else gun(f, L, st.gl);
   ctx.restore();
   const mh = u.mh || st.hp;
@@ -173,13 +175,20 @@ export function draw() {
   }
 
   // hedef bayrağı
-  const fl = MP.flag;
+  flags(MP).forEach((fl, i) => {
   ctx.strokeStyle = '#f2e6b866'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(fl.x, fl.y, 45, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  if (MP.exit) { // çıkış noktası: ileri okları
+    ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const y of [-12, 2, 16]) { ctx.beginPath(); ctx.moveTo(fl.x - 12, fl.y + y + 8); ctx.lineTo(fl.x, fl.y + y - 4); ctx.lineTo(fl.x + 12, fl.y + y + 8); ctx.stroke(); }
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    return;
+  }
   ctx.strokeStyle = '#2b2620'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(fl.x, fl.y - 30); ctx.stroke();
-  const own = G.st === 'menu' ? null : G.cap >= .5 ? G.pf : G.ef;
+  const own = G.st === 'menu' ? null : G.cap[i] >= .5 === !MP.hold ? G.pf : G.ef;
   ctx.fillStyle = own ? F[own].c[0] : '#d9d2bc';
   ctx.beginPath(); ctx.moveTo(fl.x, fl.y - 30); ctx.lineTo(fl.x + 20, fl.y - 24); ctx.lineTo(fl.x, fl.y - 18); ctx.fill();
   if (own) { ctx.save(); ctx.translate(fl.x + 7, fl.y - 24); emblem(F[own].em, .55); ctx.restore(); }
+  });
 
   // birlikler
   for (const u of G.U) if (S.sel.has(u.id) && u.mv && !u.tg) { ctx.strokeStyle = '#f2e6b866'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(u.tx, u.ty); ctx.stroke(); }

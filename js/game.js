@@ -3,24 +3,26 @@
 import { S, toast } from './state.js';
 import { W, H, T, V, M, DEF, ST, typ } from './units.js';
 import { F } from './factions.js';
-import { MAPS } from './maps.js';
+import { MAPS, flags } from './maps.js';
 import { dg, stamp, inForest, inHouse, inRiver, inHedge, inMine, inSmoke, onHill } from './terrain.js';
 import { snd } from './sound.js';
 
 export const RNG = u => ST(u.f, u.t, u.n).rng * (onHill(u) ? 1.2 : 1);
 export const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const name = (mp, f, t, n) => F[f].k[n] ? n : mp.nm[f]?.[t] || F[f].u[t]; // n: dizilişte yazılan model, öbür orduda yoksa sayılmaz
+const dug = mp => mp.hold ? 'p' : 'e'; // mevzideki taraf
+const flagD = (u, mp) => mp.exit?.trk ? Infinity : Math.min(...flags(mp).map(f => d2(u, f))); // konvoyun hedefi zaten dost elinde
 const byId = id => S.G.U.find(u => u.id === id);
 
 export function newGame(m, pf) {
   const mp = MAPS[m], ef = mp.s.find(s => s !== pf);
   let id = 1;
   const mk = (s, f, t0, x, y, n0) => {
-    const t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === 'e' ? DEF.hp : 1);
+    const t = typ(f, t0, mp.nm), n = name(mp, f, t, n0), hp = ST(f, t, n).hp * (s === dug(mp) ? DEF.hp : 1);
     return { id: id++, s, f, t, n, x, y, hp, mh: hp, a: s === 'p' ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y, px: x, py: y, tg: 0, cd: Math.random(), ag: false };
   };
-  const U = [...mp.A, ...mp.xs?.[pf] || [], ...F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...mp.xd?.[pf] || [], ...F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
-  return { m, pf, ef, U, nid: id, t: 0, cap: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
+  const U = [...mp.A, ...mp.xs?.[pf] || [], ...!mp.hold && F[pf].ex?.A || []].map(e => mk('p', pf, ...e)).concat([...mp.D, ...mp.xd?.[pf] || [], ...!mp.hold && F[ef].ex?.D || []].map(e => mk('e', ef, ...e)));
+  return { m, pf, ef, U, nid: id, t: 0, cap: flags(mp).map(() => 0), own: flags(mp).map(() => 0), out: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
 }
 
 function nearestFoe(u, maxd, useMin) {
@@ -65,7 +67,7 @@ function fire(u, v) {
   const st = ST(u.f, u.t, u.n);
   u.cd = st.rof * (.85 + Math.random() * .3);
   u.a = Math.atan2(v.y - u.y, v.x - u.x);
-  const gx = u.x + Math.cos(u.a) * st.gl, gy = u.y + Math.sin(u.a) * st.gl, ed = u.s === 'e' ? DEF.dmg : 1;
+  const gx = u.x + Math.cos(u.a) * st.gl, gy = u.y + Math.sin(u.a) * st.gl, ed = u.s === dug(S.MP) ? DEF.dmg : 1;
   S.fx.push({ k: 'mf', x: gx, y: gy, a: u.a, l: .09, m: .09, r: u.t === 'inf' || u.t === 'mg' ? 3 : u.t === 'art' ? 9 : 7 });
   if (u.t === 'art') {
     const rk = st.salvo > 1, sp = rk ? 70 : st.spr;
@@ -123,11 +125,11 @@ function aiAb(P, E) {
 
 // Düşman yapay zekâsı: hedefleri ve yürüyüşü belirler; atış ve hareket update içinde, oyuncununkiyle aynı yoldan işler.
 function think() {
-  const G = S.G, fl = S.MP.flag, P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
+  const G = S.G, MP = S.MP, fl = MP.flag, P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
   if (!P.length) return;
   if (G.ab.e <= 0) aiAb(P, E);
-  const raider = best(P.filter(p => d2(p, fl) < 120), p => -d2(p, fl)); // bayrağa giren birlik: herkes ona yüklenir
-  const all = G.wave >= waves(G) && G.t > G.wn; // takviyeler bitti: genel karşı taarruz
+  const raider = best(P.filter(p => flagD(p, MP) < 120), p => -flagD(p, MP)); // bayrağa giren birlik: herkes ona yüklenir
+  const all = MP.hold || G.wave >= waves(G) && G.t > G.wn; // takviyeler bitti ya da oyuncu savunuyor: genel taarruz
   for (const u of E) {
     const st = ST(u.f, u.t, u.n), rg = RNG(u), foe = nearestFoe(u, all ? 2000 : 340), d = foe ? d2(u, foe) : Infinity;
     if (d < 220 || raider || all) u.ag = true;
@@ -137,7 +139,8 @@ function think() {
       v => u.t === 'art' ? crowd(v, P, 30, M.art, st.dmg) : Math.min(1, st.dmg * M[u.t][v.t] * cover(v) / v.hp) - d2(u, v) / 1e4);
     u.tg = t ? t.id : 0;
     if (t) continue;
-    const c = u.t === 'art' ? null : raider || foe;
+    // oyuncu savunurken kimi bayrağa, kimi yakınındaki birliğe yürür
+    const c = MP.hold ? (u.id % 2 && d < 260 ? foe : fl) : u.t === 'art' ? null : raider || foe;
     [u.tx, u.ty] = route(u, c || { x: u.px, y: u.py }); // temas yoksa mevziye döner
   }
 }
@@ -154,25 +157,34 @@ function route(u, c) {
   return [u.x, u.y];
 }
 
-const waves = G => Math.min(3, MAPS[G.m].z[G.pf]); // takviye sayısı cephenin zorluğuna bağlı
+const waves = G => MAPS[G.m].waves?.length ?? Math.min(3, MAPS[G.m].z[G.pf]); // takviye sayısı: yazılmadıysa cephenin zorluğu kadar
+
+// Konvoy kendiliğinden hedefe gider, yakınında düşman varken bekler.
+function convoy() {
+  for (const u of S.G.U) if (u.t === 'trk') {
+    const c = S.G.U.some(e => e.s === 'e' && d2(u, e) < 150) ? u : S.MP.flag;
+    u.tx = c.x; u.ty = c.y;
+  }
+}
 
 /* ana güncelleme */
 export function update(dt) {
   const G = S.G, MP = S.MP;
   if (G.ab.p > 0 && G.ab.p <= dt) snd('ready');
   G.t += dt; G.ab.p -= dt; G.ab.e -= dt; G.ur.p -= dt; G.ur.e -= dt;
-  if ((G.ai -= dt) <= 0) { G.ai = .4; think(); }
+  if ((G.ai -= dt) <= 0) { G.ai = .4; think(); if (MP.exit?.trk) convoy(); }
   for (const z of G.zones) z.l -= dt;
   G.zones = G.zones.filter(z => z.l > 0);
 
   // takviye dalgası: süresi dolunca ya da oyuncu bayrağa yaklaşınca gelir
-  if (G.wave < waves(G) && (G.t > G.wn || !G.wave && G.U.some(u => u.s === 'p' && d2(u, MP.flag) < 170))) {
-    G.wave++; G.wn = G.t + 30; snd('alarm');
-    MP.wave.forEach(([t0, x], i) => {
-      const t = typ(G.ef, t0, MP.nm), n = name(MP, G.ef, t), hp = ST(G.ef, t, n).hp;
-      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: -20 - i * 10, hp, mh: hp, a: Math.PI / 2, tx: x, ty: 140, px: MP.flag.x + (i % 3 - 1) * 30, py: MP.flag.y + 20, tg: 0, cd: 1, ag: true, wv: 1 });
+  if (G.wave < waves(G) && (G.t > G.wn || !G.wave && !MP.hold && G.U.some(u => u.s === 'p' && flagD(u, MP) < 170))) {
+    const L = MP.waves?.[G.wave] || MP.wave, [, x0, y0] = L[0];
+    G.wave++; G.wn = G.t + (MP.wi || 30); snd('alarm');
+    L.forEach(([t0, x, y, n0], i) => {
+      const t = typ(G.ef, t0, MP.nm), n = name(MP, G.ef, t, n0), hp = ST(G.ef, t, n).hp;
+      G.U.push({ id: G.nid++, s: 'e', f: G.ef, t, n, x, y: y ?? -20 - i * 10, hp, mh: hp, a: y > H / 2 ? -Math.PI / 2 : Math.PI / 2, tx: x, ty: y ?? 140, px: MP.flag.x + (i % 3 - 1) * 30, py: MP.flag.y + 20, tg: 0, cd: 1, ag: true, wv: 1 });
     });
-    toast(F[G.ef].n + ' takviyesi kuzeyden geliyor!');
+    toast(y0 ? `Düşman ${x0 < 50 || x0 > W - 50 ? 'yandan' : 'arkadan'} saldırıyor!` : MP.hold ? 'Düşman yeni bir dalgayla saldırıyor!' : F[G.ef].n + ' takviyesi kuzeyden geliyor!');
   }
 
   // oyuncunun ikinci kademesi
@@ -196,8 +208,8 @@ export function update(dt) {
 
     // hareket
     const dx = u.tx - u.x, dy = u.ty - u.y, dist = Math.hypot(dx, dy);
-    u.mv = dist > 2;
-    if (u.mv && st.spd) {
+    u.mv = dist > 2 && st.spd > 0;
+    if (u.mv) {
       let m = MP.slow || 1;
       if (inForest(u.x, u.y)) m *= foot ? .8 : .5;
       if (inHedge(u.x, u.y)) m *= foot ? .65 : .3;
@@ -235,9 +247,9 @@ export function update(dt) {
     if (a.s !== b.s) continue;
     const d = d2(a, b), r = (T[a.t].r + T[b.t].r) * .8;
     if (d < r && d > 0) {
-      const p = (r - d) / 2, ux = (a.x - b.x) / d, uy = (a.y - b.y) / d;
-      if (T[a.t].spd) { a.x += ux * p; a.y += uy * p; }
-      if (T[b.t].spd) { b.x -= ux * p; b.y -= uy * p; }
+      const p = (r - d) / 2, ux = (a.x - b.x) / d, uy = (a.y - b.y) / d, ta = a.t === 'trk', tb = b.t === 'trk'; // konvoya yol verilir
+      if (T[a.t].spd && (!ta || tb)) { a.x += ux * p; a.y += uy * p; }
+      if (T[b.t].spd && (!tb || ta)) { b.x -= ux * p; b.y -= uy * p; }
     }
   }
   for (const u of G.U) { u.x = Math.max(8, Math.min(W - 8, u.x)); if (!u.wv || u.y > 0) u.y = Math.max(8, Math.min(H - 8, u.y)); }
@@ -272,13 +284,27 @@ export function update(dt) {
   G.U = G.U.filter(u => u.hp > 0);
   if (G.wr.length > 40) G.wr.splice(0, G.wr.length - 40);
 
-  // ele geçirme ve oyun sonu
-  const pn = G.U.some(u => u.s === 'p' && d2(u, MP.flag) < 45), en = G.U.some(u => u.s === 'e' && d2(u, MP.flag) < 90);
-  if (pn && !en) G.cap = Math.min(1, G.cap + dt / 20);
-  else if (en && !pn) G.cap = Math.max(0, G.cap - dt / 8);
-  const P = G.U.filter(u => u.s === 'p').length, E = G.U.filter(u => u.s === 'e').length;
-  if (G.cap >= 1 || (E === 0 && G.wave >= waves(G))) finish(true);
-  else if (P === 0) finish(false);
+  // çıkış noktasına ulaşanlar: kuşatmadan çıkan birlikler ya da konvoy kamyonları
+  const X = MP.exit, goes = u => u.s === 'p' && (u.t === 'trk') === !!X.trk;
+  if (X) G.U = G.U.filter(u => {
+    if (!goes(u) || d2(u, MP.flag) > 45) return true;
+    S.sel.delete(u.id); G.out++; toast(`${X.trk ? 'Hedefe ulaşan kamyon' : 'Kuşatmadan çıkan birlik'}: ${G.out}/${X.n}`);
+  });
+
+  // ele geçirme: cap saldıranın payı; 1 olunca bayrak onundur, yarının altına inince geri gider
+  const at = MP.hold ? 'e' : 'p';
+  if (!X) flags(MP).forEach((f, i) => {
+    const a = G.U.some(u => u.s === at && d2(u, f) < 45), b = G.U.some(u => u.s !== at && d2(u, f) < 90);
+    if (a && !b) G.cap[i] = Math.min(1, G.cap[i] + dt / 20);
+    else if (b && !a) G.cap[i] = Math.max(0, G.cap[i] - dt / 8);
+    if (G.cap[i] >= 1) G.own[i] = 1; else if (G.cap[i] < .5) G.own[i] = 0;
+  });
+
+  // oyun sonu
+  const P = G.U.some(u => u.s === 'p' && u.t !== 'trk'), E = G.U.some(u => u.s === 'e');
+  const won = X ? G.out >= X.n : MP.hold ? G.t >= MP.hold && !G.own[0] : G.own.every(Boolean);
+  if (won || (!E && G.wave >= waves(G))) finish(true);
+  else if (!P || G.t >= MP.lim || MP.hold && G.own[0] || X && G.out + G.U.filter(goes).length < X.n) finish(false);
 }
 
 function finish(win) { S.G.st = 'end'; S.G.win = win; S.paused = true; S.aim = false; snd(win ? 'win' : 'lose'); }

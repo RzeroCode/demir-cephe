@@ -2,11 +2,12 @@
 
 Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Düz HTML, CSS ve ES modülleri; **derleme adımı, paket yöneticisi ve bağımlılık yok** (bunları ekleme). Dosya yapısı ve harita ekleme rehberi için `README.md`'ye bak.
 
-## Şu anki durum (18 Aralık 2026)
+## Şu anki durum (19 Aralık 2026)
 
 Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
 
-- 4 ordu, 19 cephe: Kızıl Ordu, ABD ve Wehrmacht 7'şer, Britanya 5. `only` alanı olan 12 cepheyi yalnızca saldıran Müttefik ordusu oynar; Almanya'nın sayısı böylece 7'de kalır.
+- 4 ordu, 30 savaş: Kızıl Ordu, ABD ve Wehrmacht 8'er, Britanya 6. `only` alanı olan cepheyi tek ordu oynar.
+- Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad ve Volokolamsk, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein ve Monte Cassino); çifte hedef (`flag2`: Bagration, Tobruk); süreli taarruz (`lim`: Remagen); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin).
 - Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
@@ -14,7 +15,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %91-100, orta %66-86, zor %42-60, çok zor %18-37. Kullanıcı eski sürümde her cepheyi 2 dakikadan kısa sürede kazanmıştı; yeni yapay zekâyı henüz denemedi.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %86-100, orta %67-86, zor %43-56, çok zor %27-36. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri bunun için eklendi, onları henüz denemedi.
 - Ansiklopedi ve cephe metinlerindeki tarihi bilgiler kaynaktan tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
@@ -35,7 +36,8 @@ Açık konular:
 - Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
 - Birliğin kimliği adıdır (`u.n`, ör. `Panther`): değer, çizim ve ansiklopedi bu adla bulunur. Değeri `ST(u.f, u.t, u.n)` ile oku. İki araç aynı değerde ya da görünüşte olamaz; `tools/check.mjs` denetler. Çizim değiştirince `tools/units.html`'e bak.
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
-- Koordinat sistemi 600 × 900. Oyuncu güneyden (aşağıdan) kuzeye saldırır, düşman savunur.
+- Koordinat sistemi 600 × 900. Oyuncu hep güneydedir (aşağıda). Taarruzda kuzeye saldırır; savunmada (`hold`) düşman kuzeyden gelir, dizilişteki `A` yine oyuncu, `D` yine düşmandır.
+- Aynı arazide başka görev için haritayı kopyalama: `maps.js` sonundaki gibi `...MAPS.x` ile yay, savunmada `turn()` ile döndür.
 - Arazi her harita yüklendiğinde bir kez `terrain.js` içinde çizilir (`bake`); kalıcı izler (krater, palet) ayrı bir katmanda. Her karede sadece bu hazır katman çizilir, bunu bozma.
 
 ## Oyun ve içerik kuralları
@@ -48,10 +50,10 @@ Açık konular:
 
 ## Denge notları
 
-- Düşman yapay zekâsı `game.js` içindeki `think()`: oyuncu gibi `tg`, `tx`, `ty` verir. Komşusunu uyarır, ateşi toplar, kendisini döven topçuya yürür, bayrağa girene yüklenir, takviyeler bitince genel taarruza geçer. Pasif kalmasın; `tools/check.mjs` denetler.
-- Takviye sayısı `z` kadardır (en çok 3); ilki oyuncu bayrağa yaklaşınca hemen gelir. Bayrak 20 saniyede alınır.
-- `sim.mjs` dört bot oynatır. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.
-- Savunan tarafın (yapay zekâ) mevzi bonusu `DEF` içinde (%35 can, %20 hasar). Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
+- Düşman yapay zekâsı `game.js` içindeki `think()`: oyuncu gibi `tg`, `tx`, `ty` verir. Komşusunu uyarır, ateşi toplar, kendisini döven topçuya yürür, bayrağa girene yüklenir, takviyeler bitince genel taarruza geçer. Oyuncu savunuyorsa baştan taarruzdadır: yarısı bayrağa, yarısı yakınındaki birliğe yürür. Pasif kalmasın; `tools/check.mjs` denetler.
+- Takviye sayısı `z` kadardır (en çok 3); ilki oyuncu bayrağa yaklaşınca hemen gelir. `waves` yazılan cephede dalgalar tek tek bellidir. Bayrak 20 saniyede alınır.
+- `sim.mjs` taarruzda dört, savunmada üç bot oynatır; savunmada `hücum` hiç emir vermez ve hiçbir cephede kazanmamalı. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.
+- Savunan tarafın mevzi bonusu `DEF` içinde (%35 can, %20 hasar); savunma görevinde oyuncunundur. Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
 - Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D`, `xs` ve `xd` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Britanya dışındakiler eşit.
@@ -59,9 +61,10 @@ Açık konular:
 
 ## Sonraki fikirler (öncelik sırasız)
 
-- Sis (fog of war), birlik seviyesi/deneyim, mühimmat ve ikmal.
-- Haritaya özel tarihi senaryolar ve birden fazla hedef.
-- Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Midway, Leningrad, Kasserine).
+- Sefer: cepheler tarih sırasıyla bağlanır, sağ kalan birlik tecrübe kazanıp sonrakine geçer (kullanıcı sıraya koydu).
+- Yeni ordular (Japonya, İtalya, Fransa) ve haritalar (Midway, Leningrad, Kasserine) (kullanıcı sıraya koydu).
+- Mühimmat ve ikmal.
+- Kullanıcı istemedi, önerme: yıldız ve kayıt, kuvvet seçimi, sis ve gece.
 
 ## Önizleme
 

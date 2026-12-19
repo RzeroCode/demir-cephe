@@ -39,6 +39,7 @@ export const F = {
       '105 mm obüs': { rof: 3.15 },
       'Browning takımı': { spd: 18 },
       'Piyade mangası': { rng: 82, rof: .77 },
+      'GMC kamyonu': {},
       'Ranger mangası': { hp: 48, spd: 23, rng: 82, rof: .72 }
     },
     tr: ['Sherman ve piyade daha seri ateş eder.', 'Obüsler daha hızlı dolar.', 'Ağır tank yerine tank avcıları, 1944 yazından sonra uzun toplu Sherman’ları vardır.'],

@@ -2,7 +2,7 @@
 // Tank: trk [yarım boy, yarım en, palet eni], hull / tur gövde ve taretin yarısı [x, y] (öbür yarısı aynalanır),
 // gw: namlu kalınlığı, mb: namlu ağzı freni, cup: kapaklar [x, y, r], add: iki yandaki parçalar [x, y, en, boy],
 // sk: yan zırh (Schürzen), tsk: taret çevresinde zırh, open: üstü açık taret, camo: kamuflaj rengi, em: amblem [x, ölçek].
-// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, truck: roketatar kamyonu.
+// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, truck: kamyon (load: branda rengi; yoksa roketatar).
 // Asker: h miğfer, b üniforma rengi, mk miğfer işareti. Makineli: gw namlu kalınlığı, whl tekerlekli ve kalkanlı.
 // Namlu ucu (gl) burada değil, units.js ve factions.js içindedir; atış alevi de oradan çıkar.
 const T34 = { trk: [13, 10, 4.5], hull: [[-12.5, 6], [6, 6], [13, 3.5]], add: [[-11, 8.5, 6, 2.4]] };
@@ -32,6 +32,7 @@ export const LOOK = {
   'Tiger II': { trk: [17, 13, 5.5], hull: [[-17, 8.5], [6, 8.5], [17.5, 4.5]], sk: 1, tur: [[-12, 5], [-5, 6.6], [7, 4], [9, 3]], gw: 3.2, mb: 1, cup: [[-5, -2.6, 2.2]], camo: '#75492f', em: [-14.5, .75] },
 
   'Katyuşa': { truck: 1 },
+  'GMC kamyonu': { truck: 1, load: '#a39a72' },
   'ZiS-3 topu': { shd: [[3, 0], [2, 8], [0, 8], [0, 0]], gw: 2.4, mb: 1 },
   '57 mm tanksavar': { shd: [[3, 0], [3, 7], [1, 9], [0, 0]], gw: 1.8 },
   '6 librelik tanksavar': { shd: [[4, 0], [4, 6], [2, 6], [1, 0]], gw: 1.8, mb: 1 },

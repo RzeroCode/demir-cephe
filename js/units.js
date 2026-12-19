@@ -12,25 +12,26 @@ export const T = {
   hvy:  { hp: 240, spd: 19, rng: 135, dmg: 32, rof: 3,   r: 15, gl: 20 },
   td:   { hp: 95,  spd: 35, rng: 140, dmg: 30, rof: 2.6, r: 13, gl: 20 },
   art:  { hp: 30,  spd: 12, rng: 270, min: 70, dmg: 32, rof: 4.5, r: 11, gl: 16, salvo: 1, spr: 24 },
-  at:   { hp: 45,  spd: 0,  rng: 140, dmg: 34, rof: 2.8, r: 11, gl: 16 }
+  at:   { hp: 45,  spd: 0,  rng: 140, dmg: 34, rof: 2.8, r: 11, gl: 16 },
+  trk:  { hp: 110, spd: 15, rng: 0,   dmg: 0,  rof: 9,   r: 12, gl: 0 } // silahsız konvoy kamyonu, kendi kendine ilerler
 };
 
 // Araç olan türler (mayın, bina, tekerlek izi, hareket cezası için).
-export const V = { tank: 1, hvy: 1, td: 1, art: 1 };
+export const V = { tank: 1, hvy: 1, td: 1, art: 1, trk: 1 };
 
 // Hasar çarpanları: M[saldıran][hedef].
 export const M = {
-  inf:  { inf: 1,   mg: 1,   tank: .15, hvy: .08, td: .2,  art: 1.2, at: 1.1 },
-  mg:   { inf: 1.5, mg: 1.3, tank: .04, hvy: .02, td: .06, art: 1.3, at: 1.2 },
-  tank: { inf: 1.2, mg: 1.3, tank: 1,   hvy: .6,  td: 1,   art: 1.3, at: 1.2 },
-  hvy:  { inf: 1.2, mg: 1.3, tank: 1.3, hvy: 1,   td: 1.2, art: 1.3, at: 1.2 },
-  td:   { inf: .6,  mg: .6,  tank: 1.5, hvy: 1.2, td: 1.4, art: 1,   at: 1 },
-  art:  { inf: 1,   mg: 1,   tank: .7,  hvy: .5,  td: .7,  art: 1,   at: 1 },
-  at:   { inf: .35, mg: .35, tank: 1.6, hvy: 1.1, td: 1.6, art: .8,  at: .6 },
-  bomb: { inf: 1,   mg: 1,   tank: 1,   hvy: .8,  td: 1,   art: 1,   at: 1 }
+  inf:  { inf: 1,   mg: 1,   tank: .15, hvy: .08, td: .2,  art: 1.2, at: 1.1, trk: .5 },
+  mg:   { inf: 1.5, mg: 1.3, tank: .04, hvy: .02, td: .06, art: 1.3, at: 1.2, trk: .4 },
+  tank: { inf: 1.2, mg: 1.3, tank: 1,   hvy: .6,  td: 1,   art: 1.3, at: 1.2, trk: 1.1 },
+  hvy:  { inf: 1.2, mg: 1.3, tank: 1.3, hvy: 1,   td: 1.2, art: 1.3, at: 1.2, trk: 1.1 },
+  td:   { inf: .6,  mg: .6,  tank: 1.5, hvy: 1.2, td: 1.4, art: 1,   at: 1, trk: 1 },
+  art:  { inf: 1,   mg: 1,   tank: .7,  hvy: .5,  td: .7,  art: 1,   at: 1, trk: .9 },
+  at:   { inf: .35, mg: .35, tank: 1.6, hvy: 1.1, td: 1.6, art: .8,  at: .6, trk: 1.1 },
+  bomb: { inf: 1,   mg: 1,   tank: 1,   hvy: .8,  td: 1,   art: 1,   at: 1, trk: 1 }
 };
 
-// Savunan tarafın mevzi bonusu.
+// Savunan tarafın mevzi bonusu (savunma görevinde oyuncunun).
 export const DEF = { hp: 1.35, dmg: 1.2 };
 
 // Birliğin değerleri: türün temel değerleri + ordudaki modelin (n: birlik adı) kendi değerleri. Önbellekli.
