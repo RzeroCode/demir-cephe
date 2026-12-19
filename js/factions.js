@@ -16,6 +16,8 @@ export const F = {
       'IS-2': { hp: 270, spd: 22, rng: 135, dmg: 50, rof: 4.6, gl: 28 },
       'SU-85': { hp: 122, spd: 32, rng: 134, dmg: 29, rof: 2.4, gl: 24 },
       'ZiS-3 topu': { rng: 140, dmg: 31, rof: 2.4, gl: 18 },
+      'SU-122': { hp: 100, spd: 26, rng: 225, dmg: 36, rof: 4.8, spr: 18, gl: 17 },
+      'ISU-152': { hp: 110, spd: 17, rng: 210, dmg: 46, rof: 7.8, spr: 20, bl: 38, gl: 19 },
       'Katyuşa': { salvo: 4, dmg: 13.4, rof: 6.1 },
       'Maxim takımı': { hp: 40, spd: 13 },
       'Piyade mangası': { hp: 46 }
@@ -38,6 +40,7 @@ export const F = {
       'M18 Hellcat': { hp: 78, spd: 48, rng: 138, dmg: 30, rof: 2.1, gl: 22 },
       '57 mm tanksavar': { rng: 135, dmg: 29, rof: 2.3, gl: 17 },
       '105 mm obüs': { rof: 3.15 },
+      'M7 Priest': { hp: 62, spd: 22, rng: 245, rof: 4, gl: 15 },
       'Browning takımı': { spd: 18 },
       'Piyade mangası': { rng: 82, rof: .77 },
       'GMC kamyonu': {},
@@ -58,6 +61,7 @@ export const F = {
       'Churchill': { hp: 290, spd: 15, rng: 118, dmg: 21, rof: 2.2, gl: 18 },
       '6 librelik tanksavar': { rng: 135, dmg: 30, rof: 2.2, gl: 17 },
       '25 librelik top': { dmg: 37, spr: 12, gl: 17 },
+      'Sexton': { hp: 62, spd: 21, rng: 250, dmg: 35, rof: 5.2, spr: 14, gl: 16 },
       'Vickers takımı': { spd: 14, rng: 104 },
       'Piyade mangası': { rng: 86 },
       'Paraşütçü mangası': { hp: 48, spd: 22, rng: 80, dmg: 5.5, rof: .8 }
@@ -78,6 +82,7 @@ export const F = {
       'Pak 40 tanksavarı': { rng: 143, dmg: 39, gl: 21 },
       '88 mm Flak': { hp: 60, rng: 165, dmg: 45, rof: 2.6, gl: 28 },
       'leFH 18 obüsü': { gl: 18 },
+      'Wespe': { hp: 50, spd: 24, rng: 245, rof: 5, gl: 14 },
       'MG 42 takımı': { rof: .176 },
       'Fallschirmjäger mangası': { hp: 48, rng: 80, dmg: 5.5, rof: .8 },
       'Volkssturm mangası': { hp: 28, rng: 65, dmg: 4, rof: 1.1 }

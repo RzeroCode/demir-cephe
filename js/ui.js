@@ -93,8 +93,8 @@ function pedia(f, name) {
   // üstte ordu sekmeleri; seçilen ordunun birlikleri sekmeye bağlı kutuda, sınıfına göre ayrılmış
   box.innerHTML = `<div class="top"><h2><small>Ansiklopedi</small>${esc(F[f].n)}</h2><button data-a="menu">Geri</button></div>` +
     `<div class="tabs" style="--c:${F[f].c[0]}">` + Object.entries(F).map(([k, x]) => tab(`data-f="${k}" aria-label="${esc(x.n)}"`, k === f, `<canvas width="72" height="48" aria-hidden="true"></canvas>${esc(x.sh)}`)).join('') + '</div><div class="roster">' +
-    [['Piyade', GR.inf], ['Zırhlı araçlar', GR.arm], ['Toplar ve kamyon', [...GR.art, 'trk']]].map(([h, ts]) => [h, list.filter(q => ts.includes(q.t))]).filter(([, l]) => l.length).map(([h, l]) =>
-      `<h4>${l.some(q => q.t === 'trk') || h[0] !== 'T' ? h : 'Toplar'}</h4><div class="units">` + l.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, esc(q.n))).join('') + '</div>').join('') + '</div>' +
+    [['Piyade', GR.inf], ['Araçlar', [...GR.arm, 'trk']], ['Topçu', GR.art]].map(([h, ts]) => [h, list.filter(q => ts.includes(q.t))]).filter(([, l]) => l.length).map(([h, l]) =>
+      `<h4>${h}</h4><div class="units">` + l.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, esc(q.n))).join('') + '</div>').join('') + '</div>' +
     `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
     `<p class="txt">${esc(p.d)}</p>` +
     `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · ${st.dmg ? `hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış` : 'silahsız'} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
