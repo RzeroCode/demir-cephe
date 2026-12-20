@@ -6,7 +6,7 @@ export const S = {
   sel: new Set(),
   fx: [],
   paused: true,
-  aim: false,
+  aim: false, // true: özel yetenek, uçak adı: hava saldırısı hedef bekliyor
   cam: { x: 300, y: 450, z: 1 }, // kamera: bakılan nokta ve yakınlık (CSS pikseli / harita birimi)
   hudT: 0,
   msg: { t: '', l: 0 }

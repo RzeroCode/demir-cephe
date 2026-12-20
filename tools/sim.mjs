@@ -10,7 +10,7 @@ import { availableParallelism } from 'node:os';
 
 const g = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : g, apply: () => g, set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => g }) };
-const { S } = await import('../js/state.js'), { MAPS, flags } = await import('../js/maps.js'), { newGame, update, useAb, d2, RNG } = await import('../js/game.js'), { M } = await import('../js/units.js');
+const { S } = await import('../js/state.js'), { MAPS, flags } = await import('../js/maps.js'), { newGame, update, useAb, callAir, d2, RNG } = await import('../js/game.js'), { PLANES, SQ } = await import('../js/air.js'), { M } = await import('../js/units.js');
 
 const near = (a, L) => L.reduce((b, v) => !b || d2(a, v) < d2(a, b) ? v : b, null);
 const go = (u, x, y) => { u.tg = 0; u.tx = x + (u.id % 5 - 2) * 22; u.ty = y + (u.id % 3 - 1) * 22; };
@@ -50,6 +50,12 @@ const HOLD = {
     }
   },
   hücum() {}
+};
+// Hava: sortisi varsa temas başlayınca hedefe saldırır; düşman uçağı yoldayken avcısını yarı olasılıkla yetiştirir (gerçek oyuncu da her zaman fark etmez).
+const fly = (G, P, e) => {
+  const A = G.air.p, L = SQ(G.m, G.pf).l, ftr = L.find(n => PLANES[n].r === 'ftr'), hits = L.filter(n => n !== ftr), z = G.air.q.find(z => z.s === 'e' && !z.bot);
+  if (z) { z.bot = 1; if (ftr && A.n > 0 && A.pt <= 0 && Math.random() < .5) callAir('p', ftr); }
+  if (e && hits.length && A.n > 0 && A.cd <= 0 && P.some(p => d2(p, e) < 260)) callAir('p', hits[Math.random() * hits.length | 0], e.x, e.y);
 };
 const BOTS = {
   odak(G, P, E, m) {
@@ -105,9 +111,9 @@ function run(m, f, N) {
           const P = G.U.filter(u => u.s === 'p' && u.t !== 'trk' && !(wait && u.py < 300)), E = G.U.filter(u => u.s === 'e');
           bot(G, P, E, m);
           const e = b === 'şerit' ? E.find(u => u.t === 'at') || E[0] : near(near(mp.flag, P), E);
+          if (!(mp.hold && b === 'hücum')) fly(G, P, e);
           if (mp.hold && b === 'hücum') ;
           else if (G.ab.p <= 0 && mp.hold && f === 'uk') { if (e && d2(e, mp.flag) < 200) useAb('p', mp.flag.x, mp.flag.y - 30); } // sis kendi mevzisine
-          else if (f === 'jp') { if (G.ab.p <= 0 && e && P.some(p => d2(p, e) < 260)) useAb('p', e.x, e.y + 50); } // düşmanın arkasına değil yanına sızar
           else if (G.ab.p <= 0 && e && (b === 'şerit' || P.some(p => d2(p, e) < 260))) useAb('p', e.x, e.y);
         }
         update(.05);

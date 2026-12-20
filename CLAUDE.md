@@ -11,6 +11,9 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 - Her cephenin görevi tarihe göre seçildi (`maps.js` içindeki `task()` adını verir): taarruz; savunma (`hold`: Stalingrad, Volokolamsk ve Ponıri, Bastogne, Arnhem ve Alam Halfa, Almanya'da El Alamein, Monte Cassino ve Sinyavino, Guadalcanal, Iwo Jima, Singapur ve Kohima'da savunan taraf, Okinava ve Peleliu); çifte hedef (`flag2`: Bagration, Tobruk, Leningrad, Slim Nehri); süreli taarruz (`lim`: Remagen, Singapur, Sittang); konvoy (`exit.trk`: Bastogne Koridoru); kuşatmadan çıkış (`exit`: Almanya'da Berlin ve Korsun, Japonya'da Mançurya).
 - Japonya'nın 14 modeli var; yedisi 20 Aralık'ta belgeli oldukları cephelere eklendi: Tip 89 I-Go ve Tip 98 havanı Bataan'da (havan Iwo Jima'da da), Tip 88 uçaksavar topu Iwo Jima ve Okinava'da, Tip 4 Ho-Ro Okinava'da, Tip 94 dağ topu Kohima'da, Tip 92 tabur topu Guadalcanal'da, Rikusentai Saipan'da. Ho-Ni yalnızca Luzon'da savaştı; Luzon cephesi yapılırsa eklenebilir.
 - Her ordunun kundağı motorlu obüsü var ve topçu sınıfındadır (`art`, Topçu düğmesiyle seçilir): SU-122 ve Wespe Prohorovka'da, ISU-152 Königsberg'de, M7 Priest Anzio ve Bastogne Koridoru'nda, Sexton Caen'de, Tip 4 Ho-Ro Okinava'da. Seyrek kalsınlar (kullanıcının isteği): yeni cepheye ancak belgeliyse ve çekili bir topun yerine koy. Daha hızlı ve dayanıklıdırlar, bu yüzden çekili toptan yavaş atarlar.
+- Hava kuvvetleri (20 Aralık, kullanıcının isteği): özel güçten ayrı, sayılı sorti. `air.js` içindeki `AIR` her cephede iki tarafın sorti sayısını ve uçaklarını tarihe göre verir; yazılmayan taraf uçamaz (Berlin'de Almanlar, Hürtgen ve Remagen'de kapalı hava gibi). Saldırı 4 saniye önceden işaretlenir. Av uçağı saldırıyı tümüyle önler, uçaksavar (`aa`) yalnızca yarıya indirir: kullanıcı uçakların sıkıcı ve işe yaramaz olmamasını istedi, bunu bozma.
+- Özel güçler: Kızıl Ordu Urra!, Britanya sis, ABD eş zamanlı atış (siper korumaz), Almanya karşı taarruz, Japonya bomba atar yaylımı (Sızma'nın yerine geldi).
+- Beş hafif uçaksavar (`mg` türünde, obüs kadar yavaş yürür, yürürken ateş etmez; Topçu düğmesiyle seçilir, düşmanınki yerinden ayrılmaz): 37 mm 61-K, M45 dörtlü montaj, 40 mm Bofors, 2 cm Flakvierling, 20 mm Tip 98. Bir cephede her tarafta en çok bir tane (`check.mjs` denetler).
 - Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
@@ -18,7 +21,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 Açık konular:
 
 - Gerçek telefonda test edilmedi (özellikle iPhone: ses, çentik boşlukları, kalabalık Sovyet savaşlarında akıcılık). Kullanıcının geri bildirimine göre düzelt.
-- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %85-97, orta %50-87, zor %38-62, çok zor %25-45. Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
+- Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %88-99, orta %60-83, zor %38-62, çok zor %26-44 (20 Aralık, hava kuvvetleri ve yeni özel güçlerle). Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
 - 19 Aralık'ta eklenen cephe (son on tanesi dahil), Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
 
@@ -37,8 +40,9 @@ Açık konular:
 - Sesler `js/sound.js` içinde Web Audio ile üretilir; ses dosyası ekleme. Oyun olayından `snd('ad', x, y)` çağır. Ses değiştirince `tools/sound.html` ile dinle; orada her satır `TAMAM` olmalı. Sesler 2. Dünya Savaşı'na uygun ve gerçekçi olmalı: bip, melodi gibi arcade sesleri kullanma; telefon hoparlörü için gövdeyi 300 Hz üstünde tut.
 - Menü müziği `js/music.js` içinde: her ordunun tarihi marşı, çalgısal ve kodla çalınır. Notayı hafızadan değil basılı kaynaktan yaz; `node tools/check.mjs` ölçüleri denetler. Japonya'nın marşı Battotai'dir (kullanıcının seçimi; Yuki no Şingun'un ezgisi anlaşılmıyordu). `solo` ezgiyi öne çıkarır.
 - Müttefik birlik: ordunun `al` alanı (ör. Wehrmacht'ta `it`) ve dizilişteki model adı yeter; birliği `game.js` içindeki `mk` kurar. `ally: 1` olan ordu menüde görünmez.
-- Yetenek kullanılamıyorsa `useAb` `false` döner, bekleme süresi başlamaz (Sızma bayrağın 110 birim yakınında ve geçilmez yerde kullanılamaz).
-- Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
+- Yetenek kullanılamıyorsa `useAb` `false` döner, bekleme süresi başlamaz (bomba atar yaylımı yakında piyade mangası yoksa kullanılamaz). `callAir` de sorti ya da süre yoksa `false` döner.
+- `S.aim`: `true` özel güç, uçak adı hava saldırısı hedef bekliyor demektir.
+- Veri koddan ayrı: tür değerleri `units.js`, ordular ve her modelin değerleri `factions.js` (`k`), görünüşler `looks.js`, haritalar `maps.js`, uçaklar ve sortiler `air.js`. Yeni içerik çoğunlukla bu dosyalara veri eklemektir.
 - Birliğin kimliği adıdır (`u.n`, ör. `Panther`): değer, çizim ve ansiklopedi bu adla bulunur. Değeri `ST(u.f, u.t, u.n)` ile oku. İki araç aynı değerde ya da görünüşte olamaz; `tools/check.mjs` denetler. Çizim değiştirince `tools/units.html`'e bak.
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
 - Koordinat sistemi 600 × 900. Oyuncu hep güneydedir (aşağıda). Taarruzda kuzeye saldırır; savunmada (`hold`) düşman kuzeyden gelir, dizilişteki `A` yine oyuncu, `D` yine düşmandır.
@@ -62,16 +66,18 @@ Açık konular:
 - `sim.mjs` taarruzda dört, savunmada üç bot oynatır; savunmada `hücum` hiç emir vermez ve hiçbir cephede kazanmamalı. Kolay cepheyi `odak`la (acemi oyuncu), diğerlerini `usta`, `odak` ve `şerit`in en iyisiyle ayarla. Hedefler: kolay ≥ %85, orta ~%72, zor ~%48, çok zor ~%27. Her ordunun en az bir kolay cephesi olsun.
 - Savunan tarafın mevzi bonusu `DEF` içinde (%35 can, %20 hasar); savunma görevinde oyuncunundur. Bunu değiştirmek tüm haritaları etkiler; önce `node tools/sim.mjs 30` çalıştır.
 - Cephe zorluğunu birlik değeriyle değil, o cephenin `A`, `D`, `xs` ve `xd` dizilişiyle ayarla. Sonuç çok duyarlı: tek birlik, hatta listedeki sırası (bot şeridi `id`'ye göre seçer) oranı onlarca puan oynatabilir; her adımı ölç.
+- Yalnızca `şerit` kazanıyorsa cephe hedefte görünse de oyuncuya haksız zordur: `usta` ya da `odak` da kazanabilmeli. `şerit`i sabit savunma değil, güçlü takviye (`wave`) durdurur (Seelow).
+- Küçük eklemede yalnızca değişen cepheyi ölç; bütün cepheleri ancak genel bir kural değişince ölç.
+- Sorti sayısı (`air.js`) da ayar aracıdır: tek sorti oranı 20-30 puan oynatabilir.
 - Tek oyun şansa bağlıdır, ona bakıp karar verme. `A` ve `D` iki ordu için ortaktır, tek tarafı ayarlamak için `xs` ya da `xd` kullan.
 - Kızıl Ordu'nun gücü sayısındadır (`factions.js` içindeki `ex`): fazladan birlik ve 40. saniyede gelen ikinci kademe. Cephe sayıları dengeli kalsın: Kızıl Ordu ve Wehrmacht eşit, hiçbir ordu 8'in altında değil (`tools/check.mjs` denetler).
-- Savunma cephesinde düşman topçusunun geliş zamanı belirleyicidir: baştan varsa bot hiç kazanamaz, hiç yoksa bekleyen oyuncu kazanır. Topçuyu ikinci dalgaya koyup sonra birlik sayısıyla ayarla.
+- Savunma cephesinde düşman topçusunun geliş zamanı belirleyicidir: baştan varsa bot hiç kazanamaz, hiç yoksa bekleyen oyuncu kazanır. Topçuyu ikinci dalgaya koyup sonra birlik sayısıyla ayarla (Singapur savunması 20 Aralık'ta böyle düzeldi).
 - Oyuncunun birliğini bayrağın ya da çıkışın 170 birim yakınında başlatma: düşman onu bayrağa girmiş sayar, hepsi baştan hücuma geçer (Korsun'daki Panther bu yüzden uzakta bekler; bot onu ilk birlik çıkana kadar oynatmaz).
 - Bot gerçek oyuncudan zayıf, sayılara temkinli bak.
 
 ## Sonraki fikirler (öncelik sırasız)
 
 - Sefer: cepheler tarih sırasıyla bağlanır, sağ kalan birlik tecrübe kazanıp sonrakine geçer (kullanıcı sıraya koydu).
-- Japonya'nın özel gücü: kullanıcı Sızma'yı beğenmedi ama şimdilik kalmasını istedi. Yerine tarihe uygun, daha eğlenceli ve onlara özgü bir güç. Araştırılmış aday: Tip 89 bomba atar yaylımı (her takımda üç tane vardı): hedefe yakın her piyade mangası birkaç bomba atar, manga sayısı arttıkça ateş yoğunlaşır. Iwo Jima'da Kuribayaşi yasakladığı için banzai hücumu her cepheye uymaz.
 - Mühimmat ve ikmal.
 - Kullanıcı istemedi, önerme: yıldız ve kayıt, kuvvet seçimi, sis ve gece.
 

@@ -4,6 +4,7 @@ import { S, toast } from './state.js';
 import { W, H, T, V, M, DEF, ST, typ } from './units.js';
 import { F } from './factions.js';
 import { MAPS, flags } from './maps.js';
+import { PLANES, SQ } from './air.js';
 import { dg, stamp, inForest, inHouse, inRiver, inHedge, inMine, inSmoke, onHill } from './terrain.js';
 import { snd } from './sound.js';
 
@@ -22,7 +23,8 @@ function mk(G, s, f0, [t0, x, y, n0], o) {
 
 export function newGame(m, pf) {
   const mp = MAPS[m], ef = mp.s.find(s => s !== pf), no = flags(mp).map(() => 0);
-  const G = { m, pf, ef, U: [], nid: 1, t: 0, cap: [...no], own: [...no], out: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play' };
+  const G = { m, pf, ef, U: [], nid: 1, t: 0, cap: [...no], own: [...no], out: 0, wave: 0, wn: mp.wt, ai: 0, wr: [], zones: [], ab: { p: 15, e: 30 }, ur: { p: 0, e: 0 }, st: 'play',
+    air: { p: { n: SQ(m, pf).n, cd: 10, pt: 0 }, e: { n: SQ(m, ef).n, cd: 40, pt: 0 }, q: [] } }; // n: kalan sorti, pt: av devriyesinin kalan süresi (pn: uçağı), q: yoldaki saldırılar
   const add = (s, f, L) => L.forEach(e => { const u = mk(G, s, f, e, { cd: Math.random() }); if (s === dug(mp)) u.hp = u.mh *= DEF.hp; G.U.push(u); });
   add('p', pf, [...mp.A, ...mp.xs?.[pf] || [], ...!mp.hold && F[pf].ex?.A || []]);
   add('e', ef, [...mp.D, ...mp.xd?.[pf] || [], ...!mp.hold && F[ef].ex?.D || []]);
@@ -52,8 +54,11 @@ export function cover(v) {
   return c;
 }
 
+const army = s => s === 'p' ? S.G.pf : S.G.ef;
+const buff = (s, k) => S.G.ur[s] > 0 && F[army(s)].ab.k === k;
+
 function hurt(v, dmg) {
-  if (!V[v.t] && S.G.ur[v.s] > 0) dmg *= .6;
+  if (!V[v.t] && buff(v.s, 'urra')) dmg *= .6;
   v.hp -= dmg;
   if (v.s === 'e') v.ag = true;
 }
@@ -63,7 +68,8 @@ export function boom(x, y, n, c) {
   for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = 20 + Math.random() * 60; S.fx.push({ k: 'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: .5, m: .5, c, r: 2 + Math.random() * 3 }); }
 }
 function puff(x, y, c, l) { S.fx.push({ k: 'sm', x: x + (Math.random() - .5) * 6, y, vx: 8 + Math.random() * 6, vy: -12 - Math.random() * 8, l, m: l, c, r: 3 + Math.random() * 2 }); }
-const bomb = (x, y, delay, s, dmg, sp) => ({ k: 'sh', x0: x, y0: y, x1: x, y1: y, t: -delay, d: .01, s, dmg, sp, mt: 'bomb', nd: 1, big: 1 });
+const bomb = (x, y, delay, s, p) => ({ k: 'sh', x0: x, y0: y, x1: x, y1: y, t: -delay, d: .01, s, dmg: p.dmg, sp: p.sp, mt: p.r === 'cas' ? 'strafe' : 'bomb', nd: 1, big: p.r !== 'cas' });
+const rnd = a => (Math.random() - .5) * a; // -a/2 ile a/2 arası
 
 const SHOT = { inf: 'rifle', mg: 'mg', tank: 'gun', td: 'gun', at: 'gun', hvy: 'heavy' };
 
@@ -94,34 +100,66 @@ function fire(u, v) {
 const blocked = (x, y) => inMine(x, y) || S.MP.river?.deep && inRiver(x, y);
 // Yetenek o noktada kullanılamazsa false döner, bekleme süresi başlamaz.
 export function useAb(side, x, y) {
-  const G = S.G, f = side === 'p' ? G.pf : G.ef, ab = F[f].ab, me = side === 'p';
-  if (ab.k === 'sneak' && (flagD({ x, y }, S.MP) < 110 || blocked(x - 14, y) || blocked(x + 14, y))) {
-    if (me) toast('Buraya sızılamaz. Bayraktan uzakta, açık bir nokta seç.');
+  const G = S.G, f = army(side), ab = F[f].ab, me = side === 'p', sq = ab.k === 'nade' ? squads(side, x, y) : [];
+  if (ab.k === 'nade' && !sq.length) {
+    if (me) toast('Yakında piyade mangası yok. Mangalarının önünde bir nokta seç.');
     return false;
   }
   G.ab[side] = ab.cd * (me ? 1 : 1.25);
   if (ab.k === 'urra') {
     G.ur[side] = 12; snd('urra');
     toast(me ? 'Urra! Piyade hücuma kalkıyor.' : 'Düşman piyadesi hücuma kalkıyor!');
-  } else if (ab.k === 'sneak') {
-    for (const dx of [-14, 14]) { G.U.push(mk(G, side, f, ['inf', Math.max(10, Math.min(W - 10, x + dx)), y], { ag: true })); boom(x + dx, y, 10, '#8a7a58'); puff(x + dx, y, '#6b655c', 1.2); }
-    snd('smoke', x, y);
-    toast(me ? 'Piyade düşman hattının ardına sızdı.' : 'Düşman piyadesi hattının ardına sızdı!');
+  } else if (ab.k === 'gegen') {
+    G.ur[side] = 15; snd('gegen');
+    toast(me ? 'Karşı taarruz! Zırhlılar ileri atılıyor.' : 'Düşman karşı taarruza geçti!');
+  } else if (ab.k === 'nade') {
+    for (const u of sq) for (let i = 0; i < 3; i++) {
+      snd('nade', u.x, u.y, i * .35);
+      S.fx.push({ k: 'sh', x0: u.x, y0: u.y, x1: x + rnd(64), y1: y + rnd(64), t: -i * .35 - Math.random() * .3, d: .5 + d2(u, { x, y }) / 260, s: side, dmg: 24, sp: 28, sm: 1 });
+    }
+    toast(me ? `Bomba atarlar ateş ediyor: ${sq.length} manga.` : 'Düşman mangaları bomba atarla yükleniyor!');
   } else if (ab.k === 'smoke') {
     G.zones.push({ x, y, r: 75, l: 25 }); snd('smoke', x, y);
     toast(me ? 'Sis perdesi atıldı.' : 'Düşman sis perdesi attı.');
-  } else if (ab.k === 'air') {
-    const y0 = me ? H + 60 : -60, y1 = me ? -60 : H + 60, d = 1.8, sp = (H + 120) / d;
-    snd('plane', x, y);
-    S.fx.push({ k: 'pl', f, x0: x, y0, x1: x, y1, t: 0, d });
-    for (let i = 0; i < 5; i++) { const by = y + (i - 2) * 30; S.fx.push(bomb(x + (Math.random() - .5) * 16, by, Math.abs(by - y0) / sp, side, 42, 26)); }
-    toast(me ? 'P-47’ler hedefe yaklaşıyor!' : 'Düşman uçakları geliyor!');
+  } else { // tot: bütün mermiler aynı anda düşer
+    snd('how', x, me ? H : 0); snd('rocket', x, y, .5);
+    for (let i = 0; i < 11; i++) S.fx.push({ k: 'sh', x0: x + rnd(300), y0: me ? y + 420 : y - 420, x1: x + rnd(95), y1: y + rnd(95), t: 0, d: 1.7, s: side, dmg: 24, sp: 32, nc: 1 });
+    toast(me ? 'Bütün bataryalar aynı anda ateşledi!' : 'Düşman topçusunun bütün mermileri aynı anda geliyor!');
+  }
+}
+const squads = (side, x, y) => S.G.U.filter(u => u.s === side && u.t === 'inf' && d2(u, { x, y }) < 190); // bomba atar menzilindeki mangalar
+
+/* hava kuvvetleri: sayılı sorti. Saldırı uçağı uyarıdan 4 saniye sonra gelir; av devriyesi 25 saniye boyunca gelen düşman uçağını önler. */
+export function callAir(side, n, x, y) {
+  const G = S.G, A = G.air[side], p = PLANES[n], me = side === 'p';
+  if (A.n <= 0 || p.r !== 'ftr' && A.cd > 0) return false;
+  A.n--;
+  if (p.r === 'ftr') {
+    A.pt = 25; A.pn = n; snd('plane', W / 2, H / 2);
+    toast(me ? `${n} devriyede: 25 saniye boyunca düşman uçaklarını önler.` : `Düşman avcısı havalandı: ${n}`);
   } else {
-    const d = 1.6;
-    snd('stuka', x, y);
-    S.fx.push({ k: 'pl', f, x0: x - 320, y0: y + (me ? 320 : -320), x1: x + 320, y1: y + (me ? -320 : 320), t: 0, d });
-    S.fx.push(bomb(x, y, d / 2, side, 110, 40));
-    toast(me ? 'Stuka dalışa geçti!' : 'Düşman Stuka’sı dalışta!');
+    A.cd = 35; G.air.q.push({ s: side, n, x, y, t: 4 });
+    if (!me) snd('alarm');
+    toast(me ? `${n} yolda, 4 saniye sonra hedefte.` : `Hava saldırısı geliyor: ${n}! İşaretli yerden çekil.`);
+  }
+}
+
+function strike(z) {
+  const G = S.G, p = PLANES[z.n], me = z.s === 'p', foe = G.air[me ? 'e' : 'p'], dir = me ? -1 : 1, d = p.r === 'bmb' ? 2.6 : 1.9;
+  const aa = G.U.filter(u => u.s !== z.s && d2(u, z) < ST(u.f, u.t, u.n).aa?.[1]);
+  const met = foe.pt > 0 && Math.random() < (G.air[z.s].pt > 0 ? .4 : .8), shot = !met && aa.some(u => Math.random() < ST(u.f, u.t, u.n).aa[0]); // kendi avcın refakat ederse önlemek zorlaşır
+  const dx = p.r === 'dive' ? 300 : 0, y0 = z.y - dir * 460, at = t => [z.x - dx + 2 * dx * t, y0 + dir * 920 * t]; // hedefin üstünden yolun yarısında geçer
+  snd(p.snd || 'plane', z.x, z.y);
+  const down = met || shot, path = (o, t1) => { const [x0, a] = at(0), [x1, b] = at(t1); S.fx.push({ k: 'pl', x0, y0: a, x1, y1: b, t: 0, d: d * t1, ...o }); };
+  for (let i = 0; i < p.q; i++) path({ n: z.n, ox: i ? (i % 2 ? -46 : 46) : 0, oy: i * 18, dn: down && !i ? 1 : 0 }, down && !i ? .42 : 1);
+  if (met) path({ n: foe.pn, t: -.25, gun: 1, ox: 8, oy: 0 }, 1);
+  for (const u of aa) { u.a = Math.atan2(y0 - u.y, z.x - u.x); for (let i = 0; i < 4; i++) S.fx.push({ k: 'fl', x: z.x - dx * .5 + rnd(120), y: z.y - dir * (90 + i * 45) + rnd(40), l: 1.2 + i * .15, m: 1.1 }); snd('gun', u.x, u.y); snd('pop', z.x, z.y, .3); }
+  if (met) return toast(me ? `Düşman avcıları saldırımızı önledi: ${z.n}` : `Avcılarımız saldırıyı önledi: ${z.n}`);
+  if (shot) toast(me ? `Uçaksavar bir uçağımızı düşürdü: ${z.n}` : `Uçaksavarımız bir uçak düşürdü: ${z.n}`);
+  for (let i = 0; i < p.n; i++) {
+    if (shot && p.n > 1 && i % 2) continue; // düşen uçağın bombaları
+    const o = p.n > 1 ? (i / (p.n - 1) - .5) * p.l : 0;
+    S.fx.push(bomb(z.x + rnd(p.w), z.y + dir * o + rnd(p.w / 3), d * (.5 + o / 920), z.s, shot && p.n === 1 ? { ...p, dmg: p.dmg / 2 } : p));
   }
 }
 
@@ -132,10 +170,19 @@ const best = (L, f) => L.reduce((b, v) => { const q = f(v); return q > b[1] ? [v
 function aiAb(P, E) {
   const ab = F[S.G.ef].ab, near = P.filter(p => E.some(e => d2(e, p) < 230));
   if (!near.length) return;
-  if (ab.k === 'urra') useAb('e');
+  if (ab.k === 'urra' || ab.k === 'gegen') useAb('e');
   else if (ab.k === 'smoke') { const e = best(E.filter(e => P.some(p => d2(e, p) < RNG(p))), e => E.filter(v => d2(e, v) < 75).length); if (e) useAb('e', e.x, e.y); }
-  else if (ab.k === 'sneak') { const a = P.find(p => p.t === 'art') || near[0]; useAb('e', a.x + 30, Math.min(H - 12, a.y + 40)); } // topçunun arkasına
-  else { const t = best(near, v => crowd(v, P, 40, M.bomb, ab.k === 'air' ? 42 : 110)); useAb('e', t.x, t.y); }
+  else { const L = ab.k === 'nade' ? near.filter(v => squads('e', v.x, v.y).length > 1) : near, t = best(L, v => crowd(v, P, 45, M.art, 50)); if (t) useAb('e', t.x, t.y); }
+}
+
+// Düşman havacılığı: oyuncunun uçağı yoldaysa yarı olasılıkla avcı kaldırır, temas varsa en kalabalık yere saldırır.
+function aiAir(P, E) {
+  const G = S.G, A = G.air.e, L = SQ(G.m, G.ef).l, ftr = L.find(n => PLANES[n].r === 'ftr'), hits = L.filter(n => n !== ftr), z = G.air.q.find(z => z.s === 'p' && !z.seen);
+  if (z) { z.seen = 1; if (ftr && A.pt <= 0 && Math.random() < .5) return callAir('e', ftr); }
+  if (A.cd > 0 || !hits.length) return;
+  const n = hits[Math.random() * hits.length | 0], p = PLANES[n];
+  const t = best(P.filter(p => E.some(e => d2(e, p) < 230)), v => crowd(v, P, Math.max(p.sp, 50), M[p.r === 'cas' ? 'strafe' : 'bomb'], p.dmg));
+  if (t) callAir('e', n, t.x, t.y);
 }
 
 // Düşman yapay zekâsı: hedefleri ve yürüyüşü belirler; atış ve hareket update içinde, oyuncununkiyle aynı yoldan işler.
@@ -143,6 +190,7 @@ function think() {
   const G = S.G, MP = S.MP, fl = MP.flag, P = G.U.filter(u => u.s === 'p'), E = G.U.filter(u => u.s === 'e');
   if (!P.length) return;
   if (G.ab.e <= 0) aiAb(P, E);
+  if (G.air.e.n > 0) aiAir(P, E);
   const raider = best(P.filter(p => flagD(p, MP) < 120), p => -flagD(p, MP)); // bayrağa giren birlik: herkes ona yüklenir
   const all = MP.hold || G.wave >= waves(G) && G.t > G.wn; // takviyeler bitti ya da oyuncu savunuyor: genel taarruz
   for (const u of E) {
@@ -153,7 +201,7 @@ function think() {
     const t = best(P.filter(p => { const q = d2(u, p); return q <= rg && !(q < st.min); }),
       v => u.t === 'art' ? crowd(v, P, st.bl || 30, M.art, st.dmg) : Math.min(1, st.dmg * M[u.t][v.t] * cover(v) / v.hp) - d2(u, v) / 1e4);
     u.tg = t ? t.id : 0;
-    if (t) continue;
+    if (t || st.aa) continue; // uçaksavar yerinden ayrılmaz, yanındakileri korur
     // oyuncu savunurken kimi bayrağa, kimi yakınındaki birliğe yürür
     const c = MP.hold ? (u.id % 2 && d < 260 ? foe : fl) : u.t === 'art' ? null : raider || foe;
     [u.tx, u.ty] = route(u, c || { x: u.px, y: u.py }); // temas yoksa mevziye döner
@@ -187,6 +235,9 @@ export function update(dt) {
   if (G.ab.p > 0 && G.ab.p <= dt) snd('ready');
   G.t += dt; G.ab.p -= dt; G.ab.e -= dt; G.ur.p -= dt; G.ur.e -= dt;
   if ((G.ai -= dt) <= 0) { G.ai = .4; think(); if (MP.exit?.trk) convoy(); }
+  for (const s of ['p', 'e']) { G.air[s].cd -= dt; G.air[s].pt -= dt; }
+  for (const z of G.air.q) if ((z.t -= dt) <= 0) strike(z);
+  G.air.q = G.air.q.filter(z => z.t > 0);
   for (const z of G.zones) z.l -= dt;
   G.zones = G.zones.filter(z => z.l > 0);
 
@@ -209,7 +260,7 @@ export function update(dt) {
 
   for (const u of G.U) {
     const st = ST(u.f, u.t, u.n), rg = RNG(u), foot = !V[u.t];
-    u.cd -= dt;
+    u.cd -= dt * (u.t !== 'art' && buff(u.s, 'gegen') ? 1.6 : 1);
     let tg = u.tg ? byId(u.tg) : null;
     if (u.tg && !tg) u.tg = 0;
 
@@ -224,7 +275,8 @@ export function update(dt) {
       if (inHedge(u.x, u.y)) m *= foot ? .65 : .3;
       if (!foot && inHouse(u.x, u.y)) m *= .4;
       if (inRiver(u.x, u.y)) m *= MP.river.deep ? (foot ? .3 : .08) : (foot ? .5 : .3);
-      if (foot && G.ur[u.s] > 0) m *= 1.6;
+      if (foot && buff(u.s, 'urra')) m *= 1.6;
+      if ((u.t === 'tank' || u.t === 'hvy' || u.t === 'td') && buff(u.s, 'gegen')) m *= 1.5;
       const s = Math.min(dist, st.spd * m * dt);
       u.x += dx / dist * s; u.y += dy / dist * s;
       const ta = Math.atan2(dy, dx), da = ((ta - u.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
@@ -244,7 +296,7 @@ export function update(dt) {
     }
 
     // atış
-    if (u.cd <= 0 && !(u.t === 'art' && u.mv)) {
+    if (u.cd <= 0 && !(u.mv && (u.t === 'art' || st.aa))) {
       const v = tg && d2(u, tg) <= rg && !(st.min && d2(u, tg) < st.min) ? tg : nearestFoe(u, rg, true);
       if (v) fire(u, v);
     }
@@ -268,13 +320,16 @@ export function update(dt) {
     if (f.k === 'sh') {
       f.t += dt;
       if (f.t >= f.d && !f.done) {
-        f.done = 1; snd(f.big ? 'bomb' : f.rk ? 'pop' : 'hit', f.x1, f.y1);
+        f.done = 1; snd(f.big ? 'bomb' : f.rk || f.sm ? 'pop' : 'hit', f.x1, f.y1);
         const sp = f.sp || (f.rk ? 24 : 30), mt = M[f.mt || 'art'];
-        boom(f.x1, f.y1, f.big ? 26 : f.rk ? 10 : 14, '#ff9a3c'); boom(f.x1, f.y1, f.big ? 14 : 8, '#5a5248'); puff(f.x1, f.y1, '#6b655c', f.big ? 2.4 : 1.4);
-        for (const v of G.U) if (v.s !== f.s) { const d = Math.hypot(v.x - f.x1, v.y - f.y1); if (d < sp) hurt(v, f.dmg * (1 - d / sp * .6) * mt[v.t] * cover(v)); }
+        boom(f.x1, f.y1, f.big ? 26 : f.rk || f.sm ? 8 : 14, '#ff9a3c'); boom(f.x1, f.y1, f.big ? 14 : 8, '#5a5248'); puff(f.x1, f.y1, '#6b655c', f.big ? 2.4 : 1.4);
+        for (const v of G.U) if (v.s !== f.s) { const d = Math.hypot(v.x - f.x1, v.y - f.y1); if (d < sp) hurt(v, f.dmg * (1 - d / sp * .6) * mt[v.t] * (f.nc ? 1 : cover(v))); }
         stamp(f.x1, f.y1, f.big ? 12 : 7, 'rgba(50,42,32,.35)'); stamp(f.x1, f.y1, f.big ? 6 : 3.5, 'rgba(30,25,20,.45)');
       }
-    } else if (f.k === 'pl') f.t += dt;
+    } else if (f.k === 'pl') {
+      f.t += dt;
+      if (f.dn) { const q = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * q, y = f.y0 + (f.y1 - f.y0) * q; if (Math.random() < dt * 40) puff(x, y, '#3a3630', 1.8); if (q >= 1) { boom(x, y, 24, '#ff7b2e'); stamp(x, y, 13, 'rgba(30,25,18,.4)'); snd('wreck', x, y); } }
+    }
     else {
       f.l -= dt;
       if (f.k === 'p') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .92; f.vy *= .92; }

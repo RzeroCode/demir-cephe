@@ -2,7 +2,7 @@
 // Tank: trk [yarım boy, yarım en, palet eni], hull / tur gövde ve taretin yarısı [x, y] (öbür yarısı aynalanır),
 // gw: namlu kalınlığı, mb: namlu ağzı freni, cup: kapaklar [x, y, r], add: iki yandaki parçalar [x, y, en, boy],
 // sk: yan zırh (Schürzen), tsk: taret çevresinde zırh, open: üstü açık taret, camo: kamuflaj rengi, em: amblem [x, ölçek].
-// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, base: tabana oturan dev havan, truck: kamyon (load: branda rengi; yoksa roketatar).
+// Top: shd kalkanın yarısı, box: tek kollu kundak, ring: dairesel tabla, cross: haç biçimli kundak, nb: çok namlulu uçaksavarda namluların y'leri, base: tabana oturan dev havan, truck: kamyon (load: branda rengi; yoksa roketatar).
 // Asker: h miğfer, b üniforma rengi, mk miğfer işareti. Makineli: gw namlu kalınlığı, whl tekerlekli ve kalkanlı.
 // Namlu ucu (gl) burada değil, units.js ve factions.js içindedir; atış alevi de oradan çıkar.
 const T34 = { trk: [13, 10, 4.5], hull: [[-12.5, 6], [6, 6], [13, 3.5]], add: [[-11, 8.5, 6, 2.4]] };
@@ -66,6 +66,12 @@ export const LOOK = {
   'Tip 92 tabur topu': { shd: [[3, 0], [3, 6], [1.5, 6], [1.5, 0]], gw: 3 },
   'leFH 18 obüsü': { shd: [[5, 0], [2, 8], [0, 8], [2, 0]], gw: 3.4, mb: 1 },
 
+  '37 mm 61-K': { cross: 1, shd: [[2, 0], [1, 4], [-3, 4], [-3, 0]], gw: 1.8 },
+  'M45 dörtlü montaj': { box: 1, shd: [[4, 0], [3, 5.6], [-4, 5.6], [-4, 0]], gw: 1.1, nb: [-5, -3, 3, 5] },
+  '40 mm Bofors': { cross: 1, shd: [[4, 0], [4, 5], [2.5, 6], [2.5, 0]], gw: 2 },
+  '2 cm Flakvierling': { ring: 1, box: 1, shd: [[5, 0], [4, 7], [2, 7], [2, 0]], gw: 1.1, nb: [-4, -2, 2, 4] },
+  '20 mm Tip 98': { box: 1, shd: [[2, 0], [1, 3], [-2, 3], [-2, 0]], gw: 1.4 },
+
   'Maxim takımı': { gw: 3.2, whl: 1 },
   'Browning takımı': { gw: 2.2 },
   'Vickers takımı': { gw: 3.8 },
@@ -79,4 +85,49 @@ export const LOOK = {
   'Paraşütçü mangası': { h: '#8a3038', b: '#4d5232' },
   'Fallschirmjäger mangası': { h: '#7c8468', b: '#48503a' },
   'Volkssturm mangası': { h: '#5d5a58', b: '#37302b' }
+};
+
+// Uçakların kuşbakışı görünüşü, burnu sağa (+x) bakar. s: yarım kanat açıklığı, r / t: kanadın gövdedeki ve uçtaki [ön kenar x, genişlik] değeri,
+// k: kanadın kırıldığı yer [y, ön kenar x, genişlik] (Stuka, Corsair), el: eliptik kanat, b: gövde [burun x, kuyruk x, yarım en], tl: kuyruk kanadı [yarım açıklık, genişlik],
+// e: kanattaki motorlar ya da top yuvaları [y, ön x, boy, en], can: kokpit [x, boy], gl: camlı burun, gear: sabit iniş takımı, c / d: üst ve koyu renk.
+export const WING = {
+  'Il-2': { s: 17, r: [4, 8], t: [1, 4.5], b: [14, -14, 2.4], tl: [6, 3.6], e: [[4.6, 5.5, 8, 2]], can: [0, 7], c: '#5c6b42', d: '#2f3826' },
+  'Pe-2': { s: 19, r: [4, 6.5], t: [1.5, 2.6], b: [14, -15, 2.1], tl: [6.5, 3], e: [[5.6, 9, 12, 2.8]], can: [5, 5], gl: 1, twin: 1, c: '#66744c', d: '#333d2b' },
+  'I-16': { s: 10.5, r: [4, 6.5], t: [1, 4], b: [8, -8, 3], tl: [4, 3], can: [-1, 2.6], c: '#4f6b3a', d: '#2a3a22' },
+  'Yak-1': { s: 12, r: [3.5, 6], t: [.5, 2.6], b: [11, -10, 1.6], tl: [4.4, 2.6], can: [-.5, 4], c: '#6b7a54', d: '#37412c' },
+  'La-5': { s: 12, r: [4, 5.8], t: [1.5, 3], b: [10, -10, 2.4], tl: [4.6, 2.8], can: [-1, 3.6], c: '#7d8790', d: '#444d56' },
+  'Yak-9': { s: 11.8, r: [3.2, 6.2], t: [.4, 2.4], b: [11.5, -10.5, 1.7], tl: [4.4, 2.6], can: [-1.6, 4.2], c: '#8a929a', d: '#4a525a' },
+
+  'P-47 Thunderbolt': { s: 15, el: 1, r: [5, 8], t: [0, 3], b: [12.5, -13, 3], tl: [5.6, 3.4], can: [-1, 4.4], c: '#a9adaa', d: '#565a58' },
+  'P-39 Airacobra': { s: 12.6, r: [3, 6], t: [.5, 2.8], b: [12.5, -11, 1.7], tl: [4.8, 2.8], can: [.5, 4.6], c: '#6f7347', d: '#3a3d28' },
+  'F4U Corsair': { s: 15.4, k: [5, 2, 7.4], r: [5.6, 7], t: [2, 4], b: [13.5, -13, 2.5], tl: [5.6, 3.2], can: [-3, 4.4], c: '#33496b', d: '#1c2940' },
+  'SBD Dauntless': { s: 15.4, k: [5.4, 4, 7], r: [4, 7], t: [0, 2.8], b: [11.5, -12.5, 2.3], tl: [6, 3.4], can: [-.5, 8], c: '#5c7288', d: '#33424f' },
+  'B-26 Marauder': { s: 25, r: [5, 7.4], t: [2, 3], b: [20, -20, 3.2], tl: [9, 4], e: [[8, 11, 16, 3.8]], can: [13, 4], gl: 1, c: '#b2b4ae', d: '#5d605b' },
+  'F4F Wildcat': { s: 13.6, r: [4.5, 6], t: [3, 4.6], b: [9.5, -10, 2.9], tl: [4.8, 3], can: [-.5, 3.4], c: '#6d8499', d: '#3d4c5a' },
+  'F6F Hellcat': { s: 15, r: [4.8, 7], t: [2, 3.8], b: [11.5, -12, 2.9], tl: [5.8, 3.4], can: [-.5, 3.6], c: '#2d405f', d: '#182438' },
+  'P-40 Warhawk': { s: 13.6, r: [3.6, 6.4], t: [1, 2.4], b: [12.5, -11, 2], tl: [4.8, 3], can: [-1.4, 4], c: '#75764a', d: '#3e3f29' },
+  'P-51 Mustang': { s: 13.4, r: [4, 6.6], t: [.8, 3], b: [13, -12, 1.7], tl: [4.8, 2.8], can: [-1.4, 4], c: '#c3c7c8', d: '#6b7072' },
+
+  'Hurricane': { s: 14.4, r: [3.6, 6.4], t: [1.4, 3.6], b: [11.5, -11, 1.9], tl: [4.8, 3], can: [-.8, 3.4], c: '#6b6f4c', d: '#3b3e2b' },
+  'Hurricane IID': { s: 14.4, r: [3.6, 6.4], t: [1.4, 3.6], b: [11.5, -11, 1.9], tl: [4.8, 3], e: [[5.4, 8.5, 8, 1.3]], can: [-.8, 3.4], c: '#a98f5c', d: '#5f4d31' },
+  'Hurricane IIB': { s: 14.4, r: [3.6, 6.4], t: [1.4, 3.6], b: [12, -11, 1.9], tl: [4.8, 3], can: [-.8, 3.4], c: '#55633f', d: '#4a3826' },
+  'Typhoon': { s: 15.2, r: [5, 8], t: [1.4, 3.4], b: [12.5, -12.5, 2.3], tl: [5.4, 3.4], e: [[7.6, 7.5, 3, .7], [9.4, 7, 3, .7]], can: [-1, 4], c: '#66705f', d: '#363c34' },
+  'Vengeance': { s: 17.4, k: [7, 2, 6.4], r: [5, 7], t: [2.6, 3.2], b: [13, -13.5, 2.5], tl: [6, 3.4], can: [0, 8.6], c: '#6a6c4a', d: '#3a3c2a' },
+  'Blenheim': { s: 20, r: [4, 7], t: [1, 2.6], b: [14, -14.5, 2], tl: [6.6, 3.4], e: [[6.4, 8, 9, 3.4]], can: [8, 4], gl: 1, c: '#8d7a52', d: '#4d4330' },
+  'Baltimore': { s: 22, r: [4.4, 7], t: [.6, 2.4], b: [17, -17, 2], tl: [7.4, 3.6], e: [[7, 10, 12, 3.8]], can: [6, 5], gl: 1, c: '#a08d60', d: '#57492f' },
+  'Spitfire': { s: 13.4, el: 1, r: [3.8, 7.4], t: [0, 2], b: [12, -11.5, 1.6], tl: [4.6, 2.8], can: [-1, 3.6], c: '#77806a', d: '#40463a' },
+
+  'Ju 87 Stuka': { s: 16.4, k: [5, 2, 6.4], r: [4, 6.6], t: [1.4, 4.2], b: [12.5, -13.5, 1.9], tl: [6, 3.6], can: [0, 8], gear: 1, c: '#5d6650', d: '#2f352a' },
+  'Hs 129': { s: 16, r: [3.4, 6], t: [-.4, 3], b: [11, -12.5, 1.9], tl: [6, 3.2], e: [[5.6, 8, 9, 2.8]], can: [5, 3], c: '#7b7a52', d: '#42422e' },
+  'Fw 190': { s: 12.4, r: [3.6, 5.8], t: [1.6, 3], b: [10.5, -11, 2.2], tl: [4.6, 2.6], can: [-1.2, 4], c: '#70797c', d: '#3c4345' },
+  'Ju 88': { s: 23.6, r: [4.4, 7.4], t: [1, 2.8], b: [16, -17, 2.3], tl: [9.4, 4], e: [[7, 13, 13, 3.4]], can: [8, 5], gl: 1, c: '#636d5a', d: '#343b30' },
+  'He 111': { s: 26, el: 1, r: [6, 10], t: [0, 3], b: [18, -19, 2.8], tl: [9.6, 5], e: [[7.4, 12, 13, 3.4]], can: [13, 4], gl: 1, c: '#59634c', d: '#2f3629' },
+  'Bf 109': { s: 11.6, r: [3, 5.4], t: [1, 3], b: [11, -10.5, 1.6], tl: [4, 2.4], can: [-1, 3.2], c: '#868d84', d: '#484e48' },
+
+  'Ki-51': { s: 14.2, r: [3.6, 6.4], t: [1, 2.8], b: [10.5, -11, 2], tl: [5.2, 3], can: [-.5, 7], gear: 1, c: '#7a8456', d: '#424a30' },
+  'D3A': { s: 16.8, el: 1, r: [4.4, 7.4], t: [0, 3], b: [11.5, -12.5, 2.2], tl: [5.8, 3.4], can: [-.5, 7.4], gear: 1, c: '#4f6247', d: '#29352a' },
+  'Ki-21': { s: 25.4, r: [4.6, 8], t: [-.6, 2.6], b: [17, -18.6, 2.3], tl: [9, 4], e: [[7.4, 10, 12, 3.8]], can: [9, 4], gl: 1, c: '#6d7a4e', d: '#3a4229' },
+  'G4M': { s: 26, r: [5, 8.4], t: [-1, 2.4], b: [20, -20, 3.4], tl: [9, 4.4], e: [[8, 11, 13, 4]], can: [13, 4], gl: 1, c: '#4d6145', d: '#283627' },
+  'Ki-43': { s: 12.6, r: [3.6, 5.8], t: [2.4, 2.4], b: [9.5, -10.5, 1.8], tl: [4.2, 2.6], can: [-.6, 3.6], c: '#5f7346', d: '#333f28' },
+  'A6M Zero': { s: 14.2, r: [3.8, 6], t: [1.8, 2.6], b: [10.5, -11, 1.9], tl: [4.8, 2.8], can: [-.8, 5], c: '#b5b7a4', d: '#616353' }
 };

@@ -156,6 +156,8 @@ export const SFX = {
   } },
   plane:  { gap: .5, vol: .5, len: 2.6, wet: .25, f: () => { engine(0, 2.3, 118, 84, 1, .85); noise(.3, .9, 'bandpass', 1500, 750, .5, .3, 14); } },
   stuka:  { gap: .5, vol: .5, len: 2.6, wet: .35, f: () => { siren(0, 1.5, [[0, 370], [.8, 690], [1.5, 430]], .8, .45, 2600); engine(0, 2.3, 128, 82, .7, .8); } },
+  gegen:  { gap: .5, vol: .55, len: 2.6, wet: .35, drv: 2.5, f: () => { engine(0, 2.2, 72, 130, 1, .5); for (let i = 0; i < 22; i++) clack(.25 + i * .085, rnd(900, 1500), .22); } }, // zırhlı motoru ve palet
+  nade:   { gap: .06, vol: .34, len: .9, n: 3, wet: .4, drv: 2, f: () => { noise(0, .09, 'lowpass', 1700, 300, 1); thump(0, .14, 330, 130, .7); } }, // bomba atarın tok "tunk" sesi
   urra:   { gap: .5, vol: .55, len: 2.8, wet: .5, f: () => crowd(0, 2.1, 1) },
   smoke:  { gap: .5, vol: .4, len: 2.4, wet: .3, f: () => { noise(0, .2, 'lowpass', 1100, 150, 1); thump(0, .2, 140, 50, .8); noise(.12, 2, 'bandpass', 3800, 1800, .4, .25, .5); } },
   alarm:  { gap: .5, vol: .4, len: 3.6, wet: .6, f: () => siren(0, 3, [[0, 190], [1.3, 455], [1.9, 455], [3, 210]], 1, .5, 1500) },

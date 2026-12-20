@@ -4,6 +4,7 @@ Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı 
 
 - **5 ordu:** Kızıl Ordu, ABD Ordusu, Britanya Ordusu, Wehrmacht, Japon Ordusu. Her birinin kendine özgü birlikleri, özellikleri ve özel yeteneği var. Kuzey Afrika'da Almanların yanında birkaç İtalyan birliği de savaşır.
 - **53 tarihi savaş:** Kızıl Ordu ve Wehrmacht 12'şer, Japonya 11, ABD 10, Britanya 8 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Guadalcanal'a.
+- **Hava kuvvetleri:** 35 tarihi uçak, dört görev (pike, alçak taarruz, bombardıman, av). Her cephede sorti sayısı ve uçaklar tarihe göre belirlenir; av uçağı saldırıyı önler, uçaksavar zayıflatır.
 - **6 görev türü:** taarruz, savunma, çifte hedef, süreli taarruz, konvoy ve kuşatmadan çıkış. Hangi cephede hangisinin oynanacağını tarih belirler.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 
@@ -27,9 +28,10 @@ js/main.js        giriş noktası, oyun döngüsü
 js/state.js       modüller arası paylaşılan durum (S) ve toast()
 js/units.js       türlerin temel değerleri (T), hasar tablosu (M), savunma bonusu (DEF)
 js/factions.js    ordular: renkler, birlik adları, her modelin değerleri (k), özel yetenekler
-js/looks.js       her modelin kuşbakışı görünüşü (gövde, taret, namlu)
+js/air.js         uçaklar (PLANES), görevleri (ROLE) ve cephelerin sorti tablosu (AIR)
+js/looks.js       her modelin kuşbakışı görünüşü (gövde, taret, namlu) ve uçaklar (WING)
 js/maps.js        haritalar: arazi, birlik dizilişleri, takviyeler
-js/pedia.js       ansiklopedi: birliklerin tarihi bilgileri
+js/pedia.js       ansiklopedi: birliklerin ve uçakların tarihi bilgileri
 js/terrain.js     arazi sorguları (orman, nehir, mayın…) ve zemin çizimi
 js/game.js        oyun mantığı: yapay zekâ, atış, yetenekler, ele geçirme
 js/render.js      kamera, birlik sprite'ları, efektler, uçaklar
@@ -48,6 +50,10 @@ Bağımlılık yönü: `main → ui → game → terrain → state`. `game.js` D
 **Tek bir modelin değerleri:** `js/factions.js` içinde ilgili ordunun `k` listesi. Örneğin `'Panther': { hp: 195, spd: 31 }`; yazılmayan değer `T`'den gelir. Anahtar, birliğin oyundaki adıdır.
 
 **Yeni model** (ör. haritaya özel bir tank): `js/maps.js` içinde `nm` ile adını ver, `factions.js` (`k`), `looks.js` ve `pedia.js`'e aynı adla ekle. `node tools/check.mjs` eksikleri bulur, `tools/units.html` bütün çizimleri yan yana gösterir.
+
+**Yeni uçak:** `js/air.js` içinde `PLANES`'e değerlerini, `AIR`'de en az bir cepheye adını yaz; `looks.js` (`WING`) ve `pedia.js` (`AIRPEDIA`) içine aynı adla ekle. Av uçağı ancak karşı tarafın saldırı uçağı olan cepheye yazılır.
+
+**Uçaksavar:** `factions.js` içinde birliğin `aa: [düşürme olasılığı, menzil]` değeri yeter. Dizilişe model adıyla yazılır: `['mg', 215, 180, '2 cm Flakvierling']`; bir tarafta en çok bir hafif uçaksavar olur. Hafif olanlar yavaşça yer değiştirebilir, 88 mm Flak ve Tip 88 yerinde kalır.
 
 **Müttefik birlik:** ordunun `al` alanı müttefikini gösterir (Wehrmacht için `it`). Dizilişte o müttefikin modelinin adını yazman yeter: `['tank', 390, 350, 'M13/40']`. `ally: 1` olan ordu oynanmaz, yalnızca ansiklopedide görünür.
 

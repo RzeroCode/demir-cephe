@@ -2,7 +2,8 @@
 import { S } from './state.js';
 import { W, H, T, V, ST } from './units.js';
 import { F } from './factions.js';
-import { LOOK } from './looks.js';
+import { LOOK, WING } from './looks.js';
+import { PLANES } from './air.js';
 import { dc } from './terrain.js';
 import { flags } from './maps.js';
 
@@ -103,7 +104,7 @@ function gun(f, L, gl) {
     ctx.stroke(); ctx.fillRect(-4, -9, 6, 3); ctx.fillRect(-4, 6, 6, 3);
   }
   ctx.fillStyle = c; ctx.fillRect(-5, -2.6, 8, 5.2);
-  ctx.fillStyle = d; barrel(0, gl, L);
+  ctx.fillStyle = d; if (L.nb) for (const y of L.nb) ctx.fillRect(0, y - L.gw / 2, gl, L.gw); else barrel(0, gl, L);
   ctx.fillStyle = c; ctx.lineWidth = 1; half(L.shd); ctx.fill(); ctx.stroke();
 }
 
@@ -118,14 +119,14 @@ function unit(u) {
   ctx.save(); ctx.translate(u.x, u.y);
   if (S.sel.has(u.id)) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, st.r + 4, 0, 7); ctx.stroke(); }
   else if (u.s === 'e') { ctx.strokeStyle = 'rgba(226,88,58,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.r + 3, 0, 7); ctx.stroke(); }
-  if (!V[u.t] && S.G.ur[u.s] > 0) { ctx.strokeStyle = 'rgba(255,210,90,.8)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.r + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  if (S.G.ur[u.s] > 0 && (F[u.s === 'p' ? S.G.pf : S.G.ef].ab.k === 'urra' ? !V[u.t] : u.t !== 'art')) { ctx.strokeStyle = 'rgba(255,210,90,.8)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.r + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   ctx.rotate(u.a);
   if (L?.trk) tank(f, L, st.gl);
   else if (u.t === 'inf') [[-4, -5], [-4, 5], [4, 0]].forEach(([x, y]) => {
     soldier(x, y, L?.h || c, L?.b || d); ctx.fillStyle = d; ctx.fillRect(x + 1.5, y + 1.2, 5, 1.1);
     if (L?.mk) { ctx.fillStyle = L.mk; ctx.fillRect(x - 2, y - .9, 1.8, 1.8); }
   });
-  else if (u.t === 'mg') {
+  else if (u.t === 'mg' && !L.shd) {
     ctx.strokeStyle = d; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-1, -4); ctx.moveTo(3, 0); ctx.lineTo(-1, 4); ctx.stroke();
     ctx.fillStyle = d; barrel(0, st.gl, L); ctx.fillRect(1, -2.4, 4, 4.8);
     if (L.whl) { ctx.fillRect(0, -6.5, 5, 2); ctx.fillRect(0, 4.5, 5, 2); ctx.fillStyle = c; ctx.fillRect(5, -4.5, 2, 9); }
@@ -160,15 +161,47 @@ export function portrait(c, f, t, n) {
   ctx = g;
 }
 
-function plane(f, x, y, a, sh) {
-  const [c, d] = F[f.f].c;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1.5, 1.5);
-  ctx.fillStyle = sh ? 'rgba(20,18,10,.25)' : d;
-  ctx.beginPath(); ctx.ellipse(0, 0, 13, 3, 0, 0, 7); ctx.fill(); ctx.fillRect(-3, -15, 7, 30); ctx.fillRect(-14, -6, 3, 12);
-  if (!sh) {
-    ctx.fillStyle = c; ctx.fillRect(-2, -14, 5, 28); ctx.fillStyle = d; ctx.fillRect(-2, -1, 5, 2);
-    ctx.fillStyle = 'rgba(200,200,200,.6)'; ctx.beginPath(); ctx.arc(13.5, 0, 2.5, 0, 7); ctx.fill();
+// Uçak: WING'deki görünüşüyle, sh verilirse yere düşen gölgesi.
+function plane(n, x, y, a, sh, z = 1) {
+  const L = WING[n], { s, r, t, k, b } = L, c = sh ? 'rgba(20,18,10,.22)' : L.c, d = sh ? c : L.d;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1.35 * z, 1.35 * z); ctx.lineWidth = .8; ctx.strokeStyle = d; ctx.fillStyle = c;
+  const fin = p => { ctx.beginPath(); p.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.fill(); if (!sh) ctx.stroke(); };
+  for (const q of [1, -1]) {
+    if (L.gear) { ctx.fillStyle = d; ctx.fillRect(1, q * 5 - 1.2, 6, 2.4); ctx.fillStyle = c; }
+    if (L.el) { ctx.beginPath(); ctx.moveTo(r[0], 0); ctx.bezierCurveTo(r[0] + .5, q * s * .7, r[0] - 1.5, q * s, r[0] - r[1] * .45, q * s); ctx.bezierCurveTo(r[0] - r[1] * .9, q * s * .9, r[0] - r[1], q * s * .5, r[0] - r[1], 0); ctx.fill(); if (!sh) ctx.stroke(); }
+    else fin([[r[0], 0], ...k ? [[k[1], q * k[0]]] : [], [t[0], q * (s - 1)], [t[0] - t[1] * .4, q * s], [t[0] - t[1], q * (s - .6)], ...k ? [[k[1] - k[2], q * k[0]]] : [], [r[0] - r[1], 0]]);
+    const [h, w] = L.tl, e = b[1] + w + .6;
+    fin([[e, 0], [e - w * .4, q * h], [e - w, q * h], [e - w, 0]]);
+    if (L.twin) ctx.fillRect(e - w - 1, q * h - .8, w + 1.6, 1.6);
+    for (const [y, x0, l, g] of L.e || []) {
+      ctx.fillStyle = sh ? c : d; ctx.beginPath(); ctx.ellipse(x0 - l / 2, q * y, l / 2, g / 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = c;
+      if (!sh && g > 2.5) { ctx.fillStyle = 'rgba(210,210,205,.45)'; ctx.beginPath(); ctx.ellipse(x0 + .4, q * y, .7, 4, 0, 0, 7); ctx.fill(); ctx.fillStyle = c; }
+    }
   }
+  half([[b[0], b[2] * .45], [b[0] - 2, b[2]], [0, b[2]], [b[1], .5]]); ctx.fill(); if (!sh) ctx.stroke();
+  if (!sh) {
+    ctx.fillStyle = 'rgba(190,215,225,.85)'; ctx.beginPath(); ctx.ellipse(L.can[0] - L.can[1] / 2 + 1, 0, L.can[1] / 2, b[2] * .55, 0, 0, 7); ctx.fill();
+    if (L.gl) { ctx.beginPath(); ctx.ellipse(b[0] - 1.4, 0, 1.6, b[2] * .6, 0, 0, 7); ctx.fill(); }
+    if (!(L.e?.some(e => e[3] > 2.5))) { ctx.fillStyle = 'rgba(210,210,205,.45)'; ctx.beginPath(); ctx.ellipse(b[0] + .6, 0, .7, 5, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = d; ctx.fillRect(b[1], -.4, 5, .8);
+    const em = F[PLANES[n].f].em, mid = (r[0] + t[0] - (r[1] + t[1]) / 2) / 2;
+    for (const q of [1, -1]) { ctx.save(); ctx.translate(mid, q * s * .68); ctx.rotate(Math.PI / 2); emblem(em, s > 18 ? .8 : .55); ctx.restore(); }
+  }
+  ctx.restore();
+}
+// Ansiklopedi resmi; z: tuvale sığan ölçek
+export function planePic(c, n, z = 1) {
+  const g = ctx; ctx = c.getContext('2d');
+  ctx.translate(c.width / 2, c.height / 2); ctx.scale(c.width / 64, c.width / 64); plane(n, 0, 0, -Math.PI / 2, 0, z);
+  ctx = g;
+}
+
+// Yoldaki saldırının vuracağı yer: düşmanınki kırmızı, seninki sarı.
+function target(z) {
+  const p = PLANES[z.n], w = Math.max(p.sp, p.w / 2 + p.sp * .6), h = Math.max(p.sp, p.l / 2 + p.sp * .6);
+  ctx.save(); ctx.translate(z.x, z.y); ctx.lineWidth = 2.5; ctx.strokeStyle = z.s === 'e' ? '#ff5a3c' : '#ffdc78'; ctx.fillStyle = z.s === 'e' ? 'rgba(226,60,40,.2)' : 'rgba(255,220,120,.12)';
+  ctx.setLineDash([8, 6]); ctx.lineDashOffset = z.t * 20; ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(0, 0, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, z.t / 4)); ctx.stroke();
   ctx.restore();
 }
 
@@ -245,11 +278,25 @@ export function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // uçaklar
-  for (const f of S.fx) if (f.k === 'pl') {
-    const p = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p, a = Math.atan2(f.y1 - f.y0, f.x1 - f.x0);
-    plane(f, x + 22, y + 30, a, 1); plane(f, x, y, a, 0);
+  // uçaklar: hedef işaretleri, uçaksavar bulutları, saldıranlar ve devriye gezen avcılar
+  for (const z of G.air?.q || []) target(z);
+  if (typeof S.aim === 'string') for (const u of G.U) { // hedef seçerken düşman uçaksavarlarının menzili görünür
+    const aa = u.s === 'e' && ST(u.f, u.t, u.n).aa; if (!aa) continue;
+    ctx.strokeStyle = '#ff5a3c'; ctx.fillStyle = 'rgba(226,60,40,.08)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 7]); ctx.beginPath(); ctx.arc(u.x, u.y, aa[1], 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   }
+  for (const f of S.fx) if (f.k === 'fl' && f.l < f.m) { const p = 1 - f.l / f.m; ctx.globalAlpha = (1 - p) * .8; ctx.fillStyle = p < .12 ? '#ffd27a' : '#2e2a26'; ctx.beginPath(); ctx.arc(f.x, f.y, 4 + p * 8, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  for (const f of S.fx) if (f.k === 'pl' && f.t >= 0) {
+    const p = f.t / f.d, x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p, a = Math.atan2(f.y1 - f.y0, f.x1 - f.x0), z = f.dn ? 1 - p * .35 : 1;
+    const X = x - Math.sin(a) * f.ox - Math.cos(a) * f.oy, Y = y + Math.cos(a) * f.ox - Math.sin(a) * f.oy, up = f.dn ? 1 - p : 1;
+    plane(f.n, X + 22 * up, Y + 30 * up, a, 1, z); plane(f.n, X, Y, a + (f.dn ? Math.sin(p * 9) * .25 : 0), 0, z);
+    if (f.gun && Math.floor(f.t * 20) % 2) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.5; for (const q of [-5, 5]) { ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 18 - Math.sin(a) * q, Y + Math.sin(a) * 18 + Math.cos(a) * q); ctx.lineTo(X + Math.cos(a) * 80 - Math.sin(a) * q, Y + Math.sin(a) * 80 + Math.cos(a) * q); ctx.stroke(); } }
+  }
+  for (const s of ['p', 'e']) { const A = G.air?.[s]; if (A?.pt > 0) for (const o of [0, .35]) { // çift halinde devriye
+    const q = (s === 'p' ? 1 : -1) * (25 - A.pt) * .75 - o * (s === 'p' ? 1 : -1), x = W / 2 + Math.cos(q) * 215, y = H / 2 + (s === 'p' ? 130 : -130) + Math.sin(q) * 190;
+    const a = Math.atan2(Math.cos(q) * 190, -Math.sin(q) * 215) + (s === 'p' ? 0 : Math.PI);
+    plane(A.pn, x + 22, y + 30, a, 1); plane(A.pn, x, y, a, 0);
+  } }
 
   // kenar karartması, hedefleme çerçevesi
   if (!vig) { vig = ctx.createRadialGradient(W / 2, H / 2, H * .32, W / 2, H / 2, H * .78); vig.addColorStop(0, 'rgba(20,18,10,0)'); vig.addColorStop(1, 'rgba(20,18,10,.42)'); }

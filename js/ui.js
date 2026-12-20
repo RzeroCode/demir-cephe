@@ -4,18 +4,21 @@ import { W, H, ST } from './units.js';
 import { F } from './factions.js';
 import { MAPS, LVL, fronts, task } from './maps.js';
 import { setMap } from './terrain.js';
-import { newGame, useAb } from './game.js';
-import { PEDIA, roster } from './pedia.js';
-import { cv, portrait, badge, resize, toMap, panCam, zoomCam } from './render.js';
+import { newGame, useAb, callAir } from './game.js';
+import { PLANES, ROLE, SQ } from './air.js';
+import { PEDIA, AIRPEDIA, roster } from './pedia.js';
+import { cv, portrait, badge, planePic, resize, toMap, panCam, zoomCam } from './render.js';
 import { snd, unlock, power, muted, toggleMute } from './sound.js';
 import { music } from './music.js';
+import { WING } from './looks.js';
 
 const $ = i => document.getElementById(i);
-const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), tst = $('toast');
+const ov = $('ov'), box = $('box'), bP = $('bPause'), bAb = $('bAb'), bAir = $('bAir'), pick = $('pick'), tst = $('toast');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dec = x => String(+x.toFixed(1)).replace('.', ',');
 const GR = { inf: ['inf', 'mg'], arm: ['tank', 'hvy', 'td'], art: ['art', 'at'] };
-const group = k => S.G.U.filter(u => u.s === 'p' && u.t !== 'trk' && (k === 'all' || GR[k].includes(u.t)));
+const cls = (f, t, n) => ST(f, t, n).aa ? 'at' : t; // uçaksavar topçuyla seçilir
+const group = k => S.G.U.filter(u => u.s === 'p' && u.t !== 'trk' && (k === 'all' || GR[k].includes(cls(u.f, u.t, u.n))));
 const isSel = g => g.length > 0 && g.length === S.sel.size && g.every(u => S.sel.has(u.id));
 const sndL = () => 'Ses: ' + (muted() ? 'kapalı' : 'açık');
 
@@ -35,8 +38,17 @@ export function hud() {
   $('capn').textContent = X ? `${G.out}/${X.n}` : two ? `${G.own.filter(Boolean).length}/2` : '%' + Math.round(q * 100);
 
   const ab = F[G.pf].ab, cd = Math.ceil(G.ab.p);
-  bAb.textContent = S.aim ? 'Hedefe dokun\nya da vazgeç' : ab.n + (cd > 0 ? `\n${cd} sn` : '\nhazır');
-  bAb.disabled = cd > 0 && !S.aim; bAb.classList.toggle('pri', cd <= 0 && !S.aim); bAb.classList.toggle('on', S.aim);
+  const aim = S.aim === true;
+  bAb.textContent = aim ? 'Hedefe dokun\nya da vazgeç' : ab.n + (cd > 0 ? `\n${cd} sn` : '\nhazır');
+  bAb.disabled = cd > 0 && !aim; bAb.classList.toggle('pri', cd <= 0 && !aim); bAb.classList.toggle('on', aim);
+
+  // hava: düşman uçağı yoldayken avcın varsa düğme doğrudan onu kaldırır
+  const A = G.air.p, L = SQ(G.m, G.pf).l, air = typeof S.aim === 'string', raid = canScramble(), wait = Math.ceil(A.cd), fly = Math.ceil(A.pt);
+  $('air').hidden = !L.length; if (!A.n || raid) pick.hidden = true;
+  bAir.textContent = air ? 'Hedefe dokun\nya da vazgeç' : raid ? `Düşman uçağı!\n${raid} kaldır` : fly > 0 ? `Avcı devriyede\n${fly} sn` : `Hava desteği\n${A.n ? `${A.n} sorti${wait > 0 ? ` · ${wait} sn` : ''}` : 'bitti'}`;
+  bAir.disabled = !A.n && !air; bAir.classList.toggle('on', air); bAir.classList.toggle('pri', !!raid); bAir.setAttribute('aria-expanded', !pick.hidden);
+  if (!pick.hidden) pick.lastChild.textContent = `Düşman: ${G.air.e.n ? `${G.air.e.n} sorti` : 'sortisi yok'}`;
+  pick.querySelectorAll('button').forEach(b => b.disabled = PLANES[b.dataset.p].r === 'ftr' ? fly > 0 : wait > 0);
 
   document.querySelectorAll('[data-g]').forEach(b => {
     const g = group(b.dataset.g), on = isSel(g);
@@ -58,7 +70,7 @@ export function show(h, p, btns) {
 }
 
 function blank(m) {
-  S.G = { m, U: [], wr: [], zones: [], st: 'menu', t: 0, cap: [], ur: { p: 0, e: 0 } };
+  S.G = { m, U: [], wr: [], zones: [], st: 'menu', t: 0, cap: [], ur: { p: 0, e: 0 } }; pick.hidden = true;
   S.paused = true; S.aim = false; S.sel.clear(); S.fx = []; S.msg.l = 0;
   setMap(m);
   document.body.classList.add('inmenu'); S.cam.x = W / 2; S.cam.y = 0; resize();
@@ -79,26 +91,53 @@ function help() {
     ['Kontroller', 'Birliğe dokun ya da alttaki düğmelerle grup seç. Yürümek için haritaya, saldırmak için düşmana dokun. Seçili gruba yeniden basarsan seçim kalkar.'],
     ['Harita', 'Kaydırmak için tek parmağınla sürükle, yakınlaştırmak için iki parmağını aç.'],
     ['Birlikler', 'Tank piyadeyi ezer; tanksavar ve tank avcısı tankı deler. Makineli tüfek piyadeyi biçer ama zırha işlemez. Topçu uzağa atar, yakına ateş edemez.'],
+    ['Hava', 'Sağ alttaki düğmeden uçağını seç, sonra hedefe dokun. Sortin sayılıdır. Düşman uçağı kırmızıyla işaretlenen yeri vurur: birliklerini çek ya da avcı kaldır. Uçaksavar saldırıyı yarıya indirir, avcı tümüyle önler.'],
     ['Görevler', 'Çoğu cephede bayrağı alırsın. Savunmada bayrağı süre bitene kadar korur, konvoyda kamyonların yolunu açar, kuşatmada birliklerini kuzeye çıkarırsın.'],
     ['Arazi', 'Orman, çit ve binalar korur ama araçları yavaşlatır. Tepedeki birliğin menzili %20 artar. Karda herkes yavaşlar; mayın tarlalarına girme, geçitleri kullan.']
   ].map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('') + '<div class="btns"><button class="pri" data-a="menu">Geri</button></div>';
   box.scrollTop = 0;
 }
 
+const tab = (a, on, l) => `<button ${a.includes('data-a') ? '' : 'data-a="pedia" '}${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${l}</button>`;
+// Ansiklopedinin başlığı ve sekmeleri: altı ordu ve uçaklar (f: ordu ya da 'air'); w: uçak sekmesinin açacağı ordu
+function tabs(h, f, w = f) {
+  const ic = '<canvas width="72" height="48" aria-hidden="true"></canvas>';
+  return `<div class="top"><h2><small>Ansiklopedi</small>${esc(h)}</h2><button data-a="menu">Geri</button></div><div class="tabs" style="--c:${F[w].c[0]}">` +
+    Object.entries(F).map(([k, x]) => tab(`data-f="${k}" aria-label="${esc(x.n)}"`, k === f, ic + esc(x.sh))).join('') +
+    tab(`data-a="planes" data-f="${F[w].ally ? 'su' : w}" aria-label="Uçaklar"`, f === 'air', ic + 'Uçak') + '</div>';
+}
+function icons() {
+  const L = [...box.querySelectorAll('.tabs canvas')], last = L.pop();
+  L.forEach((c, i) => badge(c, Object.values(F)[i].em)); planePic(last, 'Bf 109', 1.1);
+}
+
+const few = L => L.length > 3 ? `${L.slice(0, 2).join(', ')} ve ${L.length - 2} cephe daha` : L.join(', ');
+// Uçaklar sekmesi: ordu seçimi, o ordunun uçakları ve seçilen uçağın bilgisi.
+function planes(f, name) {
+  music(army = f);
+  const list = Object.keys(PLANES).filter(n => PLANES[n].f === f), n = list.includes(name) ? name : list[0], p = PLANES[n], w = AIRPEDIA[n];
+  const at = [...new Set(Object.keys(MAPS).filter(k => SQ(k, f).l.includes(n)).map(k => MAPS[k].n))];
+  box.innerHTML = tabs('Uçaklar', 'air', f) + '<div class="roster"><h4>Ordu</h4><div class="squads">' +
+    Object.entries(F).filter(([, x]) => !x.ally).map(([k, x]) => tab(`data-a="planes" data-f="${k}"`, k === f, esc(x.sh))).join('') + '</div><h4>Uçaklar</h4><div class="units">' +
+    list.map(q => tab(`data-a="planes" data-f="${f}" data-u="${esc(q)}"`, q === n, esc(q))).join('') + '</div></div>' +
+    `<div class="unit" style="--c:${F[f].c[0]}"><canvas class="sky" width="288" height="288" aria-hidden="true"></canvas><div><h3>${esc(n)}</h3><p>${esc(w.y)} · ${esc(few(at))}</p><p>${esc(w.s)}</p></div></div>` +
+    `<p class="txt">${esc(w.d)}</p><p><b>${esc(ROLE[p.r][0])}:</b> ${esc(ROLE[p.r][1])}.${p.n ? ` ${p.n > 1 ? `${p.n} × ` : ''}${p.dmg} hasar.` : ''}</p>`;
+  icons(); planePic(box.querySelector('.sky'), n, WING[n].s > 18 ? .85 : 1.25);
+  box.querySelector(name ? '.units .on' : '.squads .on').focus({ preventScroll: true });
+}
+
 // Ansiklopedi: ordu, birlik ve seçilen birliğin tarihi bilgisi.
 function pedia(f, name) {
   if (!F[f].ally) music(army = f);
   const list = roster(f), u = list.find(q => q.n === name) || list[0], p = PEDIA[f][u.n], st = ST(f, u.t, u.n);
-  const tab = (a, on, l) => `<button data-a="pedia" ${a} aria-pressed="${on}"${on ? ' class="on"' : ''}>${l}</button>`;
   // üstte ordu sekmeleri; seçilen ordunun birlikleri sekmeye bağlı kutuda, sınıfına göre ayrılmış
-  box.innerHTML = `<div class="top"><h2><small>Ansiklopedi</small>${esc(F[f].n)}</h2><button data-a="menu">Geri</button></div>` +
-    `<div class="tabs" style="--c:${F[f].c[0]}">` + Object.entries(F).map(([k, x]) => tab(`data-f="${k}" aria-label="${esc(x.n)}"`, k === f, `<canvas width="72" height="48" aria-hidden="true"></canvas>${esc(x.sh)}`)).join('') + '</div><div class="roster">' +
-    [['Piyade', GR.inf], ['Araçlar', [...GR.arm, 'trk']], ['Topçu', GR.art]].map(([h, ts]) => [h, list.filter(q => ts.includes(q.t))]).filter(([, l]) => l.length).map(([h, l]) =>
+  box.innerHTML = tabs(F[f].n, f) + '<div class="roster">' +
+    [['Piyade', GR.inf], ['Araçlar', [...GR.arm, 'trk']], ['Topçu ve uçaksavar', GR.art]].map(([h, ts]) => [h, list.filter(q => ts.includes(cls(f, q.t, q.n))).sort((a, b) => !!ST(f, a.t, a.n).aa - !!ST(f, b.t, b.n).aa)]).filter(([, l]) => l.length).map(([h, l]) =>
       `<h4>${h}</h4><div class="units">` + l.map(q => tab(`data-f="${f}" data-u="${esc(q.n)}"`, q === u, esc(q.n))).join('') + '</div>').join('') + '</div>' +
-    `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(u.m) + ' cephesinde' : ''}</p><p>${esc(p.s)}</p></div></div>` +
+    `<div class="unit" style="--c:${F[f].c[0]}"><canvas width="288" height="180" aria-hidden="true"></canvas><div><h3>${esc(u.n)}</h3><p>${esc(p.y)}${u.m ? ' · ' + esc(few(u.m.split(', '))) + (u.m.split(', ').length > 3 ? '' : ' cephesinde') : ''}</p><p>${esc(p.s)}</p></div></div>` +
     `<p class="txt">${esc(p.d)}</p>` +
-    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · ${st.dmg ? `hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış` : 'silahsız'} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}</p>`;
-  box.querySelectorAll('.tabs canvas').forEach((c, i) => badge(c, Object.values(F)[i].em));
+    `<p><b>Oyunda:</b> can ${Math.round(st.hp)} · ${st.dmg ? `hasar ${st.salvo > 1 ? st.salvo + ' × ' : ''}${Math.round(st.dmg)} · menzil ${Math.round(st.rng)} · ${dec(st.rof)} saniyede bir atış` : 'silahsız'} · ${st.spd ? 'hız ' + Math.round(st.spd) : 'yerinden oynamaz'}${st.aa ? ` · uçağa karşı menzil ${st.aa[1]}` : ''}</p>`;
+  icons();
   portrait(box.querySelector('.unit canvas'), f, u.t, u.n);
   box.querySelector(name ? '.units .on' : '.tabs .on').focus({ preventScroll: true });
 }
@@ -111,16 +150,24 @@ function maps(f, sel) {
   box.innerHTML = `<h2>${esc(F[f].n)}: cephe seç</h2><div class="chips">` +
     list.map(([q, x]) => `<button data-f="${f}" data-m="${q}" aria-pressed="${q === k}"${q === k ? ' class="on"' : ''}>${esc(x.n)}${task(x)[0] === 'Taarruz' ? '' : `<small>${esc(task(x)[0])}</small>`}</button>`).join('') + '</div>' +
     `<p><b>${esc(m.y)}.</b> ${esc(m.b)}</p><p><b>Karşı taraf:</b> ${esc(F[m.s.find(s => s !== f)].n)} · <b>Zorluk:</b> ${esc(LVL[m.z[f]])}</p><p><b>${esc(task(m)[0])}:</b> ${esc(task(m)[1])}</p>` +
-    `<p><b>${esc(ab.n)}:</b> ${esc(ab.d)}</p>` +
+    `<p><b>${esc(ab.n)}:</b> ${esc(ab.d)}</p>` + airLine(k, f) +
     `<div class="btns"><button data-a="menu">Geri</button><button class="pri" data-a="play" data-m="${k}" data-f="${f}">Savaşa başla</button></div>`;
   ov.className = 'sheet'; ov.hidden = false; box.scrollTop = 0;
   if (sel) box.querySelector('.chips .on').focus({ preventScroll: true });
+}
+
+// Cephe panelindeki hava durumu: iki tarafın sorti sayısı ve uçakları.
+function airLine(k, f) {
+  const q = SQ(k, f), e = SQ(k, MAPS[k].s.find(s => s !== f));
+  return `<p><b>Hava:</b> ${q.n ? `${q.n} sorti (${esc(q.l.join(', '))})` : 'desteğin yok'} · düşman ${e.n ? `${e.n} sorti` : 'uçamıyor'}</p>`;
 }
 
 function play(m, f) {
   music(null);
   S.G = newGame(m, f); setMap(m); S.sel.clear(); S.fx = []; S.aim = false; S.paused = false;
   ov.hidden = true;
+  pick.innerHTML = SQ(m, f).l.map(n => `<button data-p="${esc(n)}"><canvas width="108" height="108" aria-hidden="true"></canvas><span>${esc(n)}<small>${esc(ROLE[PLANES[n].r][0])}</small></span></button>`).join('') + '<p></p>';
+  pick.querySelectorAll('canvas').forEach(c => planePic(c, c.parentNode.dataset.p, .95));
   document.body.classList.remove('inmenu'); S.cam.x = W / 2; S.cam.y = S.MP.hold ? S.MP.flag.y : H; resize();
   if (matchMedia('(pointer:coarse)').matches && !document.fullscreenElement) document.documentElement.requestFullscreen?.()?.catch(() => {}); // iPhone desteklemez
   toast(task(S.MP)[1]); S.hudT = 0;
@@ -149,6 +196,7 @@ box.addEventListener('click', e => {
   if (a === 'snd') { toggleMute(); b.textContent = sndL(); }
   snd('click');
   if (a === 'pedia') return pedia(f, u);
+  if (a === 'planes') return planes(f, u);
   if (a === 'play') return play(m, f);
   if (f) return maps(f, m);
   if (a === 'go') { S.paused = false; ov.hidden = true; }
@@ -169,12 +217,33 @@ bP.onclick = () => {
 };
 bAb.onclick = () => {
   if (S.G.st !== 'play' || S.paused) return;
-  if (S.aim) S.aim = false;
+  pick.hidden = true;
+  if (S.aim === true) S.aim = false;
   else if (S.G.ab.p <= 0) {
     if (F[S.G.pf].ab.aim) { S.aim = true; toast('Yeteneği kullanmak için haritaya dokun.'); }
     else useAb('p');
   }
   S.hudT = 0;
+};
+// Düşman saldırısı yoldaysa ve kaldırılabilecek avcı varsa adını verir.
+function canScramble() {
+  const G = S.G, A = G.air.p;
+  return A.n > 0 && A.pt <= 0 && G.air.q.some(z => z.s === 'e') && SQ(G.m, G.pf).l.find(n => PLANES[n].r === 'ftr');
+}
+bAir.onclick = () => {
+  if (S.G.st !== 'play' || S.paused) return;
+  const raid = canScramble();
+  if (typeof S.aim === 'string') S.aim = false;
+  else if (raid) callAir('p', raid);
+  else { pick.hidden = !pick.hidden; S.aim = false; }
+  S.hudT = 0; snd('click');
+};
+pick.onclick = e => {
+  const n = e.target.closest('button')?.dataset.p;
+  if (!n || S.G.st !== 'play' || S.paused) return;
+  pick.hidden = true; S.hudT = 0;
+  if (PLANES[n].r === 'ftr') { S.aim = false; callAir('p', n); }
+  else { S.aim = n; snd('click'); toast(`${n}: vurulacak yere dokun.`); }
 };
 // grup düğmesi sadece o grubu seçer; grup zaten seçiliyse seçimi bırakır
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -212,7 +281,8 @@ function tap(e) {
   if (G.st !== 'play' || S.paused) return;
   const r = cv.getBoundingClientRect(), [x, y] = toMap(e.clientX - r.left, e.clientY - r.top);
   if (x < 0 || x > W || y < 0 || y > H) return;
-  if (S.aim) { S.aim = useAb('p', x, y) === false; S.hudT = 0; return; }
+  if (S.aim) { if (S.aim === true) S.aim = useAb('p', x, y) === false; else { callAir('p', S.aim, x, y); S.aim = false; } S.hudT = 0; return; }
+  pick.hidden = true;
 
   let best = null, bd = 22 / S.cam.z; // en az 44 piksellik dokunma alanı
   for (const u of G.U) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd && !(u.s === 'p' && u.t === 'trk')) { bd = d; best = u; } }

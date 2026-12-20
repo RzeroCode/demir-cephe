@@ -28,7 +28,8 @@ export const M = {
   td:   { inf: .6,  mg: .6,  tank: 1.5, hvy: 1.2, td: 1.4, art: 1,   at: 1, trk: 1 },
   art:  { inf: 1,   mg: 1,   tank: .7,  hvy: .5,  td: .7,  art: 1,   at: 1, trk: .9 },
   at:   { inf: .35, mg: .35, tank: 1.6, hvy: 1.1, td: 1.6, art: .8,  at: .6, trk: 1.1 },
-  bomb: { inf: 1,   mg: 1,   tank: 1,   hvy: .8,  td: 1,   art: 1,   at: 1, trk: 1 }
+  bomb: { inf: 1,   mg: 1,   tank: 1,   hvy: .8,  td: 1,   art: 1,   at: 1, trk: 1 },
+  strafe: { inf: 1.2, mg: 1.2, tank: .7, hvy: .4, td: .8, art: 1.3, at: 1.2, trk: 1.4 } // alçaktan roket ve top ateşi
 };
 
 // Savunan tarafın mevzi bonusu (savunma görevinde oyuncunun).

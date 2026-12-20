@@ -1,15 +1,16 @@
 // Ansiklopedi ile birlik adları uyuşuyor mu, her modelin değeri ve çizimi kendine özgü mü, marşların ölçüleri tam mı, zorluklar yazılı mı, düşman bekleyen oyuncuya saldırıyor mu, birlikler geçilir yerde mi başlıyor? Çalıştırma: node tools/check.mjs
 import assert from 'node:assert';
-import { PEDIA, roster } from '../js/pedia.js';
+import { PEDIA, AIRPEDIA, roster } from '../js/pedia.js';
 import { F } from '../js/factions.js';
 import { MAPS, LVL, fronts, flags, task } from '../js/maps.js';
-import { LOOK } from '../js/looks.js';
+import { LOOK, WING } from '../js/looks.js';
+import { PLANES, ROLE, AIR, SQ } from '../js/air.js';
 import { ST } from '../js/units.js';
 import { SONGS, notes, bars } from '../js/music.js';
 import { S } from '../js/state.js';
 const g = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : g, apply: () => g, set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => g }) };
-const { newGame, update, useAb } = await import('../js/game.js'), { inMine, inRiver } = await import('../js/terrain.js');
+const { newGame, update, useAb, callAir } = await import('../js/game.js'), { inMine, inRiver } = await import('../js/terrain.js');
 for (const f in F) {
   const names = roster(f).map(u => u.n);
   for (const n of names) assert(PEDIA[f][n]?.y && PEDIA[f][n].s && PEDIA[f][n].d, `${f}: "${n}" ansiklopedide yok`);
@@ -68,10 +69,37 @@ const run = (m, f, go) => { const G = S.G = newGame(m, f); S.MP = MAPS[m]; S.fx 
     assert(AFR.includes(m) ? n > 0 && n <= 3 : !n, `${m}: ${n} İtalyan birliği var`);
   }
   assert(newGame('tob', 'uk').U.filter(u => u.f === 'it' && u.s === 'e' && F.it.k[u.n]).length, 'İtalyan birliği yanlış orduda kuruldu');
-  // sızma bayrağın dibinde kullanılamamalı (bekleme süresi de başlamamalı), uzakta iki manga getirmeli
-  const G = S.G = newGame('gua', 'jp'), n = G.U.length, q = MAPS.gua.flag; S.MP = MAPS.gua; S.fx = [];
-  assert(useAb('p', q.x, q.y + 50) === false && G.ab.p === 15 && G.U.length === n, 'sızma bayrağın dibinde engellenmedi');
-  assert(useAb('p', 300, 500) !== false && G.ab.p === F.jp.ab.cd && G.U.length === n + 2, 'sızma birlik getirmedi');
+  // bomba atar yaylımı yakında manga yoksa kullanılamamalı (bekleme süresi de başlamamalı), varsa manga başına üç mermi atmalı
+  const G = S.G = newGame('gua', 'jp'), q = MAPS.gua.flag; S.MP = MAPS.gua; S.fx = [];
+  assert(useAb('p', q.x, q.y) === false && G.ab.p === 15 && !S.fx.length, 'bomba atar yaylımı mangasız kullanıldı');
+  assert(useAb('p', 300, 760) !== false && G.ab.p === F.jp.ab.cd && S.fx.length && S.fx.length % 3 === 0, 'bomba atar yaylımı ateş etmedi');
+}
+{ // hava kuvvetleri: veriler tam mı, sorti ve önleme kuralı çalışıyor mu
+  const names = Object.keys(PLANES), uniq = {};
+  for (const o of [WING, AIRPEDIA]) assert.deepEqual(Object.keys(o).sort(), [...names].sort(), 'uçak listeleri (air, looks, pedia) uyuşmuyor');
+  for (const n of names) {
+    assert(ROLE[PLANES[n].r] && AIRPEDIA[n].y && AIRPEDIA[n].s && AIRPEDIA[n].d, `${n}: görevi ya da ansiklopedi bilgisi eksik`);
+    assert(Object.values(AIR).some(a => Object.values(a).some(l => l.includes(n))), `${n}: hiçbir cephede yok`);
+    for (const o of [WING[n], PLANES[n].n && PLANES[n]]) if (o) { const j = JSON.stringify(o); assert(!uniq[j], `${n} ile ${uniq[j]} aynı`); uniq[j] = n; }
+  }
+  const hits = (m, f) => SQ(m, f).l.some(n => PLANES[n].r !== 'ftr');
+  for (const [m, a] of Object.entries(AIR)) { assert(MAPS[m], `air.js: ${m} cephesi yok`); for (const [f, [n, ...l]] of Object.entries(a)) {
+    assert(MAPS[m].s.includes(f) && n >= 1 && n <= 3 && l.length && l.length <= 3, `${m} ${f}: sorti ya da uçak sayısı yanlış`);
+    for (const p of l) { assert(PLANES[p]?.f === f, `${m}: ${p} bu ordunun uçağı değil`); if (PLANES[p].r === 'ftr') assert(hits(m, MAPS[m].s.find(s => s !== f)), `${m}: ${p} boşuna, düşmanın saldırı uçağı yok`); }
+  } }
+  const rnd = Math.random, go = (m, f, n, r, pre) => { // düşman uçağı tek birliğe saldırır; r: sabit rastgele sayı
+    const G = S.G = newGame(m, f); S.MP = MAPS[m]; S.fx = []; G.U = G.U.filter(u => u.s === 'p'); const u = G.U[0]; G.U = [u, { ...u, id: 999, s: 'e', f: G.ef, n: F[G.ef].u.inf, t: 'inf', x: 10, y: 10, tx: 10, ty: 10, cd: 1e9 }]; Object.assign(u, { x: 300, y: 600, tx: 300, ty: 600, hp: 1e4, cd: 1e9 });
+    G.wave = 99; G.ab.e = 1e9; G.ai = 1e9; G.air.e.cd = 0; pre?.(G, u); callAir('e', n, 300, 600); Math.random = () => r; for (let i = 0; i < 160; i++) update(.05); Math.random = rnd; return 1e4 - u.hp; };
+  assert(go('pro', 'su', 'Ju 87 Stuka', .5) > 50, 'hava saldırısı hasar vermedi');
+  assert(go('pro', 'su', 'Ju 87 Stuka', .5, () => callAir('p', 'La-5')) === 0, 'av devriyesi saldırıyı önlemedi');
+  assert(go('kur', 'jp', 'F4U Corsair', .25) > 0, 'uçaksavar yokken uçak düştü');
+  assert(go('kur', 'jp', 'F4U Corsair', .25, (G, u) => Object.assign(u, { t: 'at', n: 'Tip 88 uçaksavar topu' })) < go('kur', 'jp', 'F4U Corsair', .25), 'uçaksavar saldırıyı zayıflatmadı');
+  for (const [m, p] of Object.entries(MAPS)) for (const f of p.only ? [p.only] : p.s) for (const s of ['p', 'e']) assert(newGame(m, f).U.filter(u => u.s === s && u.t === 'mg' && F[u.f].k[u.n]?.aa).length <= 1, `${m} ${f}: birden çok hafif uçaksavar var`);
+  for (const f in F) for (const n in F[f].k) if (F[f].k[n].aa) assert(F[f].k[n].aa.length === 2 && F[f].k[n].aa[0] <= .5, `${n}: uçaksavar değeri yanlış, uçakları işe yaramaz kılmamalı`);
+  const G = S.G = newGame('pro', 'su'); S.MP = MAPS.pro; G.air.p.cd = 0;
+  assert(callAir('p', 'Il-2', 300, 300) !== false && G.air.p.n === 1 && callAir('p', 'Il-2', 300, 300) === false, 'bekleme süresinde ikinci saldırı kalktı');
+  assert(callAir('p', 'La-5') !== false && callAir('p', 'La-5') === false && G.air.p.n === 0, 'sorti bitince uçak kalktı');
+  JSON.parse(JSON.stringify(G));
 }
 const cnt = f => fronts(f).length;
 assert(cnt('su') === cnt('de') && armies.every(f => cnt(f) >= 8), 'cephe sayıları dengesiz');

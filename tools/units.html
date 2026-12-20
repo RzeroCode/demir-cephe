@@ -9,12 +9,19 @@ import { S } from '../js/state.js';
 import { F } from '../js/factions.js';
 import { ST } from '../js/units.js';
 import { roster } from '../js/pedia.js';
-import { portrait } from '../js/render.js';
+import { portrait, planePic } from '../js/render.js';
+import { PLANES, ROLE } from '../js/air.js';
 S.G = { ur: {} };
 for (const f in F) for (const { t, n } of roster(f)) {
   const g = document.createElement('figure'), c = document.createElement('canvas'), s = ST(f, t, n);
   c.className = 'p'; c.width = 448; c.height = 280; portrait(c, f, t, n);
   g.append(c, `${n}: can ${s.hp}, hız ${s.spd}, menzil ${s.rng}, hasar ${s.dmg}, atış ${s.rof} sn`);
+  document.getElementById('l').append(g);
+}
+for (const n in PLANES) {
+  const g = document.createElement('figure'), c = document.createElement('canvas'), p = PLANES[n];
+  c.className = 'p'; c.width = c.height = 400; planePic(c, n, .85);
+  g.append(c, `${n}: ${ROLE[p.r][0]}${p.n ? `, ${p.n} × ${p.dmg}` : ''}`);
   document.getElementById('l').append(g);
 }
 </script>

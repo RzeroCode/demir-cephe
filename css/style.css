@@ -27,6 +27,17 @@ button:disabled{opacity:.55;cursor:default}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 12px;border-radius:8px;background:#141810d8;font-size:14px;font-weight:600;text-align:center;pointer-events:none}
 
+/* hava kuvvetleri: haritanın sağ altında, uçak seçimi düğmenin üstünde açılır */
+#air{position:absolute;right:calc(8px + var(--sr));bottom:8px;display:grid;justify-items:end;gap:6px}
+#bAir,#pick button{white-space:pre-line;font-size:13px;min-width:76px;padding:4px 10px;background:#2a3122e6}
+#bAir.on{background:var(--kh)}
+#bAir.pri{background:var(--acc)}
+#pick{display:grid;gap:6px;justify-items:end;padding:6px;border-radius:10px;background:#141810d8}
+#pick button{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+#pick canvas{flex:none;width:36px;height:36px}
+#pick small{display:block;font-size:11px;font-weight:400;color:var(--mut)}
+#pick p{margin:0;font-size:12px;color:var(--mut)}
+
 /* alt çubuk */
 #bot{padding:2px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl))}
 #info{font-size:12px;line-height:18px;height:18px;margin-bottom:2px;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -60,17 +71,20 @@ h1{font-size:28px;color:var(--kh)}
 .chips small{display:block;font-size:11px;font-weight:400}
 /* ansiklopedi: ordular sekme, birlikler seçili sekmeye bağlı kutuda */
 #box h2 small{display:block;font:600 12px/1.2 Saira,sans-serif;color:var(--mut)}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr)}
-.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;padding:0;border:0;border-top:3px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--mut);font-size:min(12px,3.2vw)}
+.tabs{display:grid;grid-template-columns:repeat(7,1fr)}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;padding:0;border:0;border-top:3px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--mut);font-size:min(12px,3vw);letter-spacing:-.02em}
 .tabs canvas{width:36px;height:24px;opacity:.7}
 .tabs .on{background:#1a1f15;color:var(--ink);border-top-color:var(--c)}
 .tabs .on canvas{opacity:1}
+.squads{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}
+.squads button{padding:0 2px;font-size:12px}
 .roster{background:#1a1f15;border-radius:0 0 8px 8px;padding:4px 6px 6px;margin-bottom:8px}
 .roster h4{margin:3px 2px 2px;font-size:12px;line-height:14px;color:var(--kh)}
 .units{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .units button{padding:0 3px;font-size:12px;border-color:transparent}
 .units .on{border-color:var(--kh)}
 .unit{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.unit canvas.sky{height:96px;background:#86a3b3}
 .unit canvas{flex:none;width:96px;height:60px;border-radius:8px;border-left:4px solid var(--c);background:#8f9a66}
 #box .unit p{margin:2px 0 0;font-size:13px}
 #box .txt{color:var(--ink)}
