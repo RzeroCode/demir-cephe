@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d2218">
+<meta name="theme-color" content="#14170f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,22 +15,39 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<svg hidden aria-hidden="true">
+<symbol id="i-all" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="i-inf" viewBox="0 0 24 24"><path d="M3.5 15C3.5 8.5 7 5 12 5s8.5 3.5 8.5 10l2 2v1.5h-21V17z"/></symbol>
+<symbol id="i-arm" viewBox="0 0 24 24"><path d="M7.5 6h7l.5 1.5h7.5v2H15V12H6zM2 13h20l-1 3H3z"/><path d="M3 17h18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></symbol>
+<symbol id="i-art" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="16" r="1.4"/><path d="M6.5 11.5 19.8 3l1.7 2.6L11 12.7zM5 16.5 1 19v2l6-1.5z"/></symbol>
+<symbol id="i-air" viewBox="0 0 24 24"><path d="M12 2c1 0 1.6 1.4 1.6 3v4.2L22 13v2.2l-8.4-1.8v4.2l2.6 2v1.6L12 20.2l-4.2 1v-1.6l2.6-2v-4.2L2 15.2V13l8.4-3.8V5c0-1.6.6-3 1.6-3z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 2h2.2v20H5zM8.2 3 20 7.5 8.2 12z"/></symbol>
+<symbol id="i-hold" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/></symbol>
+<symbol id="i-flag2" viewBox="0 0 24 24"><path d="M2 6h2v16H2zM5 6.5 12 9.5l-7 3zM12.5 2h2v16h-2zM15.5 2.5l7 3-7 3z"/></symbol>
+<symbol id="i-lim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 8h2v4.5l3.2 2-1 1.7L11 13.6zM9 1.5h6v2.2H9z"/></symbol>
+<symbol id="i-trk" viewBox="0 0 24 24"><path d="M1 5h13v11H1zM15 8.5h4l4 4V16h-8z"/><circle cx="6" cy="17.5" r="2.8"/><circle cx="18" cy="17.5" r="2.8"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="m12 2 7 8h-4.3v5.5H9.3V10H5zM9.3 17.5h5.4v4.5H9.3z"/></symbol>
+</svg>
 <div id="top">
-<div id="hud"><div id="stats"></div>
-<div id="cap"><span id="capl">Hedef</span><div id="capt"><div id="capf"></div></div><span id="capn">%0</span></div></div>
+<div id="hud">
+<div id="stats"><span class="side"><canvas id="eP" aria-hidden="true"></canvas><span id="nP"></span><b id="cP"></b></span><span id="clock"></span><span class="side foe"><b id="cE"></b><span id="nE"></span><canvas id="eE" aria-hidden="true"></canvas></span></div>
+<div id="cap"><span id="capl">Hedef</span><div id="capt"><div id="capf"></div></div><span id="capn">%0</span></div>
+</div>
 <button id="bPause" aria-label="Duraklat"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
 </div>
 <div id="wrap"><canvas id="c"></canvas><div id="toast" role="status" hidden></div>
-<div id="air" hidden><div id="pick" hidden></div><button id="bAir" aria-expanded="false" aria-controls="pick">Hava</button></div></div>
+<div id="low">
+<div id="info">Birlik ya da grup seç, sonra haritaya veya düşmana dokun.</div>
+<button id="bSel" hidden><span></span><svg class="ic" role="img" aria-label="Seçimi bırak"><use href="#i-x"/></svg></button>
+<div id="air" hidden><div id="pick" hidden></div><button id="bAir" aria-expanded="false" aria-controls="pick"><svg class="ic" aria-hidden="true"><use href="#i-air"/></svg><span></span></button></div>
+</div></div>
 <div id="bot">
-<div id="info"></div>
-<div class="bar">
-<button data-g="all">Hepsi</button>
-<button data-g="inf">Piyade</button>
-<button data-g="arm">Zırhlı</button>
-<button data-g="art">Topçu</button>
+<button data-g="all"><svg class="ic" aria-hidden="true"><use href="#i-all"/></svg><b></b><span>Hepsi</span></button>
+<button data-g="inf"><svg class="ic" aria-hidden="true"><use href="#i-inf"/></svg><b></b><span>Piyade</span></button>
+<button data-g="arm"><svg class="ic" aria-hidden="true"><use href="#i-arm"/></svg><b></b><span>Zırhlı</span></button>
+<button data-g="art"><svg class="ic" aria-hidden="true"><use href="#i-art"/></svg><b></b><span>Topçu</span></button>
 <button id="bAb">Özel yetenek</button>
-</div>
 </div>
 <div id="ov"><div id="box"><h2>Demir Cephe</h2><p>Yükleniyor…</p></div></div>
 <script type="module" src="js/main.js"></script>

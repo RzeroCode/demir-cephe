@@ -2,7 +2,7 @@
 
 Telefonda oynanan, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı taktik oyunu. Düz HTML, CSS ve ES modülleri; **derleme adımı, paket yöneticisi ve bağımlılık yok** (bunları ekleme). Dosya yapısı ve harita ekleme rehberi için `README.md`'ye bak.
 
-## Şu anki durum (20 Aralık 2026)
+## Şu anki durum (24 Aralık 2026)
 
 Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalının kökü; `main`'e her push yayına çıkar).
 
@@ -14,7 +14,8 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 - Hava kuvvetleri (20 Aralık, kullanıcının isteği): özel güçten ayrı, sayılı sorti. `air.js` içindeki `AIR` her cephede iki tarafın sorti sayısını ve uçaklarını tarihe göre verir; yazılmayan taraf uçamaz (Berlin'de Almanlar, Hürtgen ve Remagen'de kapalı hava gibi). Saldırı 4 saniye önceden işaretlenir. Av uçağı saldırıyı tümüyle önler, uçaksavar (`aa`) yalnızca yarıya indirir: kullanıcı uçakların sıkıcı ve işe yaramaz olmamasını istedi, bunu bozma.
 - Özel güçler: Kızıl Ordu Urra!, Britanya sis, ABD eş zamanlı atış (siper korumaz), Almanya karşı taarruz, Japonya bomba atar yaylımı (Sızma'nın yerine geldi).
 - Beş hafif uçaksavar (`mg` türünde, obüs kadar yavaş yürür, yürürken ateş etmez; Topçu düğmesiyle seçilir, düşmanınki yerinden ayrılmaz): 37 mm 61-K, M45 dörtlü montaj, 40 mm Bofors, 2 cm Flakvierling, 20 mm Tip 98. Bir cephede her tarafta en çok bir tane (`check.mjs` denetler).
-- Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, grup seçme düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
+- Telefon arayüzü: tam ekran harita, kaydırma ve yakınlaştırma, birlik sayısını da gösteren grup düğmeleri, duraklatma ekranı, "Nasıl oynanır?", ansiklopedi.
+- 24 Aralık'ta grafikler, arayüz ve dokunma kontrolleri yenilendi; kural ve içerik değişmedi. Yeni dokunma hareketleri: birliğe çift dokununca aynı modelin hepsi, basılı tutup sürükleyince alandaki birlikler seçilir; sol alttaki düğme seçimi bırakır.
 - Kodla üretilen savaş sesleri ve menüde ordunun marşı.
 - `sw.js` yeni sürümün tarayıcı önbelleğine takılmasını önler; kaldırma.
 
@@ -47,6 +48,8 @@ Açık konular:
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
 - Koordinat sistemi 600 × 900. Oyuncu hep güneydedir (aşağıda). Taarruzda kuzeye saldırır; savunmada (`hold`) düşman kuzeyden gelir, dizilişteki `A` yine oyuncu, `D` yine düşmandır.
 - Aynı arazide başka görev için haritayı kopyalama: `maps.js` sonundaki gibi `...MAPS.x` ile yay, savunmada `turn()` ile döndür.
+- Birlik çizimi `render.js` içindeki `paint`'tedir; `sprite` onu model ve yakınlık başına bir kez çizip saklar, karede yalnızca döndürülüp basılır (gölge `s`, enkaz `w`). Ayrıntıyı `paint`'e ekle, `draw`'a değil. Uzaktan bakınca birlikler en çok 1,25 kat büyük çizilir; çarpışma ve menzil değişmez.
+- Simgeler `index.html` başındaki `<symbol>`'lerdir; yenisini oraya ekle, `ui.js` içinde `ico('ad')` ile bas.
 - Arazi her harita yüklendiğinde bir kez `terrain.js` içinde çizilir (`bake`); kalıcı izler (krater, palet) ayrı bir katmanda. Her karede sadece bu hazır katman çizilir, bunu bozma.
 
 ## Oyun ve içerik kuralları
@@ -55,7 +58,7 @@ Açık konular:
 - **Tüm oyun içi metinler Türkçe** ve doğal olmalı. Çeviri kokan ya da bozuk cümle bırakma (ör. "obüs" doğru, "köyü al bayrağı tut" gibi askerî telsiz dili değil). Yeni metni yazdıktan sonra yüksek sesle oku: bir Türk doğal söyler miydi?
 - Kullanıcıya görünen her metin `esc()` ile HTML'e kaçırılarak basılır (`ui.js`); `innerHTML`'e ham metin koyma.
 - Mobil öncelikli: 44 px'den küçük dokunma hedefi olmasın, ekran dönüşünde bozulma olmasın. Sayfa hiç kaymasın; menüler 360 × 740 ve 390 × 664 ekrana kaydırmadan sığsın, oyun sırasında harita kalan bütün alanı doldursun.
-- Harita dokunuşu `pointerup` ile emir verir; 12 pikselden uzun sürükleme kamerayı kaydırır, iki parmak yakınlaştırır. Ekran ↔ harita dönüşümü için `render.js` içindeki `toMap` kullan.
+- Harita dokunuşu `pointerup` ile emir verir; 12 pikselden uzun sürükleme kamerayı kaydırır, 0,35 saniye basılı tutup sürüklemek alan seçer (`S.box`), iki parmak yakınlaştırır. Kamera güneyde `PAD` kadar boşluğa kayabilir ki alttaki düğmelerin örttüğü birliklere dokunulabilsin. Ekran ↔ harita dönüşümü için `render.js` içindeki `toMap` kullan.
 
 ## Denge notları
 

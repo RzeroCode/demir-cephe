@@ -7,6 +7,7 @@ export const S = {
   fx: [],
   paused: true,
   aim: false, // true: özel yetenek, uçak adı: hava saldırısı hedef bekliyor
+  box: null, // basılı tutup sürükleyerek çizilen seçim alanı [x, y, x2, y2], harita birimi
   cam: { x: 300, y: 450, z: 1 }, // kamera: bakılan nokta ve yakınlık (CSS pikseli / harita birimi)
   hudT: 0,
   msg: { t: '', l: 0 }

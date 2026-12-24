@@ -6,6 +6,7 @@ Telefonda oynanabilen, 2. Dünya Savaşı temalı küçük bir gerçek zamanlı 
 - **53 tarihi savaş:** Kızıl Ordu ve Wehrmacht 12'şer, Japonya 11, ABD 10, Britanya 8 cephede oynanır; Moskova'dan Omaha'ya, Tobruk'tan Guadalcanal'a.
 - **Hava kuvvetleri:** 35 tarihi uçak, dört görev (pike, alçak taarruz, bombardıman, av). Her cephede sorti sayısı ve uçaklar tarihe göre belirlenir; av uçağı saldırıyı önler, uçaksavar zayıflatır.
 - **6 görev türü:** taarruz, savunma, çifte hedef, süreli taarruz, konvoy ve kuşatmadan çıkış. Hangi cephede hangisinin oynanacağını tarih belirler.
+- **Dokunmatik kontroller:** dokun, grup düğmesine bas, çift dokunup aynı modeli ya da basılı tutup sürükleyerek alanı seç; sürükleyerek kaydır, iki parmakla yakınlaştır.
 - **Bağımlılık yok:** düz HTML, CSS ve ES modülleri. Derleme adımı yok.
 
 ## Çalıştırma

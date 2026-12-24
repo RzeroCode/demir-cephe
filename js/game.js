@@ -65,6 +65,7 @@ function hurt(v, dmg) {
 
 /* efektler */
 export function boom(x, y, n, c) {
+  if (n > 12) S.fx.push({ k: 'gl', x, y, l: .3, m: .3, r: n * 1.5 }); // parlama
   for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = 20 + Math.random() * 60; S.fx.push({ k: 'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: .5, m: .5, c, r: 2 + Math.random() * 3 }); }
 }
 function puff(x, y, c, l) { S.fx.push({ k: 'sm', x: x + (Math.random() - .5) * 6, y, vx: 8 + Math.random() * 6, vy: -12 - Math.random() * 8, l, m: l, c, r: 3 + Math.random() * 2 }); }
