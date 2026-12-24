@@ -21,7 +21,7 @@ Yayında: https://rzerocode.github.io/demir-cephe/ (GitHub Pages, `main` dalın�
 
 Açık konular:
 
-- Kullanıcı iPhone'da oynuyor. 24 Aralık'ta birliklerin görünmediğini ve haritanın yanlışlıkla kaydığını bildirdi; ikisi de düzeltildi, telefonda yeniden denenmesi bekleniyor. iPhone'da ses, çentik boşlukları ve kalabalık Sovyet savaşlarında akıcılık hâlâ doğrulanmadı.
+- Kullanıcı Android telefonda, Chrome'da oynuyor (1080 × 2340, 411 × 891 CSS pikseli). 24 Aralık'ta birliklerin görünmediğini (düzeldi, ekran görüntüsüyle doğrulandı), haritanın yanlışlıkla kaydığını ve alttaki düğmelerin ekran dışında kaldığını bildirdi; son ikisi düzeltildi, telefonda yeniden denenmesi bekleniyor. iPhone'da hiç denenmedi (ses, çentik boşlukları); kalabalık Sovyet savaşlarında akıcılık doğrulanmadı.
 - Zorluk cepheden cepheye tarihe göre değişir (`maps.js` içindeki `z`, 1-4; cephe seçerken yazar). En iyi botun kazanma oranı (100 oyun): kolay %88-99, orta %60-83, zor %38-62, çok zor %26-44 (20 Aralık, hava kuvvetleri ve yeni özel güçlerle). Kullanıcı 19 Aralık'ta bütün cepheleri kazandığını ve oyunun tekrar ettiğini söyledi; görev çeşitleri, Japonya ve yeni haritalar bunun için eklendi, onları henüz denemedi. Aynı gün isteği üzerine on cephe daha eklendi ve her zaman kazanılan kolay cepheler ile Stalingrad yeniden ayarlandı.
 - 19 Aralık'ta eklenen cephe (son on tanesi dahil), Japon ve İtalyan birliği metinleri Wikipedia'dan kontrol edildi; daha eski metinler tek tek doğrulanmadı.
 - Erika ve Kutsal Savaş'ın ABD'de telifi sürüyor olabilir; mağaza ya da gelir söz konusuysa önce kontrol edilmeli.
@@ -48,7 +48,7 @@ Açık konular:
 - Birlik adı ekler ya da değiştirirsen `js/pedia.js`'e tarihi bilgisini de yaz ve `node tools/check.mjs` çalıştır. Yalnızca emin olduğun tarihi bilgiyi yaz.
 - Koordinat sistemi 600 × 900. Oyuncu hep güneydedir (aşağıda). Taarruzda kuzeye saldırır; savunmada (`hold`) düşman kuzeyden gelir, dizilişteki `A` yine oyuncu, `D` yine düşmandır.
 - Aynı arazide başka görev için haritayı kopyalama: `maps.js` sonundaki gibi `...MAPS.x` ile yay, savunmada `turn()` ile döndür.
-- Birlik çizimi `render.js` içindeki `paint`'tedir; `prepare` onu tek bir ortak tuvale (`sheet`) bir kez çizer, karede yalnızca döndürülüp basılır (gölge `s`, enkaz `w`). Model başına ayrı tuval açma: iPhone'da ilkinden sonrakiler boş kalıyor, birlikler görünmüyordu. Ayrıntıyı `paint`'e ekle, `draw`'a değil. Uzaktan bakınca birlikler en çok 1,25 kat büyük çizilir; çarpışma ve menzil değişmez.
+- Birlik çizimi `render.js` içindeki `paint`'tedir; `prepare` onu tek bir ortak tuvale (`sheet`) bir kez çizer, karede yalnızca döndürülüp basılır (gölge `s`, enkaz `w`). Model başına ayrı tuval açma: telefonda ilkinden sonrakiler boş kalıyor, birlikler görünmüyordu. Ayrıntıyı `paint`'e ekle, `draw`'a değil. Uzaktan bakınca birlikler en çok 1,25 kat büyük çizilir; çarpışma ve menzil değişmez.
 - Simgeler `index.html` başındaki `<symbol>`'lerdir; yenisini oraya ekle, `ui.js` içinde `ico('ad')` ile bas.
 - Arazi her harita yüklendiğinde bir kez `terrain.js` içinde çizilir (`bake`); kalıcı izler (krater, palet) ayrı bir katmanda. Her karede sadece bu hazır katman çizilir, bunu bozma.
 
@@ -57,7 +57,7 @@ Açık konular:
 - **Oyun özgündür.** Blitzkrieg'den ilham aldı ama onun adını, görsellerini, birimlerini ya da haritalarını kopyalama. Yeni ad, çizim ve içerik özgün olmalı. Tarihi olaylar, yer adları ve gerçek silah adları serbest.
 - **Tüm oyun içi metinler Türkçe** ve doğal olmalı. Çeviri kokan ya da bozuk cümle bırakma (ör. "obüs" doğru, "köyü al bayrağı tut" gibi askerî telsiz dili değil). Yeni metni yazdıktan sonra yüksek sesle oku: bir Türk doğal söyler miydi?
 - Kullanıcıya görünen her metin `esc()` ile HTML'e kaçırılarak basılır (`ui.js`); `innerHTML`'e ham metin koyma.
-- Mobil öncelikli: 44 px'den küçük dokunma hedefi olmasın, ekran dönüşünde bozulma olmasın. Sayfa hiç kaymasın; menüler 360 × 740 ve 390 × 664 ekrana kaydırmadan sığsın, oyun sırasında harita kalan bütün alanı doldursun.
+- Mobil öncelikli: 44 px'den küçük dokunma hedefi olmasın, ekran dönüşünde bozulma olmasın. Sayfa hiç kaymasın; yüksekliği `ui.js` içindeki `fit` ekranla sınırlar (Android Chrome tam ekranda `100dvh`'yi 56 piksel fazla verebiliyor), bu yüzden katmanlar `fixed` değil `body`'ye göre `absolute` olmalı; menüler 360 × 740 ve 390 × 664 ekrana kaydırmadan sığsın, oyun sırasında harita kalan bütün alanı doldursun.
 - Harita dokunuşu `pointerup` ile emir verir; 24 pikselden uzun sürükleme kamerayı kaydırır, 0,25 saniye basılı tutup sürüklemek alan seçer (`S.box`), iki parmak yakınlaştırır. Kamera güneyde `PAD` kadar boşluğa kayabilir ki alttaki düğmelerin örttüğü birliklere dokunulabilsin. Ekran ↔ harita dönüşümü için `render.js` içindeki `toMap` kullan.
 
 ## Denge notları

@@ -269,6 +269,10 @@ document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
 
 bSel.onclick = () => { S.sel.clear(); S.hudT = 0; snd('sel'); };
 
+// Android Chrome tam ekrana geçince gizlenen adres çubuğunu da sayfa yüksekliğine ekleyebiliyor; alttaki düğmeler ekranın dışında kalmasın
+const fit = () => { document.body.style.maxHeight = (innerWidth > innerHeight ? Math.min : Math.max)(screen.width, screen.height) + 'px'; };
+addEventListener('resize', fit); fit();
+
 /* dokunma: tek parmak sürükleme kaydırır, iki parmak yakınlaştırır, kısa dokunuş emir verir, basılı tutup sürükleme alan seçer */
 const pts = new Map();
 const SLOP = 24, HOLD = 250; // kaydırma için gereken piksel, alan seçimi için gereken milisaniye

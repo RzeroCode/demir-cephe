@@ -175,7 +175,7 @@ function model(u, v) {
   if (v === 's') { ctx.globalCompositeOperation = 'source-atop'; box(-CX, -CY, CW, CH, '#12100a'); }
 }
 
-/* resim levhası: bütün birlik ve duman resimleri tek tuvalde durur. iPhone tuval belleğini sınırlar;
+/* resim levhası: bütün birlik ve duman resimleri tek tuvalde durur. Telefonlar tuval belleğini sınırlar;
    model başına ayrı tuval açılınca sonrakiler boş kalıyor, birlikler görünmüyordu. */
 const CX = 20, CY = 18, CW = 57, CH = 36, SIDE = 2048; // hücre: birliğin merkezi (CX, CY), boyu CW × CH harita birimi
 const sheet = document.createElement('canvas'); sheet.width = sheet.height = SIDE;
