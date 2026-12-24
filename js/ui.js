@@ -271,14 +271,16 @@ bSel.onclick = () => { S.sel.clear(); S.hudT = 0; snd('sel'); };
 
 /* dokunma: tek parmak sürükleme kaydırır, iki parmak yakınlaştırır, kısa dokunuş emir verir, basılı tutup sürükleme alan seçer */
 const pts = new Map();
+const SLOP = 24, HOLD = 250; // kaydırma için gereken piksel, alan seçimi için gereken milisaniye
 let x0 = 0, y0 = 0, moved = false, held = 0;
 const at = e => { const r = cv.getBoundingClientRect(); return toMap(e.clientX - r.left, e.clientY - r.top); };
 cv.addEventListener('pointerdown', e => {
   clearTimeout(held);
+  if (e.isPrimary) pts.clear(); // bırakıldığı bildirilmeyen eski parmak kalmasın
   if (pts.size) { moved = true; S.box = null; }
   else {
     x0 = e.clientX; y0 = e.clientY; moved = false; S.box = null;
-    held = setTimeout(() => { if (!moved && pts.size === 1 && S.G.st === 'play' && !S.paused && !S.aim) { const p = at(e); S.box = [...p, ...p]; navigator.vibrate?.(12); } }, 350);
+    held = setTimeout(() => { if (!moved && pts.size === 1 && S.G.st === 'play' && !S.paused && !S.aim) { const p = at(e); S.box = [...p, ...p]; navigator.vibrate?.(12); } }, HOLD);
   }
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   cv.setPointerCapture(e.pointerId);
@@ -286,8 +288,8 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const x = e.clientX, y = e.clientY;
-  if (Math.hypot(x - x0, y - y0) > 12) moved = true;
-  if (!moved) return;
+  if (Math.hypot(x - x0, y - y0) > (S.box ? 12 : SLOP)) moved = true;
+  if (!moved) { pts.set(e.pointerId, [x, y]); return; } // eşik aşılınca harita sıçramadan kaysın
   if (S.box) { [S.box[2], S.box[3]] = at(e); return; }
   const o = [...pts].find(([id]) => id !== e.pointerId)?.[1];
   if (o) {

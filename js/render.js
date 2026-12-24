@@ -72,7 +72,8 @@ function sheen(w, c, k = .1) {
   return g;
 }
 // Üstteki parçanın alttakine düşen gölgesi; b: yayılma, 0 kapatır
-const drop = b => { ctx.shadowColor = b ? 'rgba(0,0,0,.65)' : 'transparent'; ctx.shadowBlur = b * ctx.getTransform().a; };
+let flat = false; // doğrudan çizimde bulanık gölge yok, telefonda yavaş
+const drop = b => { if (flat) return; ctx.shadowColor = b ? 'rgba(0,0,0,.65)' : 'transparent'; ctx.shadowBlur = b * ctx.getTransform().a; };
 
 function barrel(x, gl, L, c) {
   const w = L.gw / 2;
@@ -166,24 +167,52 @@ function paint(f, t, L, gl) {
   } else gun(f, L, gl);
 }
 
-const R = 38, BURNT = { c: ['#4d443a', '#241e18'] }; // R: resmin yarı boyu (harita birimi)
-const cvs = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
-// Birlik resmi. v: '' kendisi, 's' gölgesi, 'w' yanmış enkazı; q: birim başına piksel
-function make(u, v, q) {
-  const g = ctx, c = cvs(Math.ceil(2 * R * q)); ctx = c.getContext('2d');
-  ctx.scale(q, q); ctx.translate(R, R);
-  if (v === 's') { ctx.translate(-R, -R); ctx.drawImage(make(u, '', q), 0, 0, 2 * R, 2 * R); ctx.globalCompositeOperation = 'source-in'; box(0, 0, 2 * R, 2 * R, '#12100a'); }
-  else if (v === 'w') { paint(BURNT, 'art', { ...LOOK[u.n], camo: 0, load: 0 }, 14); ctx.globalCompositeOperation = 'source-atop'; disc(-3, 1, 9, 'rgba(10,8,6,.5)'); disc(5, -3, 5, 'rgba(120,62,30,.3)'); }
-  else paint(F[u.f], u.t, LOOK[u.n], ST(u.f, u.t, u.n).gl);
-  ctx = g;
+const BURNT = { c: ['#4d443a', '#241e18'] };
+// Birliği (0, 0)'a çizer. v: '' kendisi, 's' gölgesi, 'w' yanmış enkazı
+function model(u, v) {
+  if (v === 'w') { paint(BURNT, 'art', { ...LOOK[u.n], camo: 0, load: 0 }, 14); ctx.globalCompositeOperation = 'source-atop'; disc(-3, 1, 9, 'rgba(10,8,6,.5)'); disc(5, -3, 5, 'rgba(120,62,30,.3)'); return; }
+  ctx.save(); paint(F[u.f], u.t, LOOK[u.n], ST(u.f, u.t, u.n).gl); ctx.restore();
+  if (v === 's') { ctx.globalCompositeOperation = 'source-atop'; box(-CX, -CY, CW, CH, '#12100a'); }
+}
+
+/* resim levhası: bütün birlik ve duman resimleri tek tuvalde durur. iPhone tuval belleğini sınırlar;
+   model başına ayrı tuval açılınca sonrakiler boş kalıyor, birlikler görünmüyordu. */
+const CX = 20, CY = 18, CW = 57, CH = 36, SIDE = 2048; // hücre: birliğin merkezi (CX, CY), boyu CW × CH harita birimi
+const sheet = document.createElement('canvas'); sheet.width = sheet.height = SIDE;
+const sg = sheet.getContext('2d');
+let cells = {}, px = 0, py = 0, rowH = 0, sq = 0, plain = false, battle = null; // plain: levha boş çıktı, birlikler doğrudan çizilir
+function wipe() { cells = {}; px = py = rowH = 0; sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, SIDE, SIDE); }
+function cell(k, w, h, f) {
+  if (cells[k]) return cells[k];
+  if (px + w > SIDE) { px = 0; py += rowH + 2; rowH = 0; }
+  if (py + h > SIDE) wipe();
+  const c = cells[k] = [px, py, w, h], g = ctx;
+  px += w + 2; rowH = Math.max(rowH, h);
+  ctx = sg; ctx.save(); ctx.setTransform(1, 0, 0, 1, c[0], c[1]); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); f(); ctx.restore(); ctx = g;
   return c;
 }
-const SPR = {};
-function sprite(u, v) { // yakınlığa göre birkaç boyda saklanır
-  const q = Math.max(2, Math.min(6, Math.ceil(dpr * S.cam.z)));
-  return SPR[[u.f, u.t, u.n, v, q]] ??= make(u, v, q);
+const key = (u, v) => [u.f, u.t, u.n, v].join('|');
+// Karede gereken resimleri çizimden önce hazırlar; yakınlık ya da savaş değişince levha baştan kurulur.
+function prepare() {
+  const G = S.G, q = Math.max(2, Math.min(5, Math.ceil(dpr * S.cam.z))), fresh = [];
+  if (q !== sq || G.nid && battle !== G.m + G.pf) { sq = q; battle = G.m + G.pf; plain = false; wipe(); }
+  if (plain) return;
+  const need = (u, v) => { const k = key(u, v); if (!cells[k]) fresh.push(cell(k, Math.ceil(CW * q), Math.ceil(CH * q), () => { ctx.scale(q, q); ctx.translate(CX, CY); model(u, v); })); };
+  GLOWS.forEach(glow);
+  for (const u of G.U) { need(u, 's'); need(u, ''); }
+  for (const w of G.wr) need({ n: w.n }, 'w');
+  // her modelin (4, 0) noktası doludur; saydamsa tuval bellek yüzünden boş kalmıştır
+  if (fresh.length) plain = fresh.some(([x, y]) => !sg.getImageData(x + Math.round((CX + 4) * q), y + Math.round(CY * q), 1, 1).data[3]);
 }
-const put = (c, x, y, a, z = 1) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.drawImage(c, -R * z, -R * z, 2 * R * z, 2 * R * z); ctx.restore(); };
+function put(u, v, x, y, a, z) {
+  const c = !plain && cells[key(u, v)];
+  if (!c && v === 's') return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(z, z);
+  if (c) ctx.drawImage(sheet, ...c, -CX, -CY, c[2] / sq, c[3] / sq);
+  else { flat = true; paint(v ? BURNT : F[u.f], v ? 'art' : u.t, LOOK[u.n], v ? 14 : ST(u.f, u.t, u.n).gl); flat = false; }
+  ctx.restore();
+}
+document.addEventListener('visibilitychange', () => { sq = 0; }); // arka planda tuval içeriği silinebilir: dönüşte yeniden kur
 
 // Birliğin altındaki halka: düşman kırmızı, seçili birlik sarı, özel güçle hızlanan kesik çizgili.
 function base(u, z) {
@@ -207,8 +236,10 @@ export function badge(c, e) { // ordu amblemi
 
 // Birliği oyundaki çizimiyle verilen tuvale çizer (menü ve ansiklopedi).
 export function portrait(c, f, t, n) {
-  const g = ctx, q = c.width / 64, u = { f, t, n }; ctx = c.getContext('2d');
-  ctx.scale(q, q); ctx.globalAlpha = .36; put(make(u, 's', q), 28.5, 23.5, 0); ctx.globalAlpha = 1; put(make(u, '', q), 26, 20, 0);
+  const g = ctx, q = c.width / 64, u = { f, t, n }, w = c.width, h = c.height; ctx = c.getContext('2d');
+  ctx.save(); ctx.scale(q, q); ctx.translate(28.5, 23.5); model(u, 's'); ctx.restore();
+  ctx.globalCompositeOperation = 'destination-in'; box(0, 0, w, h, 'rgba(0,0,0,.36)'); ctx.globalCompositeOperation = 'source-over';
+  ctx.scale(q, q); ctx.translate(26, 20); model(u, '');
   ctx = g;
 }
 
@@ -257,14 +288,13 @@ function target(z) {
 }
 
 /* efektler: yumuşak kenarlı duman, alev ve parıltı bir kez çizilip boyutlandırılarak basılır */
-const GLOW = {}, FIRE = { '#ff9a3c': 1, '#ffb347': 1, '#ff7b2e': 1 };
-function soft(c, x, y, r) {
-  if (!GLOW[c]) {
-    const k = GLOW[c] = cvs(64), g = k.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    q.addColorStop(0, c); q.addColorStop(.4, c + 'b0'); q.addColorStop(1, c + '00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
-  }
-  ctx.drawImage(GLOW[c], x - r, y - r, r * 2, r * 2);
-}
+const FIRE = { '#ff9a3c': 1, '#ffb347': 1, '#ff7b2e': 1 };
+const GLOWS = [...Object.keys(FIRE), '#fff0c0', '#ffc766', '#ffb35c', '#e6e3da', '#c7c3b8', '#6b655c', '#3a3630', '#e8762c', '#4e4a44']; // game.js ve effects'in renkleri; eksik olan ilk kullanımda eklenir
+const glow = c => cell(c, 64, 64, () => {
+  const q = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  q.addColorStop(0, c); q.addColorStop(.4, c + 'b0'); q.addColorStop(1, c + '00'); ctx.fillStyle = q; ctx.fillRect(0, 0, 64, 64);
+});
+const soft = (c, x, y, r) => ctx.drawImage(sheet, ...glow(c), x - r, y - r, r * 2, r * 2);
 
 function effects(z) {
   const G = S.G;
@@ -324,13 +354,14 @@ function goals() {
 export function draw() {
   const G = S.G;
   const k = dpr * S.cam.z, z = Math.max(1, Math.min(1.25, .9 / S.cam.z)); // z: uzaktan bakınca birlikler okunaklı kalsın diye biraz büyük çizilir
+  prepare();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#12150e'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.save();
   ctx.setTransform(k, 0, 0, k, cv.width / 2 - S.cam.x * k, cv.height / 2 - S.cam.y * k);
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   ctx.drawImage(dc, 0, 0, W, H);
 
-  for (const w of G.wr) put(sprite({ n: w.n }, 'w'), w.x, w.y, w.a, z); // enkazlar
+  for (const w of G.wr) put({ n: w.n }, 'w', w.x, w.y, w.a, z); // enkazlar
   goals();
 
   // seçili birliklerin yolu ve hedefi
@@ -345,8 +376,8 @@ export function draw() {
 
   // birlikler: önce bütün halkalar ve gölgeler, en üstte can çubukları
   for (const u of G.U) base(u, z);
-  ctx.globalAlpha = .36; for (const u of G.U) put(sprite(u, 's'), u.x + 3, u.y + 4, u.a, z); ctx.globalAlpha = 1;
-  for (const u of G.U) put(sprite(u, ''), u.x, u.y, u.a, z);
+  ctx.globalAlpha = .36; for (const u of G.U) put(u, 's', u.x + 3, u.y + 4, u.a, z); ctx.globalAlpha = 1;
+  for (const u of G.U) put(u, '', u.x, u.y, u.a, z);
   for (const u of G.U) health(u, z);
   for (const v of aims) { const r = ST(v.f, v.t, v.n).r * z + 6; ctx.strokeStyle = '#ff6a48'; ctx.lineWidth = 2.4; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(v.x, v.y, r, i * Math.PI / 2 + .45, i * Math.PI / 2 + 1.12); ctx.stroke(); } }
 
